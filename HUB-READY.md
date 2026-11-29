@@ -2,7 +2,9 @@
 
 Prepared 2026-11-29 (RUNELITE-569). **Not submitted.** Nothing was opened,
 commented on or sent to `runelite/plugin-hub`. The Board submits after testing
-in game. Hub freeze applies: this PR changes docs only, no features.
+in game. Hub freeze applies: this PR changes docs plus a test-only
+`build.gradle` change (test JVM temp dir under `build/`). No plugin code, no
+features.
 
 Status key: **done** (already true, evidence given), **fixed** (fixed in this
 PR), **BOARD** (only the Board can do it).
@@ -21,8 +23,8 @@ PR), **BOARD** (only the Board can do it).
 | Network calls | done | none from `src/main`; no `warning=` needed in manifest. Party sharing is off by default and uses `PartyService` only |
 | Dependencies | done | `build.gradle`: `compileOnly` client and Lombok; test-only junit and jshell. No other plugin is a dependency. Shortest Path is reached by `PluginMessage` and optional; Quest Helper is not used at all in this version (quest-helper#2756 / #2846 pending) |
 | `icon.png` | done | 48x48 RGBA PNG, 286 bytes |
-| Size under 200k tokens | done, **thin margin** | `python3 tools/tokcount.py`: TOTAL **195,982** tokens. About 4k below the limit, and the first new feature will cross it. Hub freeze should hold until this is trimmed |
-| Build and tests | done, see below | 931 tests, 928 pass, 3 fail only inside the StayPoint sandbox |
+| Size under 200k tokens | done, **thin margin** | `python3 tools/tokcount.py`: TOTAL **198,195** tokens on main+PR (Board review 2026-11-29), about **1.8k** below the limit. Any new feature will likely cross it. Hub freeze should hold until this is trimmed |
+| Build and tests | done | `./gradlew test` on main+PR, unsandboxed: **931 tests, 0 failures** |
 | Repo is public | **BOARD** | could not confirm from this run. On 2026-11-14 it was 404 unauthenticated. The Hub needs a public repo |
 | Slug `quest-route` free | **BOARD** | recheck `plugins/quest-route` on `runelite/plugin-hub` master immediately before submitting |
 | Agent scaffolding tracked in repo | **BOARD** | `AGENTS.md`, `CLAUDE.md`, `docs/prompts/build-guard-standalone.md`, `.staypoint/test.toml`, `.github/FUNDING.yml` are tracked. Removing them changes how agent runs on this repo are briefed, so not done here. They do not break the build or any Hub rule |
@@ -30,23 +32,14 @@ PR), **BOARD** (only the Board can do it).
 
 ## Build and test totals
 
-`./gradlew build` (RuneLite client 1.13.8, `latest.release`), run in the
-StayPoint sandbox on 2026-11-29:
+`./gradlew test` on main+PR (RuneLite client `latest.release`), run outside
+the StayPoint sandbox on 2026-11-29: **931 tests, 0 failures**, BUILD
+SUCCESSFUL. The Ship Review suite on `5de10d3` also finished BUILD SUCCESSFUL.
 
-```
-931 tests completed, 3 failed
-OverlayDisplayModeTest > anItemWithNoIdKeepsItsTextEvenInIconsOnlyMode FAILED
-OverlayDisplayModeTest > textOnlyRowsSurviveIconsOnlyMode FAILED
-OverlayDisplayModeTest > columnsMakeALongListShorter FAILED
-BUILD FAILED
-```
-
-All three fail at `net.runelite.client.ui.FontManager.<clinit>`:
-`IOException: Problem reading font data` (`Font.createFont`). That is the
-sandbox blocking font loading, not the plugin. The code under test was not
-changed. **The build is therefore not proven green from this run.**
-BOARD: run `./gradlew build` on your Mac and confirm 931 passed, 0 failed
-before submitting.
+An earlier sandboxed run had 3 `OverlayDisplayModeTest` failures at
+`FontManager.<clinit>` (`Problem reading font data`): the sandbox blocked the
+JVM's font temp files. The test-only `build.gradle` change in this PR keeps
+those temp files under `build/`; no plugin code changed.
 
 ## Manifest
 
@@ -104,6 +97,5 @@ I cannot verify any of this.
   Quest Helper start-quest support is deferred to a later update until
   quest-helper#2756 merges.
 - **Repo must be public** (BOARD).
-- **Token margin:** 195,982 of 200,000. Any feature before the Hub merge risks
-  the automatic review being skipped.
-- **Build not confirmed green outside the sandbox** (BOARD, see above).
+- **Token margin:** 198,195 of 200,000, about 1.8k to spare. Any feature
+  before the Hub merge risks the automatic review being skipped.
