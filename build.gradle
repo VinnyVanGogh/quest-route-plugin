@@ -105,6 +105,16 @@ tasks.named('test') {
 	// macOS AWT tries to reach the WindowServer on first font use and the test
 	// JVM aborts (exit 134) wherever that is denied, e.g. a sandboxed runner.
 	systemProperty 'java.awt.headless', 'true'
+
+	// RuneLite's FontManager loads its fonts with Font.createFont, which copies
+	// each one to a temp file first. Keep that file under build/ so the tests do
+	// not depend on the system temp directory being writable (a sandboxed runner
+	// denies it, and FontManager then fails to initialise).
+	def testTmp = layout.buildDirectory.dir('tmp/test-jvm')
+	systemProperty 'java.io.tmpdir', testTmp.get().asFile.absolutePath
+	doFirst {
+		testTmp.get().asFile.mkdirs()
+	}
 }
 
 tasks.withType(JavaCompile).configureEach {

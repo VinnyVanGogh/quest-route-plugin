@@ -283,3 +283,13 @@ the vectors, which writes the bug down as the expected result.
 ## Licence
 
 BSD 2-Clause. See [LICENSE](LICENSE).
+
+### Data attribution
+
+The bundled quest graph (quest requirements, rewards and items), shop stock,
+monster drops and diary tasks are derived from the
+[Old School RuneScape Wiki](https://oldschool.runescape.wiki/), whose text is
+available under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/).
+That data keeps its CC BY-NC-SA licence; the BSD 2-Clause licence above covers
+the plugin's source code. Quest Route is not affiliated with or endorsed by
+Jagex Ltd or the OSRS Wiki.

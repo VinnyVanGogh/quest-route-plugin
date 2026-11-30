@@ -92,8 +92,8 @@ would change what that plugin is.
   target during a fight.
 
 **Technical.** No dependencies beyond `runelite-client` (Lombok as in the
-template). Java 11, `build=standard`, BSD-2-Clause. 69 test classes, 739
-`@Test` methods, including the planner checked against all 218 verdicts
+template). Java 11, `build=standard`, BSD-2-Clause. 931 tests (as of
+2026-11-29; recount before submitting), including the planner checked against all 218 verdicts
 exported from the questpath server.
 
 ---
