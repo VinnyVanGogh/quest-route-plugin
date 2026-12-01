@@ -1,5 +1,6 @@
 package com.vinnyvangogh.questpath;
 
+import com.vinnyvangogh.questpath.groupshop.AccountKind;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
@@ -258,8 +259,15 @@ class GroundItemOverlay extends Overlay
 		// the count on screen never quietly under-reports what is there.
 		QuestItems.Total match = null;
 		int extra = 0;
+		AccountKind kind = plugin.accountKind();
 		for (TileItem groundItem : groundItems)
 		{
+			if (!FloorOwnership.lootable(groundItem.getOwnership(), kind))
+			{
+				// Another player's drop on an ironman: cannot be picked up, so
+				// no box, arrow or count for it.
+				continue;
+			}
 			QuestItems.Total total = needed.get(groundItem.getId());
 			if (total == null || total.covered())
 			{
