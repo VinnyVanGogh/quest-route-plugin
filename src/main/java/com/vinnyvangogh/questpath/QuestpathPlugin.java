@@ -1,10 +1,5 @@
 package com.vinnyvangogh.questpath;
 
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.Polygon;
-import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -106,6 +101,7 @@ import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.ui.overlay.OverlayManager;
+import net.runelite.client.util.ImageUtil;
 import net.runelite.client.util.Text;
 
 /**
@@ -4512,46 +4508,18 @@ public class QuestpathPlugin extends Plugin
 		return configManager.getConfig(QuestpathConfig.class);
 	}
 
+	/** Side length of the sidebar button icon, in pixels. */
+	static final int NAV_ICON_SIZE = 16;
+
 	/**
-	 * Drawn rather than loaded from a resource, deliberately: no committed
-	 * asset to keep honest, and nothing to mis-size. A max-cape-style cape
-	 * (dark body, gold trim, the cape's shoulder notch) carrying a quest
-	 * scroll, so the tab reads as "quests" at a glance instead of as text.
+	 * The sidebar button icon: the same artwork as the Plugin Hub listing
+	 * icon, packaged next to this class as {@code icon.png} and scaled down
+	 * to the sidebar's size.
 	 */
 	static BufferedImage icon()
 	{
-		BufferedImage image = new BufferedImage(24, 24, BufferedImage.TYPE_INT_ARGB);
-		Graphics2D g = image.createGraphics();
-		try
-		{
-			g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-			Color gold = new Color(0xE0, 0xB2, 0x3A);
-			Color goldDark = new Color(0x9A, 0x6F, 0x1B);
-
-			// Cape: shoulders with a notch at the neck, flaring to the hem.
-			Polygon cape = new Polygon(
-				new int[]{5, 9, 12, 15, 19, 21, 3},
-				new int[]{2, 2, 4, 2, 2, 22, 22}, 7);
-			g.setColor(new Color(0x1E, 0x1E, 0x26));
-			g.fillPolygon(cape);
-			g.setStroke(new BasicStroke(1.5f));
-			g.setColor(gold);
-			g.drawPolygon(cape);
-
-			// Quest scroll: parchment with rolled ends and text lines.
-			g.setColor(new Color(0xF2, 0xE2, 0xB0));
-			g.fillRect(8, 8, 8, 9);
-			g.setColor(goldDark);
-			g.fillRoundRect(7, 7, 10, 2, 2, 2);
-			g.fillRoundRect(7, 16, 10, 2, 2, 2);
-			g.setStroke(new BasicStroke(1f));
-			g.drawLine(10, 11, 14, 11);
-			g.drawLine(10, 13, 14, 13);
-		}
-		finally
-		{
-			g.dispose();
-		}
-		return image;
+		return ImageUtil.resizeImage(
+			ImageUtil.loadImageResource(QuestpathPlugin.class, "icon.png"),
+			NAV_ICON_SIZE, NAV_ICON_SIZE);
 	}
 }

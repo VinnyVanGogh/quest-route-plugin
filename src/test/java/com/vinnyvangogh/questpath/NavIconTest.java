@@ -1,19 +1,29 @@
 package com.vinnyvangogh.questpath;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.awt.image.BufferedImage;
+import net.runelite.client.util.ImageUtil;
 import org.junit.Test;
 
 public class NavIconTest
 {
 	@Test
-	public void iconIsDrawnAndNotBlank()
+	public void iconResourceLoads()
+	{
+		assertNotNull("icon.png is not packaged next to the plugin class",
+			QuestpathPlugin.class.getResourceAsStream("icon.png"));
+		assertNotNull(ImageUtil.loadImageResource(QuestpathPlugin.class, "icon.png"));
+	}
+
+	@Test
+	public void sidebarIconIs16x16AndNotBlank()
 	{
 		BufferedImage icon = QuestpathPlugin.icon();
-		assertEquals(24, icon.getWidth());
-		assertEquals(24, icon.getHeight());
+		assertEquals(16, icon.getWidth());
+		assertEquals(16, icon.getHeight());
 
 		int opaque = 0;
 		for (int x = 0; x < icon.getWidth(); x++)
@@ -26,10 +36,6 @@ public class NavIconTest
 				}
 			}
 		}
-		// A cape plus scroll fills well over a third of the tile; a blank or
-		// text-only glyph would not.
-		assertTrue("icon mostly transparent: " + opaque, opaque > 200);
-		// Corners stay transparent so it reads as a shape, not a square.
-		assertEquals(0, icon.getRGB(0, 0) >>> 24);
+		assertTrue("icon mostly transparent: " + opaque, opaque > 40);
 	}
 }
