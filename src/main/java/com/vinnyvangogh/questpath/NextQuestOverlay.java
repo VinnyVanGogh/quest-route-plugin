@@ -197,7 +197,7 @@ class NextQuestOverlay extends QuestpathOverlay
 			// Same caveat the shopping list carries: with no bank opened,
 			// every count is what is on you, so "not held" means "not
 			// carried" and not "not owned".
-			rows.add(OverlayRow.note("Bank not opened -- counts are what you carry.",
+			rows.add(OverlayRow.note("Open your bank once -- counts are what you carry.",
 				OverlayTheme.WARN));
 		}
 
