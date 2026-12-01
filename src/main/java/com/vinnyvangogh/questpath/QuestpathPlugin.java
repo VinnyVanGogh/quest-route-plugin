@@ -1460,7 +1460,7 @@ public class QuestpathPlugin extends Plugin
 	}
 
 	/** The account's trading rules, from the type cached each tick. */
-	private AccountKind accountKind()
+	AccountKind accountKind()
 	{
 		return GrandExchangeAccounts.kindOf(accountType);
 	}
@@ -3404,9 +3404,15 @@ public class QuestpathPlugin extends Plugin
 			}
 		}
 		int radius = config.floorItemRadius();
+		AccountKind kind = accountKind();
 		List<FloorItemAnnouncer.Sighting> inRange = new ArrayList<>();
 		for (FloorSpawn spawn : floorSpawns.keySet())
 		{
+			if (!FloorOwnership.lootable(spawn.ownership, kind))
+			{
+				// An ironman cannot take another player's drop: no voice for it.
+				continue;
+			}
 			QuestItems.Total total = needed.get(spawn.itemId);
 			int distance = spawn.at.distanceTo(player);
 			if (total != null && distance <= radius)
@@ -3420,14 +3426,16 @@ public class QuestpathPlugin extends Plugin
 	@Subscribe
 	public void onItemSpawned(ItemSpawned event)
 	{
-		FloorSpawn spawn = new FloorSpawn(event.getTile().getWorldLocation(), event.getItem().getId());
+		FloorSpawn spawn = new FloorSpawn(event.getTile().getWorldLocation(), event.getItem().getId(),
+			event.getItem().getOwnership());
 		floorSpawns.merge(spawn, 1, Integer::sum);
 	}
 
 	@Subscribe
 	public void onItemDespawned(ItemDespawned event)
 	{
-		FloorSpawn spawn = new FloorSpawn(event.getTile().getWorldLocation(), event.getItem().getId());
+		FloorSpawn spawn = new FloorSpawn(event.getTile().getWorldLocation(), event.getItem().getId(),
+			event.getItem().getOwnership());
 		Integer left = floorSpawns.computeIfPresent(spawn, (key, count) -> count > 1 ? count - 1 : null);
 		if (left == null)
 		{
