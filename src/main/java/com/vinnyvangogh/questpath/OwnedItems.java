@@ -112,6 +112,54 @@ class OwnedItems
 	}
 
 
+	/** The bank's counts by item id, as last seen. Empty when the bank has not been seen. */
+	Map<Integer, Long> bankCounts()
+	{
+		Map<Integer, Long> out = new LinkedHashMap<>();
+		List<Map<String, Object>> stacks = seen.get(Container.BANK);
+		if (stacks == null)
+		{
+			return out;
+		}
+		for (Map<String, Object> stack : stacks)
+		{
+			Object id = stack.get("id");
+			Object quantity = stack.get("quantity");
+			if (id instanceof Number && quantity instanceof Number)
+			{
+				out.merge(((Number) id).intValue(), ((Number) quantity).longValue(), Long::sum);
+			}
+		}
+		return out;
+	}
+
+	/**
+	 * Puts a remembered bank in place of "never seen". A real bank read always
+	 * replaces it, and a bank already seen this session is left alone.
+	 */
+	void restoreBank(Map<Integer, Long> counts, java.util.function.IntFunction<String> nameOf)
+	{
+		if (seen.containsKey(Container.BANK))
+		{
+			return;
+		}
+		List<Map<String, Object>> stacks = new ArrayList<>();
+		for (Map.Entry<Integer, Long> entry : counts.entrySet())
+		{
+			if (entry.getKey() <= 0 || entry.getValue() <= 0)
+			{
+				continue;
+			}
+			String name = nameOf.apply(entry.getKey());
+			Map<String, Object> stack = new LinkedHashMap<>();
+			stack.put("id", entry.getKey());
+			stack.put("name", name == null ? "" : name);
+			stack.put("quantity", entry.getValue());
+			stacks.add(stack);
+		}
+		seen.put(Container.BANK, stacks);
+	}
+
 	/** Forgets everything. Called on logout: the next login may be another account. */
 	void clear()
 	{

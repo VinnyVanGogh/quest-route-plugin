@@ -121,6 +121,16 @@ class GroundItemOverlay extends Overlay
 		return null;
 	}
 
+	/**
+	 * Whether a shortfall can be claimed at all: only once a bank has been
+	 * read this session or restored from the last-seen one. With neither,
+	 * "short" would only mean "not on you".
+	 */
+	static boolean holdingsKnown(QuestItems items)
+	{
+		return items != null && items.bankSeen();
+	}
+
 	private void paint(Graphics2D g)
 	{
 		if (config == null || !config.groundHighlight())
@@ -142,6 +152,13 @@ class GroundItemOverlay extends Overlay
 		{
 			// No bundle loaded, or no container seen this session. Same
 			// reasoning: silence here, not a false "nothing needed".
+			return;
+		}
+
+		if (!holdingsKnown(items))
+		{
+			// No bank ever seen, saved or live: holdings are unknown, not
+			// zero, so no "you need this" mark.
 			return;
 		}
 
@@ -186,18 +203,7 @@ class GroundItemOverlay extends Overlay
 		int minY = Math.max(0, centreY - SCAN_RADIUS);
 		int maxY = Math.min(Constants.SCENE_SIZE - 1, centreY + SCAN_RADIUS);
 
-		// bankSeen() false means every owned() count on the snapshot is
-		// inventory and equipment only -- the bank has not been opened this
-		// session, so an item lying here may already be sitting in the bank
-		// and this claim could be wrong. Still worth marking (silently
-		// dropping the tile would be exactly the "we don't know" -> "there
-		// is nothing" failure this project forbids), but MUTED rather than
-		// WARN so the mark itself carries the caveat: a visibly weaker claim
-		// instead of a confident one that might be wrong.
-		// See ShopItemOverlay: only CARRIED_ONLY is a weakened claim.
-		Color markColor = items.freshness() == QuestItems.Freshness.CARRIED_ONLY
-			? OverlayTheme.MUTED
-			: config.groundHighlightColour();
+		Color markColor = config.groundHighlightColour();
 
 		OverlayTheme.prepare(g);
 

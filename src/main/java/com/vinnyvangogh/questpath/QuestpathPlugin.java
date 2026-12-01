@@ -599,6 +599,41 @@ public class QuestpathPlugin extends Plugin
 	private final OwnedItems owned = new OwnedItems();
 
 	/**
+	 * The last-seen bank, remembered per RS profile so needs are judged against
+	 * it before the bank is opened this session. Built on first use because it
+	 * needs the injected gson and config manager.
+	 */
+	private BankStore bankStore;
+
+	private BankStore bankStore()
+	{
+		if (bankStore == null)
+		{
+			bankStore = new BankStore(gson, new BankStore.ProfileConfig()
+			{
+				@Override
+				public String profileKey()
+				{
+					return configManager.getRSProfileKey();
+				}
+
+				@Override
+				public String read(String key)
+				{
+					return configManager.getRSProfileConfiguration(QuestpathConfig.GROUP, key);
+				}
+
+				@Override
+				public void write(String key, String value)
+				{
+					configManager.setRSProfileConfiguration(QuestpathConfig.GROUP, key, value);
+				}
+			});
+		}
+		return bankStore;
+	}
+
+	/**
 	 * The account's declared limits, as questpath last reported them.
 	 *
 	 * Written from an OkHttp callback and read on the client thread, so it is
@@ -1020,6 +1055,10 @@ public class QuestpathPlugin extends Plugin
 	@Override
 	protected void shutDown()
 	{
+		if (client.getGameState() == GameState.LOGGED_IN)
+		{
+			bankStore().flush(owned, System.currentTimeMillis());
+		}
 		for (Overlay overlay : overlays)
 		{
 			overlayManager.remove(overlay);
@@ -1789,6 +1828,8 @@ public class QuestpathPlugin extends Plugin
 			return;
 		}
 		refreshPending = false;
+		// Batched: banking fires a container event per slot, this writes once.
+		bankStore().flush(owned, System.currentTimeMillis());
 		refresh();
 	}
 
@@ -2240,6 +2281,7 @@ public class QuestpathPlugin extends Plugin
 		ItemContainer changed = event.getItemContainer();
 		if (changed != null && changed.getId() == InventoryID.BANK)
 		{
+			bankStore().markDirty();
 			geOffers.forgetCollected();
 		}
 
@@ -2346,7 +2388,9 @@ public class QuestpathPlugin extends Plugin
 			// The next login may be another account, whose bank is not this
 			// one. Reporting the previous account's items would be worse than
 			// reporting none.
+			bankStore().flush(owned, System.currentTimeMillis());
 			owned.clear();
+			bankStore().reset();
 			// Nor are the previous account's Grand Exchange slots this one's.
 			// The client re-fires every slot on the next login, so this only
 			// has to avoid answering with stale offers in between.
@@ -4453,6 +4497,11 @@ public class QuestpathPlugin extends Plugin
 
 	private QuestItems questItems()
 	{
+		if (client.getGameState() == GameState.LOGGED_IN)
+		{
+			// Before the bank is opened this session, judge against the last one seen.
+			bankStore().load(owned, id -> itemManager.getItemComposition(id).getName());
+		}
 		if (questGraph == null || client.getGameState() != GameState.LOGGED_IN || owned.isEmpty())
 		{
 			return null;

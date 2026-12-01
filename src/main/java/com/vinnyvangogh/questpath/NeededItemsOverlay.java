@@ -201,7 +201,7 @@ class NeededItemsOverlay extends QuestpathOverlay
 			// distinction has to survive onto the panel in words, not just
 			// in a number nobody would read as a warning on its own.
 			rows.add(OverlayRow.note(
-				"Bank not opened this session -- counts below are what you "
+				"Open your bank once -- counts below are what you "
 					+ "are carrying and wearing only.",
 				OverlayTheme.WARN));
 		}
