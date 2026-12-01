@@ -105,6 +105,19 @@ public class BankStoreTest
 	}
 
 	@Test
+	public void voiceStaysQuietUntilABankIsKnown() throws Exception
+	{
+		QuestItems unseen = itemsFor(Collections.<String, Long>emptyMap(), false);
+		QuestItems seen = itemsFor(Collections.<String, Long>emptyMap(), true);
+
+		assertFalse("no bank seen: no 'nearby' line", QuestpathPlugin.shouldAnnounceFloorItems(unseen, true, true));
+		assertFalse(QuestpathPlugin.shouldAnnounceFloorItems(null, true, true));
+		assertTrue(QuestpathPlugin.shouldAnnounceFloorItems(seen, true, true));
+		assertFalse("voice off", QuestpathPlugin.shouldAnnounceFloorItems(seen, false, true));
+		assertFalse("floor items off", QuestpathPlugin.shouldAnnounceFloorItems(seen, true, false));
+	}
+
+	@Test
 	public void itemMissingFromBankAndInventoryGetsAnArrow() throws Exception
 	{
 		QuestItems.Total need = anyNeed();

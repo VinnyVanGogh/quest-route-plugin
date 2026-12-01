@@ -3359,13 +3359,23 @@ public class QuestpathPlugin extends Plugin
 	}
 
 	/**
+	 * Whether floor items may be announced at all. Same rule as the ground
+	 * arrow: with no bank seen (live or saved), holdings are unknown, not
+	 * zero, so "Leather gloves nearby" would be a wrong claim.
+	 */
+	static boolean shouldAnnounceFloorItems(QuestItems items, boolean voiceEnabled, boolean voiceFloorItems)
+	{
+		return voiceEnabled && voiceFloorItems && GroundItemOverlay.holdingsKnown(items);
+	}
+
+	/**
 	 * Says "Bucket nearby" once per needed item spawn within range -- see
 	 * {@link FloorItemAnnouncer}. Walks the spawns ItemSpawned recorded, not
 	 * the scene's tiles.
 	 */
 	private void checkFloorItems(QuestItems items)
 	{
-		if (items == null || config == null || !config.voiceEnabled() || !config.voiceFloorItems()
+		if (config == null || !shouldAnnounceFloorItems(items, config.voiceEnabled(), config.voiceFloorItems())
 			|| floorSpawns.isEmpty())
 		{
 			return;
