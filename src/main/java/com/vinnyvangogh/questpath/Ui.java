@@ -78,9 +78,26 @@ final class Ui
 	/** A one-line row label, plain text rather than HTML: cheap enough for a list of hundreds. */
 	static JLabel row(String text)
 	{
-		JLabel label = tinted(text, null);
+		// Past what fits on one sidebar line the label would be clipped with
+		// an ellipsis, so a long one wraps instead.
+		JLabel label = tinted(text.length() > ROW_WRAP_AT ? wrapTo(text, ROW_WRAP_WIDTH) : text, null);
 		label.setToolTipText(text);
 		return label;
+	}
+
+	/** Characters a one-line row can hold in the narrowest sidebar before it is clipped. */
+	static final int ROW_WRAP_AT = 30;
+	/** Pixel width a wrapped row is pinned to; the sidebar is 225 wide less margins. */
+	static final int ROW_WRAP_WIDTH = 190;
+	/** Characters a checkbox label can hold before it is clipped. */
+	static final int CHECK_WRAP_AT = 24;
+	static final int BUTTON_WRAP_AT = 22;
+	static final int CHECK_WRAP_WIDTH = 150;
+
+	/** {@link #wrap} at an explicit pixel width. */
+	static String wrapTo(String text, int width)
+	{
+		return "<html><body style='width:" + width + "px'>" + escape(text) + "</body></html>";
 	}
 
 	static JLabel row(String text, Color colour)
@@ -146,7 +163,8 @@ final class Ui
 	/** A small, left-aligned button. */
 	static JButton button(String text, ActionListener onClick)
 	{
-		JButton button = new JButton(text);
+		// A long label wraps; a button clips it to "Say again: Draynor Seed Market (Dr…".
+		JButton button = new JButton(text.length() > BUTTON_WRAP_AT ? wrapTo(text, 150) : text);
 		button.setFont(SMALL);
 		button.setAlignmentX(Component.LEFT_ALIGNMENT);
 		if (onClick != null)
@@ -159,7 +177,7 @@ final class Ui
 	/** A small, transparent, left-aligned checkbox. */
 	static JCheckBox check(String text, boolean selected, Color colour, ActionListener onClick)
 	{
-		JCheckBox box = new JCheckBox(text, selected);
+		JCheckBox box = new JCheckBox(text.length() > CHECK_WRAP_AT ? wrapTo(text, CHECK_WRAP_WIDTH) : text, selected);
 		box.setFont(SMALL);
 		box.setForeground(colour);
 		box.setFocusPainted(false);

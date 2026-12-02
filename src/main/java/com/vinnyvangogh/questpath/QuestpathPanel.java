@@ -1071,7 +1071,7 @@ class QuestpathPanel extends PluginPanel
 		section(combat, PanelSections.COMBAT, combatBlock(stats));
 		section(combat, PanelSections.LOCKED_GEAR, lockedGearSection(lastLockedGear));
 		section(combat, PanelSections.CEILING, ceilingBlock(stats, xp, ceiling));
-		section(combat, PanelSections.COST, costBlock(stats, xp));
+		section(combat, PanelSections.COST, costBlock(stats, xp, rules));
 		combat.add(buildRulesSection(stats, rules));
 		renderPlannedSectionsFor(Tab.COMBAT);
 		showBodies(Tab.COMBAT);
@@ -1193,7 +1193,7 @@ class QuestpathPanel extends PluginPanel
 				? "Sharing your quests, levels, build rules, route, account type and quest-item counts with"
 					+ " your party."
 				: "Not sharing. Your party sees nothing from you; turn on \"Share with my party\" in the"
-					+ " View tab's Party section to let them plan with you."));
+					+ " settings tab's Party section to let them plan with you."));
 			body.add(gap(6));
 			switch (view.state())
 			{
@@ -4483,6 +4483,23 @@ class QuestpathPanel extends PluginPanel
 		bar.setString(percent + "% to " + (level + 1));
 		bar.setForeground(BRAND_ORANGE);
 		bar.setBackground(DARKER_GRAY_COLOR);
+		// The default UI flips the label colour where the fill crosses it, which
+		// left "58% to 47" half-hidden on orange. White on both halves reads.
+		bar.setUI(new javax.swing.plaf.basic.BasicProgressBarUI()
+		{
+			@Override
+			protected Color getSelectionBackground()
+			{
+				return Color.WHITE;
+			}
+
+			@Override
+			protected Color getSelectionForeground()
+			{
+				return Color.WHITE;
+			}
+		});
+		bar.setForeground(BRAND_ORANGE.darker());
 		bar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 16));
 		panel.add(bar);
 
@@ -4552,7 +4569,7 @@ class QuestpathPanel extends PluginPanel
 	 * this is the whole decision: the cheap ones are the ones that end the
 	 * build.
 	 */
-	private static JPanel costBlock(CombatStats stats, SkillXp xp)
+	private static JPanel costBlock(CombatStats stats, SkillXp xp, List<BuildRule> rules)
 	{
 		JPanel panel = column();
 
@@ -4568,25 +4585,26 @@ class QuestpathPanel extends PluginPanel
 		// what separates a Defence level that ends the build from a Strength
 		// level that is a week of work. A skill whose XP is not known yet
 		// sorts last rather than sorting as free.
-		List<Map.Entry<Skill, Integer>> ordered = new ArrayList<>(deltas.entrySet());
-		ordered.sort(Comparator.comparingLong(entry ->
-		{
-			long cost = xp.toLevel(entry.getKey(), stats.get(entry.getKey()) + entry.getValue());
-			return cost < 0 ? Long.MAX_VALUE : cost;
-		}));
-
+		// Steps a blocking build rule forbids (no-xp, past a hard cap) sort
+		// after every allowed one and say so, so the top row is the cheapest
+		// level the build can actually take.
 		JPanel grid = grid();
-		for (Map.Entry<Skill, Integer> entry : ordered)
+		boolean anyAllowed = false;
+		for (CostAdvice.Step step : CostAdvice.order(deltas, stats, xp, rules))
 		{
-			Skill skill = entry.getKey();
-			int delta = entry.getValue();
-			int target = stats.get(skill) + delta;
+			anyAllowed |= step.allowed();
+			String detail = "+" + step.delta + xpSuffix(xp, step.skill, step.target);
 			addRow(grid,
-				skillName(skill) + " " + target,
-				"+" + delta + xpSuffix(xp, skill, target),
-				costColor(delta));
+				skillName(step.skill) + " " + step.target,
+				step.allowed() ? detail : "blocked: " + step.blockedBy,
+				step.allowed() ? costColor(step.delta) : PROGRESS_ERROR_COLOR);
 		}
 		panel.add(grid);
+		if (!anyAllowed)
+		{
+			panel.add(gap(4));
+			panel.add(note("Every step is forbidden by a build rule.", LIGHT_GRAY_COLOR));
+		}
 		return panel;
 	}
 
@@ -4775,14 +4793,17 @@ class QuestpathPanel extends PluginPanel
 		c.anchor = GridBagConstraints.WEST;
 		c.insets = new Insets(1, 0, 1, 6);
 
-		JLabel left = new JLabel(label);
+		// A long label or detail wraps rather than being clipped to "Cheese 4/5, in group …".
+		JLabel left = new JLabel(label.length() > 22 ? wrapTo(label, 110) : label);
 		left.setForeground(LIGHT_GRAY_COLOR);
 		grid.add(left, c);
 
 		c.gridx = 1;
 		c.weightx = 1;
 		c.fill = GridBagConstraints.HORIZONTAL;
-		JLabel right = new JLabel(detail, SwingConstants.RIGHT);
+		JLabel right = new JLabel(detail.length() > 22
+			? "<html><body style='width:90px;text-align:right'>" + escape(detail) + "</body></html>" : detail,
+			SwingConstants.RIGHT);
 		right.setForeground(detailColor);
 		if (tooltip != null)
 		{
