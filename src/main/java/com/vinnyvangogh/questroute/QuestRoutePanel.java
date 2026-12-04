@@ -222,6 +222,9 @@ class QuestRoutePanel extends PluginPanel
 	private final JComboBox<QuestJournalFilter> journalFilterCombo = new JComboBox<>();
 
 	private final JPanel questResults = new JPanel();
+
+	/** "Next on your route" and the other route sections, hidden while searching. */
+	private JPanel routeSections;
 	private QuestVerdicts lastVerdicts;
 	private NextQuestStatus lastNextQuest;
 	private RouteWork lastRouteWork;
@@ -808,8 +811,18 @@ class QuestRoutePanel extends PluginPanel
 			return;
 		}
 		fillQuestResults(lastVerdicts);
+		if (routeSections != null)
+		{
+			routeSections.setVisible(!searching(questSearch.getText(), selectedStatusFilter()));
+		}
 		questResults.revalidate();
 		questResults.repaint();
+	}
+
+	/** Whether the player is looking something up: text in the search box, or one status picked. */
+	static boolean searching(String text, QuestStatus status)
+	{
+		return status != null || (text != null && !text.trim().isEmpty());
 	}
 
 	private void refilterItems()
@@ -1125,15 +1138,19 @@ class QuestRoutePanel extends PluginPanel
 				quests.add(questStatusFilter);
 				quests.add(gap(10));
 			}
-			section(quests, PanelSections.NEXT_QUEST, nextQuestBlock(nextQuest));
+			// The route sections step aside while searching, so matches sit right under the search box.
+			routeSections = column();
+			section(routeSections, PanelSections.NEXT_QUEST, nextQuestBlock(nextQuest));
 			if (routeWork != null && !routeWork.outstanding().isEmpty())
 			{
-				section(quests, PanelSections.ROUTE_OUTSTANDING, routeOutstandingBlock(routeWork));
+				section(routeSections, PanelSections.ROUTE_OUTSTANDING, routeOutstandingBlock(routeWork));
 			}
 			if (routeWork != null && !routeWork.partial().isEmpty())
 			{
-				section(quests, PanelSections.ROUTE_PARTIAL, routePartialBlock(routeWork));
+				section(routeSections, PanelSections.ROUTE_PARTIAL, routePartialBlock(routeWork));
 			}
+			routeSections.setVisible(verdicts == null || !searching(questSearch.getText(), selectedStatusFilter()));
+			quests.add(routeSections);
 			quests.add(heading(PanelSections.QUEST_VERDICT.title()));
 			quests.add(questResults);
 			fillQuestResults(verdicts);
