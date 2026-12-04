@@ -43,7 +43,7 @@ public class LampLockTest
 	public void lockedSkillsAreBlockedUnrankedAndSayWhy() throws Exception
 	{
 		PlayerState a = account(0);
-		Map<String, LampVerdict> v = advise(a.withLocked(LampAdvisor.locks(a, 0)));
+		Map<String, LampVerdict> v = advise(a.withLocked(LampAdvisor.locks(a, 0, true)));
 		Map<String, String> why = new HashMap<>();
 		why.put("herblore", "needs Druidic Ritual");
 		why.put("runecraft", "needs Rune Mysteries");
@@ -62,9 +62,9 @@ public class LampLockTest
 	public void unlockedSkillsAreRankedAsBefore() throws Exception
 	{
 		PlayerState a = account(0, "Druidic Ritual", "Rune Mysteries", "Pandemonium");
-		assertTrue(LampAdvisor.locks(a, 1).isEmpty());
+		assertTrue(LampAdvisor.locks(a, 1, true).isEmpty());
 		List<Integer> ranks = new ArrayList<>();
-		advise(a.withLocked(LampAdvisor.locks(a, 1))).values().forEach(v -> ranks.add(v.rank()));
+		advise(a.withLocked(LampAdvisor.locks(a, 1, true))).values().forEach(v -> ranks.add(v.rank()));
 		Collections.sort(ranks);
 		assertEquals(Arrays.asList(1, 2, 3, 4, 5), ranks);
 	}
@@ -72,8 +72,31 @@ public class LampLockTest
 	@Test
 	public void constructionExperienceProvesAHouse()
 	{
-		assertFalse(LampAdvisor.locks(account(400), 0).containsKey("construction"));
-		assertFalse(LampAdvisor.locks(account(0), 3).containsKey("construction"));
-		assertTrue(LampAdvisor.locks(account(0), 0).containsKey("construction"));
+		assertFalse(LampAdvisor.locks(account(400), 0, true).containsKey("construction"));
+		assertFalse(LampAdvisor.locks(account(0), 3, true).containsKey("construction"));
+		assertTrue(LampAdvisor.locks(account(0), 0, true).containsKey("construction"));
+	}
+
+	@Test
+	public void aWorldWithNoFlagsIsFreeToPlay()
+	{
+		assertFalse(LampAdvisor.membersWorld(java.util.EnumSet.noneOf(net.runelite.api.WorldType.class)));
+		assertFalse(LampAdvisor.membersWorld(java.util.EnumSet.of(net.runelite.api.WorldType.PVP)));
+		assertTrue(LampAdvisor.membersWorld(java.util.EnumSet.of(net.runelite.api.WorldType.MEMBERS)));
+	}
+
+	@Test
+	public void aFreeToPlayWorldLocksExactlyTheMembersSkills()
+	{
+		PlayerState a = account(400, "Druidic Ritual", "Rune Mysteries", "Pandemonium");
+		Map<String, String> locks = LampAdvisor.locks(a, 1, false);
+		assertEquals(new HashSet<>(Arrays.asList("agility", "herblore", "thieving", "fletching", "slayer",
+			"farming", "construction", "hunter", "sailing")), locks.keySet());
+		assertEquals(Collections.singleton("members worlds only"), new HashSet<>(locks.values()));
+		assertTrue("every key is a square on the lamp",
+			LampSkillWidgets.skills().stream().map(Lamp::normalise).collect(java.util.stream.Collectors.toSet())
+				.containsAll(locks.keySet()));
+		assertEquals("runecraft is free to play, still behind its quest", "needs Rune Mysteries",
+			LampAdvisor.locks(account(0), 0, false).get("runecraft"));
 	}
 }

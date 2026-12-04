@@ -2815,16 +2815,19 @@ public class QuestRoutePlugin extends Plugin
 	 * changing, and a cached answer survives a world hop as a buy list that
 	 * is confidently wrong in whichever direction it was cached.
 	 *
-	 * <p>An empty world-type set means the client has not told us yet. Treated
-	 * as members, deliberately: the cost of being wrong that way is a listed
-	 * item the player cannot buy this second, and the cost of being wrong the
-	 * other way is silently hiding most of the buy list from a paying member.
-	 * The second is much worse and much harder to notice.
+	 * <p>A plain free world carries no type flags at all, so once logged in
+	 * only the MEMBERS flag counts. Before that the world is not known, and
+	 * the answer is members: hiding most of the buy list from a paying member
+	 * is worse than listing an item that cannot be bought yet.
 	 */
 	private boolean onMembersWorld()
 	{
-		EnumSet<WorldType> types = client.getWorldType();
-		return types == null || types.isEmpty() || types.contains(WorldType.MEMBERS);
+		return sellsMembers(client.getGameState(), client.getWorldType());
+	}
+
+	static boolean sellsMembers(GameState state, EnumSet<WorldType> types)
+	{
+		return state != GameState.LOGGED_IN || LampAdvisor.membersWorld(types);
 	}
 
 	/**
@@ -4187,7 +4190,8 @@ public class QuestRoutePlugin extends Plugin
 
 		PlayerState state = playerState(completedQuestNames());
 		PlayerState account = state.withLocked(
-			LampAdvisor.locks(state, client.getVarbitValue(VarbitID.POH_HOUSE_LOCATION)));
+			LampAdvisor.locks(state, client.getVarbitValue(VarbitID.POH_HOUSE_LOCATION),
+				LampAdvisor.membersWorld(client.getWorldType())));
 
 		LampAdvisor.Inputs inputs = new LampAdvisor.Inputs();
 		// The free Ranged/Magic ceiling, from the same CombatMath the combat
