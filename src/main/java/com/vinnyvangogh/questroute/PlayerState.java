@@ -28,6 +28,8 @@ class PlayerState
 	private final Set<String> inProgress;
 	private final Map<String, BuildRule> rules;
 	private int questPoints = UNKNOWN_QUEST_POINTS;
+	/** Skills the game will not accept experience in yet, each with the reason. */
+	private Map<String, String> locked = new HashMap<>();
 
 	/** Quest points not read from the client yet; never satisfies a gate. */
 	static final int UNKNOWN_QUEST_POINTS = -1;
@@ -107,6 +109,21 @@ class PlayerState
 		this.inProgress = source.inProgress;
 		this.rules = rules;
 		this.questPoints = source.questPoints;
+		this.locked = source.locked;
+	}
+
+	/** This account with the skills it has not unlocked yet, by skill name. */
+	PlayerState withLocked(Map<String, String> skills)
+	{
+		PlayerState copy = new PlayerState(this, rules);
+		copy.locked = lowerKeys(skills);
+		return copy;
+	}
+
+	/** Why a skill is not unlocked, or null when it is. */
+	String lockedReason(String skill)
+	{
+		return locked.get(skill.toLowerCase());
 	}
 
 	/** This account with its quest point total attached (for guild entry). */

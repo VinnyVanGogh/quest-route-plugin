@@ -2,6 +2,7 @@ package com.vinnyvangogh.questroute;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -113,6 +114,33 @@ class LampAdvisor
 		return out;
 	}
 
+	/**
+	 * The skills the game refuses on a lamp until they are unlocked.
+	 *
+	 * @param houseLocation {@code VarbitID.POH_HOUSE_LOCATION}; any Construction
+	 *                      experience also counts as having a house
+	 */
+	static Map<String, String> locks(PlayerState account, int houseLocation)
+	{
+		Map<String, String> out = new HashMap<>();
+		lockBehind(out, account, "herblore", "Druidic Ritual");
+		lockBehind(out, account, "runecraft", "Rune Mysteries");
+		lockBehind(out, account, "sailing", "Pandemonium");
+		if (houseLocation == 0 && account.experienceIn("construction") == 0)
+		{
+			out.put("construction", "needs a player-owned house");
+		}
+		return out;
+	}
+
+	private static void lockBehind(Map<String, String> out, PlayerState account, String skill, String quest)
+	{
+		if (!account.isComplete(quest))
+		{
+			out.put(skill, "needs " + quest);
+		}
+	}
+
 	private static LampVerdict classify(Lamp lamp, String skill, PlayerState account, Inputs in)
 	{
 		int level = account.levelIn(skill);
@@ -129,6 +157,13 @@ class LampAdvisor
 			return verdict(skill, LampVerdict.State.BLOCKED, LampVerdict.Block.NO_XP,
 				LampVerdict.Risk.NONE, xp, xpKnown, level, levelAfter, 0,
 				"this build keeps it at NO_XP -- any lamp xp here breaks it");
+		}
+
+		String locked = account.lockedReason(skill);
+		if (locked != null)
+		{
+			return verdict(skill, LampVerdict.State.BLOCKED, LampVerdict.Block.NOT_ALLOWED,
+				LampVerdict.Risk.NONE, xp, xpKnown, level, levelAfter, 0, locked);
 		}
 
 		// 2. The lamp's own restrictions.
