@@ -4187,7 +4187,7 @@ public class QuestpathPlugin extends Plugin
 
 		PlayerState state = playerState(completedQuestNames());
 		PlayerState account = state.withLocked(
-			LampAdvisor.locks(state, client.getVarbitValue(VarbitID.POH_HOUSE_LOCATION)));
+			LampAdvisor.locks(state, client.getVarbitValue(VarbitID.POH_HOUSE_LOCATION), onMembersWorld()));
 
 		LampAdvisor.Inputs inputs = new LampAdvisor.Inputs();
 		// The free Ranged/Magic ceiling, from the same CombatMath the combat

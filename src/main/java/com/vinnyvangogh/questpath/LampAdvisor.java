@@ -114,13 +114,18 @@ class LampAdvisor
 		return out;
 	}
 
+	private static final String[] MEMBERS_SKILLS = {"agility", "herblore", "thieving", "fletching", "slayer",
+		"farming", "construction", "hunter", "sailing"};
+
 	/**
 	 * The skills the game refuses on a lamp until they are unlocked.
 	 *
 	 * @param houseLocation {@code VarbitID.POH_HOUSE_LOCATION}; any Construction
 	 *                      experience also counts as having a house
+	 * @param membersWorld  false locks every members-only skill, whatever the
+	 *                      account has unlocked
 	 */
-	static Map<String, String> locks(PlayerState account, int houseLocation)
+	static Map<String, String> locks(PlayerState account, int houseLocation, boolean membersWorld)
 	{
 		Map<String, String> out = new HashMap<>();
 		lockBehind(out, account, "herblore", "Druidic Ritual");
@@ -129,6 +134,13 @@ class LampAdvisor
 		if (houseLocation == 0 && account.experienceIn("construction") == 0)
 		{
 			out.put("construction", "needs a player-owned house");
+		}
+		if (!membersWorld)
+		{
+			for (String skill : MEMBERS_SKILLS)
+			{
+				out.put(skill, "members worlds only");
+			}
 		}
 		return out;
 	}
