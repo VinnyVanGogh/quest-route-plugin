@@ -5,6 +5,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import net.runelite.api.WorldType;
 
 /**
  * Which skill to point a lamp at, and which to never point it at.
@@ -116,6 +118,16 @@ class LampAdvisor
 
 	private static final String[] MEMBERS_SKILLS = {"agility", "herblore", "thieving", "fletching", "slayer",
 		"farming", "construction", "hunter", "sailing"};
+
+	/**
+	 * Whether the world being played is a members world. A plain free world
+	 * carries no type flags at all, so an empty set is free-to-play here: a
+	 * lamp is only ever open while logged in, when the flags are known.
+	 */
+	static boolean membersWorld(Set<WorldType> types)
+	{
+		return types == null || types.contains(WorldType.MEMBERS);
+	}
 
 	/**
 	 * The skills the game refuses on a lamp until they are unlocked.

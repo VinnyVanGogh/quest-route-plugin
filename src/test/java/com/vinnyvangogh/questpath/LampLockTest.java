@@ -78,6 +78,14 @@ public class LampLockTest
 	}
 
 	@Test
+	public void aWorldWithNoFlagsIsFreeToPlay()
+	{
+		assertFalse(LampAdvisor.membersWorld(java.util.EnumSet.noneOf(net.runelite.api.WorldType.class)));
+		assertFalse(LampAdvisor.membersWorld(java.util.EnumSet.of(net.runelite.api.WorldType.PVP)));
+		assertTrue(LampAdvisor.membersWorld(java.util.EnumSet.of(net.runelite.api.WorldType.MEMBERS)));
+	}
+
+	@Test
 	public void aFreeToPlayWorldLocksExactlyTheMembersSkills()
 	{
 		PlayerState a = account(400, "Druidic Ritual", "Rune Mysteries", "Pandemonium");
