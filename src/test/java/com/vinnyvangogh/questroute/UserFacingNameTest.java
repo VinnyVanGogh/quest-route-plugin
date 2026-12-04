@@ -28,15 +28,13 @@ public class UserFacingNameTest
 
 	/** Literals allowed to contain the old name. */
 	private static final Set<String> KEPT = Set.of(
-		// The pre-rename config group read once by ConfigGroupMigration, and
-		// also the Grand Exchange search sentinel (matched on both sides,
-		// not a label).
+		// The pre-rename config group read once by ConfigGroupMigration.
 		"questpath",
 		// Marker key written by that migration; saved config, never shown.
 		"migratedFromQuestpath");
 
 	@Test
-	public void noStringLiteralSaysQuestRoute() throws IOException
+	public void noStringLiteralSaysQuestpath() throws IOException
 	{
 		List<String> hits = new ArrayList<>();
 		for (Path file : sources())

@@ -41,7 +41,7 @@ public class OwnedItemsTest
 	 * A rename here is a silent write failure there.
 	 */
 	@Test
-	public void wireNamesMatchWhatQuestRouteStores()
+	public void wireNamesMatchWhatQuestpathStores()
 	{
 		assertEquals("bank", OwnedItems.Container.BANK.wireName());
 		assertEquals("inventory", OwnedItems.Container.INVENTORY.wireName());

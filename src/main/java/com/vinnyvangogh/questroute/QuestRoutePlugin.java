@@ -3826,7 +3826,7 @@ public class QuestRoutePlugin extends Plugin
 	 * its own string, so both buttons work in the same box.
 	 *
 	 * <p>Consumed even when the list comes back empty. Letting an empty buy
-	 * list fall through would search the game for the word "questpath" and
+	 * list fall through would search the game for the word "questroute" and
 	 * fill the panel with whatever fuzzy-matched it, which reads as a broken
 	 * feature rather than as "nothing to buy".
 	 */

@@ -29,7 +29,7 @@ public class BuildRuleTest
 	}
 
 	@Test
-	public void parsesWhatQuestRouteSends()
+	public void parsesWhatQuestpathSends()
 	{
 		PushResponse response = parse("{\"player\":\"its chyl\",\"build_rules\":["
 			+ "{\"skill\":\"defence\",\"type\":\"NO_XP\",\"blocking\":true,\"note\":\"1 def\"},"

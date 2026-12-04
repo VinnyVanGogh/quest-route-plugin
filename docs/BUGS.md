@@ -55,7 +55,7 @@ Merged bug fixes in reverse chronological order (newest first). Each entry recor
 - **Fix:** Added `Availability.MEMBERS_ONLY` gated on the live world type (`WorldType.MEMBERS`) so members items are separated into a `"members world"` section and excluded from `left()` on free worlds (`ad53e0f`).
 
 ## Package-private `LampSuggestions` enum prevented plugin startup
-- **What broke:** The plugin failed to start with `java.lang.IllegalAccessError: failed to access class com.vinnyvangogh.questroute.LampSuggestions from class jdk.proxy2.$Proxy179`, taking down the sidebar and all overlays. RuneLite implements `@ConfigGroup` interfaces via a JDK dynamic proxy in the `jdk.proxy2` module, which cannot access a package-private return type.
+- **What broke:** The plugin failed to start with `java.lang.IllegalAccessError: failed to access class com.vinnyvangogh.questpath.LampSuggestions from class jdk.proxy2.$Proxy179`, taking down the sidebar and all overlays. RuneLite implements `@ConfigGroup` interfaces via a JDK dynamic proxy in the `jdk.proxy2` module, which cannot access a package-private return type.
 - **How it was found:** Observed in the client log on plugin startup.
 - **Fix:** Made `LampSuggestions` `public` and added `QuestRouteConfigProxyTest` to assert that every `@ConfigItem` return type in `QuestRouteConfig` is `public` (`e1fcbd5`).
 

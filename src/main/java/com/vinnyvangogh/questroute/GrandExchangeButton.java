@@ -25,7 +25,7 @@ import net.runelite.api.widgets.WidgetType;
  * it re-runs its search, then on the search event check the sentinel, consume
  * it, and set the result index, count and ids.
  *
- * <p>questpath's sentinel is {@code "questpath"}, so the two buttons never
+ * <p>Quest Route's sentinel is {@code "questroute"}, so the two buttons never
  * answer each other, and the button sits left of Quest Helper's fixed 480
  * (see {@link BankButton}).
  *
@@ -37,7 +37,7 @@ import net.runelite.api.widgets.WidgetType;
 class GrandExchangeButton
 {
 	/**
-	 * The search text that means "questpath is asking", rather than a player
+	 * The search text that means "Quest Route is asking", rather than a player
 	 * looking for an item.
 	 *
 	 * <p>Deliberately not Quest Helper's {@code "quest-helper"}: both
