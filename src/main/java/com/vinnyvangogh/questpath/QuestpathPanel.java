@@ -2685,8 +2685,19 @@ class QuestpathPanel extends PluginPanel
 		}
 		panel.add(gap(2));
 
-		List<GrandExchangeShoppingList.Line> lines = GrandExchangeShoppingList.of(
+		List<GrandExchangeShoppingList.Line> all = GrandExchangeShoppingList.of(
 			items.grandExchangeTotals(includeRecommended, form));
+		List<GrandExchangeShoppingList.Line> lines =
+			GrandExchangeShoppingList.having(all, items.membersOnly(), false);
+		List<GrandExchangeShoppingList.Line> members =
+			GrandExchangeShoppingList.having(all, items.membersOnly(), true);
+		if (!members.isEmpty())
+		{
+			panel.add(muted("Members worlds only: " + members.stream()
+				.map(GrandExchangeShoppingList.Line::name)
+				.collect(java.util.stream.Collectors.joining(", "))));
+			panel.add(gap(4));
+		}
 		if (lines.isEmpty())
 		{
 			panel.add(muted("Nothing outstanding is buyable -- the list below covers what is left."));

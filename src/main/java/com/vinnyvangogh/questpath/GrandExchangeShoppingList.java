@@ -393,6 +393,20 @@ final class GrandExchangeShoppingList
 		return out;
 	}
 
+	/** The lines whose item is, or is not, in {@code itemIds}. */
+	static List<Line> having(List<Line> lines, java.util.Set<Integer> itemIds, boolean in)
+	{
+		List<Line> out = new ArrayList<>();
+		for (Line line : lines)
+		{
+			if (itemIds.contains(line.itemId()) == in)
+			{
+				out.add(line);
+			}
+		}
+		return out;
+	}
+
 	/** Every line that is required. */
 	static List<Line> required(List<Line> lines)
 	{
