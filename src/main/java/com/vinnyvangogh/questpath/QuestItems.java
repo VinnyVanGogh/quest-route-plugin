@@ -59,6 +59,8 @@ class QuestItems
 	private boolean graphCarriesRecommended;
 	private long recommendedCoins;
 	private int magicLevel = 99;
+	/** Item ids this world will not sell because it is free-to-play; empty on a members world. */
+	private Set<Integer> membersOnly = Collections.emptySet();
 
 	/** One quest's item list, each line ticked against what is held. */
 	static class QuestNeeds
@@ -841,6 +843,36 @@ class QuestItems
 			}
 		}
 		return this;
+	}
+
+	/**
+	 * Records which listed items are members-only on the world being played.
+	 * Asked here, on the client thread, because the sidebar draws on another
+	 * and cannot look items up.
+	 */
+	QuestItems withMembersOnly(java.util.function.IntPredicate membersOnlyHere)
+	{
+		Set<Integer> out = new HashSet<>();
+		for (boolean recommended : new boolean[]{false, true})
+		{
+			for (TeleportForm form : TeleportForm.values())
+			{
+				for (Total total : grandExchangeTotals(recommended, form))
+				{
+					if (membersOnlyHere.test(total.itemId()))
+					{
+						out.add(total.itemId());
+					}
+				}
+			}
+		}
+		membersOnly = out;
+		return this;
+	}
+
+	Set<Integer> membersOnly()
+	{
+		return membersOnly;
 	}
 
 	/** Group storage as these counts include it. */
@@ -1966,6 +1998,7 @@ class QuestItems
 	int signature()
 	{
 		int hash = (bankSeen ? 1 : 0) * 31 + pickups.size();
+		hash = hash * 31 + membersOnly.hashCode();
 		hash = hash * 31 + storage.state().ordinal();
 		hash = hash * 31 + (storage.snapshot() == null ? 0 : Long.hashCode(storage.snapshot().seenAtMillis()));
 		for (QuestNeeds needs : quests)
