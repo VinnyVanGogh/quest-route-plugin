@@ -4531,7 +4531,9 @@ public class QuestRoutePlugin extends Plugin
 			heldIncludingCollected(), owned.bankSeen(), pickupScope(),
 			new HashSet<>(routeOrder), knownItems, owned.carriedByName(),
 			owned.bankPlaceholders(), itemPlan, groupStorageView())
-			.withShopStock(shopStock, Instant.now());
+			.withShopStock(shopStock, Instant.now())
+			.withMembersOnly(id -> !onMembersWorld()
+				&& tradeability(id, "") == GrandExchangeShoppingList.Availability.MEMBERS_ONLY);
 	}
 
 	/**
