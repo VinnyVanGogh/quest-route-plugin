@@ -403,7 +403,6 @@ public class QuestpathPlugin extends Plugin
 	 * lastKnownPlayerLocation for why it cannot just ask the client.
 	 */
 	private volatile WorldPoint lastPlayerLocation;
-	private Map<String, String> dropRegionsByName;
 	private final ShopApproachWatcher shopApproach = new ShopApproachWatcher();
 
 	/** The voice's word list and player; built in startUp, the player shut down in shutDown. */
@@ -588,26 +587,7 @@ public class QuestpathPlugin extends Plugin
 		return bankStore;
 	}
 
-	/**
-	 * The account's declared limits, as questpath last reported them.
-	 *
-	 * Written from an OkHttp callback and read on the client thread, so it is
-	 * volatile and always replaced wholesale rather than mutated. Empty until
-	 * the first accepted push: the plugin has no other way to learn them, and
-	 * inventing a default set would be inventing someone's build.
-	 */
-	private volatile List<BuildRule> buildRules = Collections.emptyList();
-	/**
-	 * The rules the player wrote here, merged over the pushed ones wherever
-	 * both name a skill.
-	 *
-	 * <p>Read through {@link #effectiveBuildRules()} rather than used
-	 * directly, because every consumer of a rule -- the verdict engine, the
-	 * lamp advisor, the panel -- has to see the same merged set. A caller
-	 * that reached for {@link #buildRules} alone would be a guard that is
-	 * silently off for anyone who has never run questpath, which is the
-	 * situation this whole store exists to fix.
-	 */
+	/** The rules the player wrote here. Read through {@link #effectiveBuildRules()}. */
 	@Inject
 	private LocalBuildRules localBuildRules;
 	/**
@@ -631,43 +611,10 @@ public class QuestpathPlugin extends Plugin
 	 */
 	private volatile List<LampVerdict> lampVerdicts = Collections.emptyList();
 	/**
-	 * What this account has declared it will not do. questpath owns these
-	 * exactly as it owns the build rules, and the push response is the only
-	 * place the plugin learns them.
-	 */
-	private volatile List<PlayerConstraint> constraints = Collections.emptyList();
-
-	/**
-	 * The account's saved route from questpath, as quest names in order.
-	 *
-	 * Written from an OkHttp callback and read on the client thread, so it is
-	 * volatile and always replaced wholesale. Empty until the first accepted
-	 * push, same as buildRules and for the same reason -- there is no other
-	 * way to learn it, and an account with a genuinely empty saved route
-	 * looks identical to one that has not synced yet, which is the honest
-	 * answer in both cases: "no route saved, as far as questpath has told
-	 * this session". Cleared with buildRules on logout and on a rejected
-	 * push, because on a rejection questpath is not confirming this
-	 * account's state, and a stale route could belong to another account.
+	 * The local route, as quest names in order. Replaced wholesale, and
+	 * cleared on logout so one account's route is never shown for another.
 	 */
 	private volatile List<String> routeOrder = Collections.emptyList();
-
-	/**
-	 * The build's start-only quests, as questpath last sent them.
-	 *
-	 * <p>Same lifecycle as routeOrder -- volatile, replaced wholesale,
-	 * cleared on logout and on a rejected push. A rejection means questpath
-	 * is not confirming this account, and a build's partial runs shown
-	 * against the wrong account would be advice to break a rule that account
-	 * actually holds.
-	 */
-	private volatile List<PartialRun> partialRuns = Collections.emptyList();
-
-	/**
-	 * The per-account item plan, or null when there is none. Null keeps every
-	 * graph line as it is and claims no choice. Cleared on logout.
-	 */
-	private volatile ItemPlan itemPlan;
 
 	@Override
 	protected void startUp()
@@ -1123,9 +1070,7 @@ public class QuestpathPlugin extends Plugin
 	}
 
 	// ------------------------------------------------------------------
-	// Local profile: the account's setup, kept in RuneLite's own directory.
-	// questpath's server is an optional extra; nothing below needs it.
-	// ------------------------------------------------------------------
+	// Local profile: the account's setup, kept in RuneLite's own directory.	// ------------------------------------------------------------------
 
 	private LocalProfileStore profileStore;
 
@@ -1134,9 +1079,6 @@ public class QuestpathPlugin extends Plugin
 
 	/** This account's setup, or null before it loads and while setup is pending. */
 	private volatile LocalProfile localProfile;
-
-	/** True once a questpath push has supplied a route; the local one then stands down. */
-	private volatile boolean routeFromServer;
 
 	/** Client thread. Starts the one-per-login read of this account's saved profile. */
 	private void ensureProfileLoaded()
@@ -1236,9 +1178,7 @@ public class QuestpathPlugin extends Plugin
 
 	/**
 	 * Swing thread, from a quest row's menu: flips one of the player's own
-	 * marks (refuse, pin, defer, hide blocked) and rebuilds the route. The
-	 * marks are saved whatever supplies the route; they shape it only while
-	 * the local route is in force.
+	 * marks (refuse, pin, defer, hide blocked) and rebuilds the route.
 	 */
 	private void markQuest(String quest, LocalProfile.Mark mark)
 	{
@@ -1276,8 +1216,7 @@ public class QuestpathPlugin extends Plugin
 
 	/**
 	 * Client thread, inside refresh(). Fills routeOrder from the local
-	 * profile unless a questpath push has already supplied one, and keeps
-	 * the saved route and progress current.
+	 * profile, and keeps the saved route and progress current.
 	 *
 	 * @param judged whether the verdicts this pass are real; false (varbits
 	 *     not loaded yet) leaves the route alone rather than emptying it
@@ -1285,7 +1224,7 @@ public class QuestpathPlugin extends Plugin
 	private void applyLocalRoute(boolean judged)
 	{
 		LocalProfile profile = localProfile;
-		if (profile == null || routeFromServer || !judged || questGraph == null || accountSnapshot == null)
+		if (profile == null || !judged || questGraph == null || accountSnapshot == null)
 		{
 			return;
 		}
@@ -2224,9 +2163,8 @@ public class QuestpathPlugin extends Plugin
 			panel.showLoggedOut();
 			// The next login may be another account with different limits.
 			// Showing the previous one's would be worse than showing none.
-			forgetServerState();
+			routeOrder = Collections.emptyList();
 			// Another account may log in next, with its own local profile.
-			routeFromServer = false;
 			localProfile = null;
 			profileKey = null;
 			panel.setSetup(null, null);
@@ -2264,20 +2202,6 @@ public class QuestpathPlugin extends Plugin
 			// re-reads it.
 			accountType = null;
 		}
-	}
-
-	/**
-	 * Drops everything held for this account on logout, because the next
-	 * login may be another one. A stale rule, route or item plan shown
-	 * against the wrong account is the most convincing way to be wrong
-	 * available to this plugin.
-	 */
-	private void forgetServerState()
-	{
-		buildRules = Collections.emptyList();
-		routeOrder = Collections.emptyList();
-		partialRuns = Collections.emptyList();
-		itemPlan = null;
 	}
 
 	private void refresh()
@@ -3370,31 +3294,6 @@ public class QuestpathPlugin extends Plugin
 	}
 
 
-	/**
-	 * The region a dropper lives in -- "general", "wilderness" -- or empty
-	 * when the bundle carries none for it.
-	 *
-	 * <p>Kept beside {@link #dropLocation} because they read the same table
-	 * and must agree about which row a name resolves to.
-	 */
-	private String dropRegion(String sourceName)
-	{
-		if (questGraph == null || sourceName == null)
-		{
-			return "";
-		}
-		if (dropRegionsByName == null)
-		{
-			Map<String, String> index = new HashMap<>();
-			for (QuestGraph.DropLocation drop : questGraph.dropLocations())
-			{
-				index.putIfAbsent(drop.sourceName().toLowerCase(), drop.region());
-			}
-			dropRegionsByName = index;
-		}
-		return dropRegionsByName.getOrDefault(sourceName.toLowerCase(), "");
-	}
-
 	/** The route tables for whichever graph is live, rebuilt when it changes. */
 	private RouteSources.Index currentRouteIndex()
 	{
@@ -3461,14 +3360,6 @@ public class QuestpathPlugin extends Plugin
 	{
 		if (questGraph == null || sourceName == null)
 		{
-			return null;
-		}
-		if (DropRegionPolicy.of(dropRegion(sourceName), constraints)
-			== DropRegionPolicy.Verdict.BLOCKED)
-		{
-			// Declared off-limits outright. Filtered in the same place shop
-			// reachability is filtered, so a route, a label and a stop cannot
-			// disagree about whether somewhere is on the table.
 			return null;
 		}
 		if (dropsByName == null)
@@ -3855,30 +3746,10 @@ public class QuestpathPlugin extends Plugin
 	// Experience lamps
 	// -----------------------------------------------------------------------
 
-	/**
-	 * Every rule that applies to this account: the ones questpath pushed,
-	 * with the ones the player wrote here laid over the top.
-	 *
-	 * <p>Local wins on a skill both name, and the direction is the decision.
-	 * A pushed rule can be minutes stale and arrives without the player doing
-	 * anything; a local rule is something they typed. When the two disagree
-	 * the typed one is the more recent statement of intent, and it is the one
-	 * they would be surprised to find ignored.
-	 *
-	 * <p>Everything that consults a rule goes through here, so the guard
-	 * cannot be accidentally half-applied -- a caller reading the pushed list
-	 * alone would be silently unprotected for anyone who has never run
-	 * questpath at all.
-	 */
+	/** Every rule that applies to this account: the ones the player wrote here. */
 	List<BuildRule> effectiveBuildRules()
 	{
-		List<BuildRule> local = localBuildRules == null
-			? Collections.emptyList() : localBuildRules.all();
-		if (local.isEmpty())
-		{
-			return buildRules;
-		}
-		return BuildRuleCodec.merge(buildRules, local);
+		return localBuildRules == null ? Collections.emptyList() : localBuildRules.all();
 	}
 
 	/** The store behind the sidebar's build-rules editor. */
@@ -3981,7 +3852,7 @@ public class QuestpathPlugin extends Plugin
 	/**
 	 * The levels the saved route is still waiting on, by skill.
 	 *
-	 * <p>Empty without a sync, and empty is the correct answer then rather
+	 * <p>Empty without a route, and empty is the correct answer then rather
 	 * than a problem to work around: with no route there is no gate for a
 	 * lamp to remove, so every legal skill is simply ranked on what the lamp
 	 * buys. The advice is weaker and still true.
@@ -4161,13 +4032,11 @@ public class QuestpathPlugin extends Plugin
 	 *
 	 * <p>An empty result when the snapshot or the route is missing, which
 	 * {@link RouteWork} renders as no section rather than as "your plan is
-	 * clear". The partial runs still travel in that case: they come from the
-	 * push rather than from the client, so questpath having sent them does
-	 * not depend on the client having loaded.
+	 * clear".
 	 */
 	private RouteWork routeWork(NextQuestStatus route)
 	{
-		return RouteWork.of(questGraph, accountSnapshot, route, partialRuns);
+		return RouteWork.of(questGraph, accountSnapshot, route);
 	}
 
 	/**
@@ -4298,7 +4167,7 @@ public class QuestpathPlugin extends Plugin
 		return QuestItems.of(questGraph, playerState(completedQuestNames()),
 			heldIncludingCollected(), owned.bankSeen(), pickupScope(),
 			new HashSet<>(routeOrder), owned.carriedByName(),
-			owned.bankPlaceholders(), itemPlan, groupStorageView())
+			owned.bankPlaceholders(), groupStorageView())
 			.withShopStock(shopStock, Instant.now())
 			.withMembersOnly(id -> !onMembersWorld()
 				&& tradeability(id, "") == GrandExchangeShoppingList.Availability.MEMBERS_ONLY);

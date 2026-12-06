@@ -190,10 +190,7 @@ class OwnedItems
 	/**
 	 * How many distinct stacks are held across every container seen so far.
 	 *
-	 * The size of the claim a push is making about this account's items,
-	 * which is what the Sync tab reports. Containers never opened contribute
-	 * nothing rather than zero -- the two are the same number here and very
-	 * different facts, and the tab says which separately.
+	 * Containers never opened contribute nothing.
 	 */
 	int stackCount()
 	{
@@ -206,11 +203,8 @@ class OwnedItems
 	}
 
 	/**
-	 * The items block for a push, containing only what has actually been seen.
-	 *
-	 * A container that has never been opened is omitted entirely rather than
-	 * sent as an empty list, because questpath treats an empty list as "this
-	 * really is empty" and would wipe what it had.
+	 * The stacks by container, containing only what has actually been seen: a
+	 * container never opened is omitted, not listed as empty.
 	 */
 	Map<String, List<Map<String, Object>>> forPayload()
 	{
@@ -283,8 +277,7 @@ class OwnedItems
 	}
 
 	/**
-	 * A cheap identity for what is held, so a bank that has not changed does
-	 * not earn a push.
+	 * A cheap identity for what is held, to tell whether anything changed.
 	 */
 	int fingerprint()
 	{

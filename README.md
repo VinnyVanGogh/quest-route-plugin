@@ -34,7 +34,7 @@ quest graph and planner, tested against 218 reference quest verdicts. It makes
 no network requests of its own.
 
 First run, a sidebar setup asks your account type and which quests to route,
-then shows the route; it is saved under `.runelite/questroute/`. See
+then shows the route; it is saved per account in RuneLite's own configuration. See
 [docs/try-it-without-a-server.md](docs/try-it-without-a-server.md).
 
 ---

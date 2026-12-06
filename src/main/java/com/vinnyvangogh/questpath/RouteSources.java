@@ -17,8 +17,7 @@ import net.runelite.api.coords.WorldPoint;
  * <p>Used where a bare drop locator used to be passed, and still is one --
  * {@link #apply} answers "where is this monster" -- so every caller that only
  * ever wanted a drop tile keeps working. The difference is that the answer is
- * now filtered by {@link DropPracticality} as well as by {@link
- * DropRegionPolicy}: a boss or a Slayer-locked monster resolves to nowhere,
+ * now filtered by {@link DropPracticality}: a boss or a Slayer-locked monster resolves to nowhere,
  * in the one place every route, label and group list reads.
  *
  * <p>Pure apart from what {@link Account} reports; tests build one from a
@@ -118,8 +117,8 @@ final class RouteSources implements Function<String, WorldPoint>
 	private final Account account;
 
 	/**
-	 * @param drops resolves a monster to a tile, already filtered by
-	 *     {@link DropRegionPolicy}; this adds {@link DropPracticality}
+	 * @param drops resolves a monster to a tile; this adds
+	 *     {@link DropPracticality}
 	 */
 	RouteSources(Index index, Function<String, WorldPoint> drops, Account account)
 	{

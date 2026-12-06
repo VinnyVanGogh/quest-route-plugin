@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The route when no questpath server is there to supply one: the quests of
+ * The route: the quests of
  * the chosen types this account can do, in an order that respects
  * prerequisites.
  *

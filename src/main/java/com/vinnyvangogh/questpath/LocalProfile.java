@@ -12,10 +12,9 @@ import java.util.Set;
  *
  * <p>One of these per RuneScape account, as JSON in RuneLite's config
  * ({@code questrouteprofile / profile.<account hash>}), written by
- * {@link LocalProfileStore}. It is the source of truth when no questpath
- * server is configured, which is the normal case: the account type, the quest
- * types chosen in first-run setup, and the progress and route derived from
- * them.
+ * {@link LocalProfileStore}. It is the source of truth for the account type,
+ * the quest types chosen in first-run setup, and the progress and route
+ * derived from them.
  *
  * <p>Plain data with Gson field names pinned by {@link SerializedName}: these
  * names are a file format that outlives a release, so a refactor that renames

@@ -51,7 +51,7 @@ public class GroupStorageCountsTest
 	{
 		return QuestItems.of(graph(need), account(), held, bankSeen, Collections.<String>emptySet(),
 			Collections.<String>emptySet(), Collections.<String, Long>emptyMap(),
-			Collections.<String>emptySet(), null, view);
+			Collections.<String>emptySet(), view);
 	}
 
 	private static QuestItems items(int need, Map<String, Long> held, GroupStorageView view)
