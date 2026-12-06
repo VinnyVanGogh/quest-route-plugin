@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The game-chat lines posted on the first login after Quest Route updates.
+ * The on-screen "what's new" lines shown on the first login after Quest Route updates.
  *
  * <p>Nothing stored is either a brand-new install or a user from before notes
  * existed. The Plugin Hub updates plugins while the client starts, so an
@@ -51,10 +51,10 @@ final class UpdateNotes
 	}
 
 	/**
-	 * What to post on this login, the title first; empty when nothing.
+	 * What to show on this login, the title first; empty when nothing.
 	 *
 	 * @param lastSeen         the stored last-seen version, "" when none
-	 * @param enabled          the "Show update notes in chat" setting
+	 * @param enabled          the "Show update notes" setting
 	 * @param startedLoggedIn  whether the plugin started while already logged in
 	 */
 	static List<String> toShow(String lastSeen, boolean enabled, boolean startedLoggedIn)
@@ -95,7 +95,7 @@ final class UpdateNotes
 		return replay();
 	}
 
-	/** The whole list, title first: what the sidebar's "What's new" button posts. */
+	/** The whole list, title first: what the sidebar's "What's new" button shows. */
 	static List<String> replay()
 	{
 		final List<String> lines = new ArrayList<>(NOTES.size() + 1);

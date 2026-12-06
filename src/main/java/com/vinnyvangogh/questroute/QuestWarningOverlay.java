@@ -26,18 +26,6 @@ class QuestWarningOverlay extends QuestRouteOverlay
 	}
 
 	@Override
-	PanelWidth width(QuestRouteConfig config)
-	{
-		return PanelWidth.WIDE;
-	}
-
-	@Override
-	PanelListLength length(QuestRouteConfig config)
-	{
-		return PanelListLength.EVERYTHING;
-	}
-
-	@Override
 	List<OverlayRow> rows(OverlaySnapshot snapshot, OverlayContext ctx)
 	{
 		return rowsFor(plugin().questWarning());
