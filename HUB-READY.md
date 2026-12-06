@@ -23,11 +23,11 @@ PR), **BOARD** (only the Board can do it).
 | Network calls | done | none from `src/main`; no `warning=` needed in manifest. Party sharing is off by default and uses `PartyService` only |
 | Dependencies | done | `build.gradle`: `compileOnly` client and Lombok; test-only junit and jshell. No other plugin is a dependency. Shortest Path is reached by `PluginMessage` and optional; Quest Helper is not used at all in this version (quest-helper#2756 / #2846 pending) |
 | `icon.png` | done | 48x48 RGBA PNG, 286 bytes |
-| Size under 200k tokens | done, **thin margin** | `python3 tools/tokcount.py`: TOTAL **198,195** tokens on main+PR (Board review 2026-11-29), about **1.8k** below the limit. Any new feature will likely cross it. Hub freeze should hold until this is trimmed |
+| Size under 200k tokens | done, **thin margin** | `python3 tools/tokcount.py`: TOTAL **199,017** tokens on main (2026-12-05), about **1k** below the limit. Any new feature will likely cross it. Hub freeze should hold until this is trimmed |
 | Build and tests | done | `./gradlew test` on main+PR, unsandboxed: **931 tests, 0 failures** |
 | Repo is public | **BOARD** | could not confirm from this run. On 2026-11-14 it was 404 unauthenticated. The Hub needs a public repo |
 | Slug `quest-route` free | **BOARD** | recheck `plugins/quest-route` on `runelite/plugin-hub` master immediately before submitting |
-| Agent scaffolding tracked in repo | **BOARD** | `AGENTS.md`, `CLAUDE.md`, `docs/prompts/build-guard-standalone.md`, `.staypoint/test.toml`, `.github/FUNDING.yml` are tracked. Removing them changes how agent runs on this repo are briefed, so not done here. They do not break the build or any Hub rule |
+| Agent scaffolding tracked in repo | fixed | `AGENTS.md` and `CLAUDE.md` untracked and ignored (Board 2026-12-05). `docs/prompts/build-guard-standalone.md`, `.staypoint/test.toml` and `.github/FUNDING.yml` are still tracked |
 | Screenshots | **BOARD** | `bank-tab`, `ge-buy-list`, `ge-collected`, `passing-a-shop` still show the old name "Quest Path". Player names visible in `ge-collected` (`VinnyWanGogh`) and `passing-a-shop` (`Ship Wrek`): confirm they are your own accounts or retake with placeholders. Other images not reviewed for names. Needs a logged-in client |
 
 ## Build and test totals
