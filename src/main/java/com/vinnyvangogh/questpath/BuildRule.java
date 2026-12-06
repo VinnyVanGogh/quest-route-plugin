@@ -7,10 +7,7 @@ import java.util.List;
 import net.runelite.api.Skill;
 
 /**
- * One skill's declared limit, as questpath reports it on a push response.
- *
- * <p>questpath owns these — the plugin displays them and never writes them
- * back. There is exactly one editor, and it is the web app.
+ * One skill's declared limit.
  *
  * <p>The distinction that matters is {@link #blocking}: NO_XP and HARD_CAP end
  * a build if crossed, while SOFT_CAP and GOAL only inform. Drawing them the
@@ -20,7 +17,7 @@ import net.runelite.api.Skill;
  */
 class BuildRule
 {
-	/** Rule types questpath sends, verbatim. */
+	/** Rule types, verbatim as stored. */
 	static final String NO_XP = "NO_XP";
 	static final String HARD_CAP = "HARD_CAP";
 	static final String SOFT_CAP = "SOFT_CAP";
@@ -43,20 +40,8 @@ class BuildRule
 	private String note;
 
 	/**
-	 * A rule the player wrote in the plugin's own editor, rather than one
-	 * questpath pushed.
-	 *
-	 * <p>Deliberately the same type as a pushed rule. Nothing downstream —
-	 * not the verdict engine, not the lamp advisor — should be able to tell
-	 * the two apart: a rule is a rule, and giving locally-authored ones a
-	 * type of their own would mean two code paths through every check, which
-	 * is how one of them comes to be missing a case.
-	 *
-	 * <p>The class doc above says questpath owns these and the plugin never
-	 * writes them back. That is still true of <em>pushed</em> rules and is
-	 * the reason {@link LocalBuildRules} keeps its own set separately rather
-	 * than editing them: there is one editor per origin, and neither
-	 * overwrites the other.
+	 * A rule the player wrote in the plugin's own editor. See {@link
+	 * LocalBuildRules} for where they are kept.
 	 */
 	static BuildRule local(String skill, String type, int value, String note)
 	{

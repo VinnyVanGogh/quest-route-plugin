@@ -14,10 +14,7 @@ commit=<full 40-char hash of the merged main commit>
 
 - `repository=` changes if the GitHub repo is renamed (the Board's call; the
   repo is still `questpath-plugin`).
-- No `warning=` line: the server sync was removed for the first release (see
-  section 5), so nothing in the plugin contacts a third-party server. Add the
-  line back, with the in-plugin `warning =` on the config item, when sync
-  returns.
+- No `warning=` line: nothing in the plugin contacts a third-party server.
 - Slug `quest-route`: `plugins/quest-route` returned HTTP 404 on
   `raw.githubusercontent.com/runelite/plugin-hub/master` on 2026-11-14, and no
   plugin-hub PR title matches it. **Recheck immediately before submitting.**
@@ -70,7 +67,7 @@ would change what that plugin is.
   out when you pass something you need.
 - Bank tab, shop, ground and Grand Exchange markers for what the route needs.
 - What the next combat level costs per stat in real XP; locked-gear max hits.
-- Experience lamp advisor; achievement diary route.
+- Experience lamp advisor; achievement diary task list.
 - Optional Group tab over RuneLite's own party service.
 - Runs entirely locally: setup asks account type and quest types, and the route
   comes from the bundled graph and the Java planner.
@@ -92,9 +89,9 @@ would change what that plugin is.
   target during a fight.
 
 **Technical.** No dependencies beyond `runelite-client` (Lombok as in the
-template). Java 11, `build=standard`, BSD-2-Clause. 931 tests (as of
-2026-11-29; recount before submitting), including the planner checked against all 218 verdicts
-exported from the questpath server.
+template). Java 11, `build=standard`, BSD-2-Clause. 901 tests (as of
+2026-12-05; recount before submitting), including the planner checked against all 218 reference
+quest verdicts.
 
 ---
 
@@ -110,42 +107,3 @@ current selection until Quest Helper also emits one. **This repo's PR #12**
 on main because it edits the removed `QuestHelperBridge`) is the input for the
 quest-name mapping that version needs; the removed code is in git history at
 `ee638ff`.
-
-## 5. Server sync: how it comes back
-
-Removed for the first Hub release (RUNELITE-499) so the plugin makes no network
-calls and needs no third-party-server warning. The full sync code is kept on the
-branch **`feature/server-sync`**, cut from `main` at `9b961f0`, the commit just
-before the removal.
-
-What was removed: the Sync tab (`PanelSections.SYNC`, `Tab.SYNC`, `syncBlock`),
-the "Sync with Quest Route" button, the `syncEnabled`, `serverUrl` and
-`pairingToken` config items and the "Quest Route sync" config section,
-`AccountState`, `AccountStateSender`, `SyncStatus`, `SyncSettings`,
-`AccountReport`, `QuestGraphFetcher`, `QuestpathPlugin.maybeSync` / `syncNow` /
-`syncStatus` and the `VarbitChanged` subscriber that only drove it, and the
-Quick settings "Server mode" row. `PushResponse` is kept as the data shape for
-the diary and item-plan fields; nothing writes to the plugin fields that held
-the pushed state (`buildRules`, `constraints`, `routeOrder`, `partialRuns`,
-`knownItems`, `itemPlan`, `diaryPush`), so they stay empty.
-
-To bring it back, once a public server exists:
-
-1. Branch from current `main`, then restore from the saved branch, e.g.
-   `git checkout feature/server-sync -- <files>` for the classes above, or
-   `git merge feature/server-sync` and resolve against the newer `main`.
-   `git diff 9b961f0 main -- src/main` shows what changed since the cut.
-2. Re-add the three config items and the `syncSection` with
-   `warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers"`
-   on the toggle, off by default. Never rename `syncEnabled`, `serverUrl` or
-   `pairingToken`: they were never published, but the saved key names match the
-   branch.
-3. Add `warning=` back to the Hub manifest (section 1) and the *Network* bullet
-   back to the PR body; replace the `src/main` OkHttp check in
-   `StartUpThreadingTest` (`mainCodeMakesNoHttpRequests`) with one that allows
-   only the sync classes.
-4. Point the default server address at the public server, keep push opt-in, and
-   keep the plugin's two-minute experience re-push inside the server's
-   five-minute freshness window (see `CLAUDE.md`).
-5. Re-run `tools/tokcount.py`; the sync code was roughly 6,000 tokens of the
-   Hub's 200,000-token main-code limit.

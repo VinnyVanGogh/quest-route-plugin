@@ -202,7 +202,7 @@ class OverlaySettingsPanel extends JPanel
 			sizeFields(sub, config.overlayShopRouteWidth(), "overlayShopRouteWidth",
 				config.overlayShopRouteLength(), "overlayShopRouteLength")));
 		body.add(spacer());
-		body.add(diaryRouteGroup(config));
+		body.add(questsTabGroup(config));
 		body.add(spacer());
 		body.add(toggleGroup("Grand Exchange: queued, next, left", config.overlayGrandExchange(),
 			"overlayGrandExchange", sub ->
@@ -228,19 +228,13 @@ class OverlaySettingsPanel extends JPanel
 		return sectionGroup("Overlays", body);
 	}
 
-	/**
-	 * The diary route overlay's own group. It has no enable checkbox: {@link
-	 * QuestpathConfig#questJournalFilter()} is its entire on/off switch, the
-	 * same filter that drives the Quests tab's own diary sections.
-	 */
-	private CollapsibleGroup diaryRouteGroup(QuestpathConfig config)
+	/** The Quests/Diaries/All filter, which also gates the next-quest overlay. */
+	private CollapsibleGroup questsTabGroup(QuestpathConfig config)
 	{
 		JPanel sub = indented();
 		addField(sub, "Quests tab shows",
 			combo(QuestJournalFilter.values(), config.questJournalFilter(), "questJournalFilter"));
-		sizeFields(sub, config.overlayDiaryRouteWidth(), "overlayDiaryRouteWidth",
-			config.overlayDiaryRouteLength(), "overlayDiaryRouteLength");
-		return sectionGroup("Diary route: nearest task", sub);
+		return sectionGroup("Quests tab", sub);
 	}
 
 	/** The EXTRAS section: the marker groups, voice, lamps, and the flat chat toggles. */

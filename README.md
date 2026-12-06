@@ -30,9 +30,8 @@ side quest before the quest, you get one list for your whole plan, one trip to
 collect it, and a shout when you walk past something on it.
 
 **It runs entirely on your computer.** The plugin ships its own copy of the
-quest graph and a Java port of the [questpath](https://github.com/VinnyVanGogh)
-planner, tested against the same 218 quest verdicts as the website. It makes no
-network requests of its own.
+quest graph and planner, tested against 218 reference quest verdicts. It makes
+no network requests of its own.
 
 First run, a sidebar setup asks your account type and which quests to route,
 then shows the route; it is saved under `.runelite/questroute/`. See
@@ -182,10 +181,9 @@ the quest that wanted it.
   ([quest-helper#2846](https://github.com/Zoinkwiz/quest-helper/pull/2846)).
   Warns only; it never blocks anything. Off switch and "don't warn again for
   this quest" are in the config and the popup's right-click menu.
-- **Diary route.** The nearest diary tasks you can actually do, sent to Shortest
-  Path like the shop run, with a chat nudge when one is within 12 tiles, a
-  searchable diary journal on the Quests tab, and a Quests / Diaries / All
-  filter that drives both the panel and the route overlays.
+- **Diary journal.** Every achievement diary task, by area and tier, on the
+  Quests tab, with a Quests / Diaries / All filter. A task list only: diary
+  progress is not tracked.
 - **Combat maths.** What each stat would cost to buy the next combat level, in
   real XP, cheapest first — on a pure, one Strength level is a week of work and
   one Defence level can end the build.
@@ -209,8 +207,7 @@ points, and 492 diary tasks with 376 of them placed on the map.
 ## Questing as a group
 
 For Group Ironman teams, or anyone questing together in a RuneLite party. It
-uses RuneLite's own Party service only: no questpath server, no third party,
-no uploads.
+uses RuneLite's own Party service only: no third party, no uploads.
 
 - **Off by default.** Turn on "Share with my party" (View tab → Party, or the
   "Group (party)" config section). While it is off this client sends nothing.
@@ -274,8 +271,8 @@ The build targets Java 11 bytecode. To log in to the development client, follow
 [Using Jagex Accounts](https://github.com/runelite/runelite/wiki/Using-Jagex-Accounts).
 
 The planner here is a port of the Go one, and the two must agree:
-`PlannerVectorsTest` checks all 218 verdicts against vectors exported from the
-server. When it goes red, the answer is to close the gap — never to re-export
+`PlannerVectorsTest` checks all 218 verdicts against vectors exported from it.
+When it goes red, the answer is to close the gap — never to re-export
 the vectors, which writes the bug down as the expected result.
 
 ---

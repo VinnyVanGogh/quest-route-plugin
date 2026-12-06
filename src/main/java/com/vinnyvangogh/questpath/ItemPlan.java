@@ -7,20 +7,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * questpath's per-account item plan, from the push response's {@code
- * item_plan}: which member of an "X or Y" requirement to target, and what can
- * be made from what the account already owns before it is sent to kill, buy
- * or gather anything.
+ * A per-account item plan: which member of an "X or Y" requirement to target,
+ * and what can be made from what the account already owns before it is sent
+ * to kill, buy or gather anything.
  *
- * <p><b>questpath decides; this plugin renders.</b> The choice and the
- * allocation (owned items go to direct requirements first, recipes use only
- * what is left, tools are not consumed, build rules and levels respected) are
- * {@code internal/items.PlanItems} in the osrs repo. Nothing here re-derives
- * them -- the same discipline {@link PushResponse.Diary} follows for diary
- * verdicts. The one check made locally is {@link Item#makeQuantityGiven}:
- * whether the materials a step names are still in hand, because the plan is
- * as old as the last push and a make step whose horn has since been dropped
- * must not keep an item off the shopping trip.
+ * <p>The plugin renders the choice and does not derive it. The one check made
+ * locally is {@link Item#makeQuantityGiven}: whether the materials a step
+ * names are still in hand, because a make step whose horn has since been
+ * dropped must not keep an item off the shopping trip.
  *
  * <p>Only requirements the quest graph cannot already express arrive: a real
  * choice, a make step, or a recipe the account may not perform. Anything else

@@ -23,20 +23,18 @@ public class BuildRuleTest
 {
 	private static final Gson GSON = new Gson();
 
-	private static PushResponse parse(String json)
+	private static List<BuildRule> parse(String json)
 	{
-		return GSON.fromJson(json, PushResponse.class);
+		return Arrays.asList(GSON.fromJson(json, BuildRule[].class));
 	}
 
 	@Test
 	public void parsesWhatQuestpathSends()
 	{
-		PushResponse response = parse("{\"player\":\"its chyl\",\"build_rules\":["
+		List<BuildRule> rules = parse("["
 			+ "{\"skill\":\"defence\",\"type\":\"NO_XP\",\"blocking\":true,\"note\":\"1 def\"},"
-			+ "{\"skill\":\"ranged\",\"type\":\"HARD_CAP\",\"value\":56,\"blocking\":true}]}");
+			+ "{\"skill\":\"ranged\",\"type\":\"HARD_CAP\",\"value\":56,\"blocking\":true}]");
 
-		assertEquals("its chyl", response.player());
-		List<BuildRule> rules = response.buildRules();
 		assertEquals(2, rules.size());
 
 		assertEquals("defence", rules.get(0).skillName());
@@ -57,27 +55,18 @@ public class BuildRuleTest
 	@Test
 	public void anUnknownSkillResolvesToNullWithoutLosingTheRule()
 	{
-		BuildRule rule = parse("{\"build_rules\":[{\"skill\":\"basketweaving\",\"type\":\"NO_XP\",\"blocking\":true}]}")
-			.buildRules().get(0);
+		BuildRule rule = parse("[{\"skill\":\"basketweaving\",\"type\":\"NO_XP\",\"blocking\":true}]").get(0);
 
 		assertNull(rule.skill());
 		assertEquals("basketweaving", rule.skillName());
 		assertEquals("no xp at all", rule.describe());
 	}
 
-	/** A response with no rules block is empty, not null. */
+	/** No rules stays an empty list, not null. */
 	@Test
-	public void aResponseWithoutRulesIsEmpty()
+	public void noRulesIsEmpty()
 	{
-		assertTrue(parse("{\"player\":\"its chyl\"}").buildRules().isEmpty());
-		assertTrue(parse("{\"player\":\"its chyl\"}").unmatched().isEmpty());
-	}
-
-	@Test
-	public void unmatchedQuestNamesSurviveAsNames()
-	{
-		List<String> unmatched = parse("{\"unmatched\":[\"Not A Real Quest\",\"Another\"]}").unmatched();
-		assertEquals(Arrays.asList("Not A Real Quest", "Another"), unmatched);
+		assertTrue(BuildRule.ordered(parse("[]")).isEmpty());
 	}
 
 	@Test
@@ -127,8 +116,8 @@ public class BuildRuleTest
 
 	private static BuildRule named(String skill, String type, int value)
 	{
-		String json = "{\"build_rules\":[{\"skill\":\"" + skill + "\",\"type\":\"" + type + "\""
-			+ (value > 0 ? ",\"value\":" + value : "") + "}]}";
-		return parse(json).buildRules().get(0);
+		String json = "[{\"skill\":\"" + skill + "\",\"type\":\"" + type + "\""
+			+ (value > 0 ? ",\"value\":" + value : "") + "}]";
+		return parse(json).get(0);
 	}
 }

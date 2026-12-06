@@ -34,7 +34,7 @@ public class ItemCompletionWatcherTest
 	{
 		return QuestItems.of(QuestGraph.load(GSON), freshAccount(), held, bankSeen,
 			Collections.<String>emptySet(), Collections.<String>emptySet(),
-			Collections.<String, Long>emptyMap(), carried);
+			carried);
 	}
 
 	private static Map<String, Long> clay(long quantity)

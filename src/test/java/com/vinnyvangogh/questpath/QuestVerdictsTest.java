@@ -168,8 +168,8 @@ public class QuestVerdictsTest
 
 	private static BuildRule ruleOf(String skill, String type, int value)
 	{
-		String json = "{\"build_rules\":[{\"skill\":\"" + skill + "\",\"type\":\"" + type + "\""
-			+ (value > 0 ? ",\"value\":" + value : "") + "}]}";
-		return GSON.fromJson(json, PushResponse.class).buildRules().get(0);
+		String json = "{\"skill\":\"" + skill + "\",\"type\":\"" + type + "\""
+			+ (value > 0 ? ",\"value\":" + value : "") + "}";
+		return GSON.fromJson(json, BuildRule.class);
 	}
 }

@@ -78,10 +78,10 @@ class QuestGraph
 	 * deletes and reinserts every tier's tasks on each re-ingest and a row id
 	 * would not survive that -- and every world location questpath could
 	 * place for it. A bundle missing this field would parse every diary task
-	 * as nonexistent rather than as "this build predates diary routing",
+	 * as nonexistent rather than as "this build predates diaries",
 	 * which is exactly the confident-wrong-answer shape every earlier bump
-	 * exists to refuse: the diary route would silently have nothing to route
-	 * to, rather than the plugin refusing the whole graph outright. Tasks
+	 * exists to refuse: the diary list would silently be empty, rather than
+	 * the plugin refusing the whole graph outright. Tasks
 	 * with no known location are still included, with an empty {@code
 	 * locations} list -- that is a real, checked fact ("questpath does not
 	 * know where this is"), not an absent field, and {@link
@@ -423,8 +423,8 @@ class QuestGraph
 
 	/**
 	 * One achievement diary task, account-agnostic: what it says and where it
-	 * can be done. Never carries completion -- that is per-account, and rides
-	 * the push response instead, in {@link PushResponse.Diary}.
+	 * can be done. Never carries completion, which is per-account and not
+	 * tracked.
 	 *
 	 * <p><b>Identified by {@link #tierId()} and {@link #ordinal()} together,
 	 * never by a row id of its own -- this class has none.</b> The Go
@@ -1454,11 +1454,10 @@ class QuestGraph
 			// reading this check exists to refuse. A present, empty array
 			// (every task genuinely has no location, or the export ran with
 			// none staged) is a real answer and parses through; only the key
-			// being absent entirely means this document predates diary
-			// routing and must be refused the same way a missing shops table
-			// or a missing boost table already is -- see
-			// SUPPORTED_VERSION's own doc for the "diary route would
-			// silently have nothing to route to" hazard this closes.
+			// being absent entirely means this document predates diaries
+			// and must be refused the same way a missing shops table or a
+			// missing boost table already is -- see SUPPORTED_VERSION's own
+			// doc for the hazard this closes.
 			throw new IOException("carries no diary_tasks field -- a v12 graph must include it, even empty");
 		}
 		return graph;
