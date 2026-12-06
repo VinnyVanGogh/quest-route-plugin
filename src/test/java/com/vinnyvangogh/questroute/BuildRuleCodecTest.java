@@ -133,69 +133,12 @@ public class BuildRuleCodecTest
 	}
 
 	/**
-	 * The merge direction, which is the decision this class exists to settle.
-	 *
-	 * <p>A pushed rule can be minutes stale and arrives without the player
-	 * doing anything. A local rule is something they typed. On a skill both
-	 * name, the typed one is the more recent statement of intent and the one
-	 * they would be surprised to find ignored.
+	 * {@link BuildRule#blocking()} is the field that matters: the wire flag is
+	 * absent on a rule in the planner vectors, which is why the accessor ORs it
+	 * with the type. A local rule must come out blocking for the same two types.
 	 */
 	@Test
-	public void aLocalRuleWinsOverAPushedOneOnTheSameSkill()
-	{
-		List<BuildRule> pushed = Arrays.asList(
-			BuildRule.local("Attack", BuildRule.HARD_CAP, 40, "from questpath"),
-			BuildRule.local("Prayer", BuildRule.SOFT_CAP, 0, "from questpath"));
-		List<BuildRule> local = Collections.singletonList(
-			BuildRule.local("Attack", BuildRule.NO_XP, 0, "typed here"));
-
-		List<BuildRule> merged = BuildRuleCodec.merge(pushed, local);
-
-		assertEquals("both skills survive", 2, merged.size());
-		BuildRule attack = merged.stream()
-			.filter(r -> "Attack".equals(r.skillName())).findFirst().orElse(null);
-		assertEquals(BuildRule.NO_XP, attack.type());
-		assertEquals("typed here", attack.note());
-	}
-
-	/**
-	 * A skill only questpath knows about keeps its rule, which is what lets
-	 * a synced account be useful without re-entering twenty-four rules by
-	 * hand.
-	 */
-	@Test
-	public void mergingKeepsAPushedRuleTheLocalSetSaysNothingAbout()
-	{
-		List<BuildRule> pushed = Collections.singletonList(
-			BuildRule.local("Defence", BuildRule.NO_XP, 0, ""));
-		List<BuildRule> merged = BuildRuleCodec.merge(
-			pushed, Collections.singletonList(BuildRule.local("Attack", BuildRule.NO_XP, 0, "")));
-
-		assertEquals(2, merged.size());
-	}
-
-	@Test
-	public void mergingHandlesEitherSideBeingAbsent()
-	{
-		List<BuildRule> one = Collections.singletonList(
-			BuildRule.local("Attack", BuildRule.NO_XP, 0, ""));
-
-		assertEquals(1, BuildRuleCodec.merge(one, null).size());
-		assertEquals(1, BuildRuleCodec.merge(null, one).size());
-		assertTrue(BuildRuleCodec.merge(null, null).isEmpty());
-	}
-
-	/**
-	 * A locally written rule has to be indistinguishable from a pushed one
-	 * everywhere downstream.
-	 *
-	 * <p>{@link BuildRule#blocking()} is the field that matters: the wire
-	 * flag is absent on a rule questpath generated into the planner vectors,
-	 * which is why the accessor ORs it with the type. A local rule must come
-	 * out blocking for the same two types, by the same route.
-	 */
-	@Test
-	public void aLocalRuleBlocksExactlyWhereAPushedOneWould()
+	public void aLocalRuleBlocksForTheBlockingTypesOnly()
 	{
 		assertTrue(BuildRule.local("Attack", BuildRule.NO_XP, 0, "").blocking());
 		assertTrue(BuildRule.local("Attack", BuildRule.HARD_CAP, 40, "").blocking());

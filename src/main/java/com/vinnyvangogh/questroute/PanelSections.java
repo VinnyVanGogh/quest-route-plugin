@@ -84,12 +84,6 @@ enum PanelSections
 		Status.LIVE,
 		null),
 
-	ROUTE_PARTIAL(
-		Tab.QUESTS,
-		"Start, never finish",
-		Status.LIVE,
-		null),
-
 	DIARY_JOURNAL(
 		Tab.QUESTS,
 		"Diary journal",

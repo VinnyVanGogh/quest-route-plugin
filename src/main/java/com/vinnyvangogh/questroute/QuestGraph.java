@@ -1274,9 +1274,7 @@ class QuestGraph
 	 *
 	 * <p>Every line naming one item carries the same sources, shops and
 	 * droppers (the export looks them up once per item), so any one of them
-	 * stands for all. Used when questpath's item plan retargets a line to a
-	 * member the line itself did not name, so the shop route can still find
-	 * where that member comes from.
+	 * stands for all.
 	 */
 	Item itemNamed(String name)
 	{

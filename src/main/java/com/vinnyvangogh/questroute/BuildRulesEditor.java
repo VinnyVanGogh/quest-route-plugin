@@ -107,8 +107,7 @@ class BuildRulesEditor extends JPanel
 			report(now, "Removed " + skill);
 			onChange.accept(now);
 		});
-		clear.setToolTipText("Remove this account's own rule on the selected skill. A rule"
-			+ " Quest Route pushed is untouched -- there is one editor per origin.");
+		clear.setToolTipText("Remove this account's rule on the selected skill.");
 		buttons.add(save);
 		buttons.add(clear);
 		add(buttons);

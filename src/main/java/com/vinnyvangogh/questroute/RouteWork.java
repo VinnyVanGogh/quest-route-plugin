@@ -5,11 +5,11 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The two things the plain route list cannot say.
+ * What the plain route list cannot say.
  *
  * <p>"Next on your route" is an ordered list of quest names with a tick beside
  * the finished ones. That is the right shape for the question it answers --
- * what now -- and it is silent about two facts that change what a player does
+ * what now -- and it is silent about a fact that changes what a player does
  * this evening.
  *
  * <p><b>Outstanding.</b> A quest on the plan can be sitting there needing 41
@@ -20,19 +20,11 @@ import java.util.List;
  * true-but-useless answer -- someone reads the next three rows, walks to the
  * third, and finds out there.
  *
- * <p><b>Partial.</b> Quests the build says to start and never finish are not
- * on the plan at all and never can be, because a route target is something the
- * plan intends to complete. See {@link PartialRun}. They are real work the
- * build calls for, and without a section of their own the only place they
- * appear is a string in a preset nothing reads.
+ * <p>It belongs beside the route rather than inside it: folding outstanding
+ * quests into the list would mean re-ordering it.
  *
- * <p>Both belong beside the route rather than inside it. Folding outstanding
- * quests into the list would mean re-ordering it away from what questpath
- * saved, and folding partial runs in would mean claiming the plan intends to
- * finish them.
- *
- * <p>Pure: a graph, an account, a route and the pushed partial runs in; two
- * lists out. No client, no Swing, no I/O.
+ * <p>Pure: a graph, an account and a route in; a list out. No client, no
+ * Swing, no I/O.
  */
 class RouteWork
 {
@@ -73,7 +65,6 @@ class RouteWork
 	}
 
 	private final List<Outstanding> outstanding = new ArrayList<>();
-	private final List<PartialRun> partial = new ArrayList<>();
 
 	/**
 	 * How many quests on the plan were checked to produce this.
@@ -94,28 +85,10 @@ class RouteWork
 	 * that quietly showed zero outstanding quests would be reporting "your
 	 * plan is clear" on no evidence at all. The panel renders an empty result
 	 * as no section rather than as good news.
-	 *
-	 * @param partialRuns the build's start-only quests as pushed, or null. Not
-	 *     derived from the graph: which quests a build stops halfway through
-	 *     is a property of the build, and the graph is account-agnostic.
 	 */
-	static RouteWork of(QuestGraph graph, PlayerState account, NextQuestStatus route,
-		List<PartialRun> partialRuns)
+	static RouteWork of(QuestGraph graph, PlayerState account, NextQuestStatus route)
 	{
 		RouteWork work = new RouteWork();
-
-		if (partialRuns != null)
-		{
-			for (PartialRun run : partialRuns)
-			{
-				// An incomplete row is dropped rather than drawn with a blank
-				// tooltip; see PartialRun#usable.
-				if (run != null && run.usable())
-				{
-					work.partial.add(run);
-				}
-			}
-		}
 
 		if (graph == null || account == null || route == null)
 		{
@@ -230,12 +203,6 @@ class RouteWork
 		return Collections.unmodifiableList(outstanding);
 	}
 
-	/** The build's start-only quests, in the order the preset lists them. */
-	List<PartialRun> partial()
-	{
-		return Collections.unmodifiableList(partial);
-	}
-
 	/** How many unfinished quests on the plan were judged. */
 	int considered()
 	{
@@ -245,6 +212,6 @@ class RouteWork
 	/** Whether there is anything at all for the panel to draw. */
 	boolean isEmpty()
 	{
-		return outstanding.isEmpty() && partial.isEmpty();
+		return outstanding.isEmpty();
 	}
 }

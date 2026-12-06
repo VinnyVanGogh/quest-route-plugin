@@ -74,7 +74,7 @@ public class RouteWorkTest
 	public void aQuestWaitingOnWorkIsNamedAndSoIsTheWork() throws Exception
 	{
 		RouteWork work = RouteWork.of(graph(), fresh(),
-			route("Monkey Madness I"), Collections.<PartialRun>emptyList());
+			route("Monkey Madness I"));
 
 		assertEquals("the one quest on the plan was judged", 1, work.considered());
 		assertEquals(1, work.outstanding().size());
@@ -100,7 +100,7 @@ public class RouteWorkTest
 		// every skill at 99 can certainly start it. Cook's Assistant would do
 		// as well but the harness seeds it as already finished.
 		RouteWork work = RouteWork.of(graph(), atLevel(99),
-			route("Sheep Shearer"), Collections.<PartialRun>emptyList());
+			route("Sheep Shearer"));
 
 		assertEquals(1, work.considered());
 		assertTrue("a quest with every requirement met has nothing to say here",
@@ -118,7 +118,7 @@ public class RouteWorkTest
 	public void finishedQuestsAreNotCounted() throws Exception
 	{
 		RouteWork work = RouteWork.of(graph(), fresh(),
-			route("Cook's Assistant", "Monkey Madness I"), Collections.<PartialRun>emptyList());
+			route("Cook's Assistant", "Monkey Madness I"));
 
 		assertEquals("Cook's Assistant is done, so only one quest was judged",
 			1, work.considered());
@@ -144,7 +144,7 @@ public class RouteWorkTest
 		// it, so the wiki lists no requirement and neither does our graph.
 		// Checked against quest_skill_requirements rather than assumed.
 		RouteWork work = RouteWork.of(graph(), fresh(),
-			route("Monkey Madness I", "The Knight's Sword"), Collections.<PartialRun>emptyList());
+			route("Monkey Madness I", "The Knight's Sword"));
 
 		List<RouteWork.Outstanding> outstanding = work.outstanding();
 		assertEquals(2, outstanding.size());
@@ -166,7 +166,7 @@ public class RouteWorkTest
 	public void anUnknownQuestIsNotJudged() throws Exception
 	{
 		RouteWork work = RouteWork.of(graph(), fresh(),
-			route("A Quest That Does Not Exist"), Collections.<PartialRun>emptyList());
+			route("A Quest That Does Not Exist"));
 
 		assertEquals("nothing was judged", 0, work.considered());
 		assertTrue(work.outstanding().isEmpty());
@@ -184,51 +184,9 @@ public class RouteWorkTest
 	@Test
 	public void nothingToJudgeProducesNothing() throws Exception
 	{
-		assertTrue(RouteWork.of(null, fresh(), route("Monkey Madness I"), null).isEmpty());
-		assertTrue(RouteWork.of(graph(), null, route("Monkey Madness I"), null).isEmpty());
-		assertTrue(RouteWork.of(graph(), fresh(), null, null).isEmpty());
-	}
-
-	/**
-	 * Partial runs survive a missing graph, because they never came from it.
-	 *
-	 * <p>Which quests a build stops halfway through is a property of the
-	 * build and arrives on the push. Dropping them along with the graph-derived
-	 * half would hide the section for a reason that has nothing to do with it.
-	 */
-	@Test
-	public void partialRunsDoNotDependOnTheGraph() throws Exception
-	{
-		PartialRun run = GSON.fromJson("{\"slug\":\"dragon_slayer_i\","
-			+ "\"name\":\"Dragon Slayer I\","
-			+ "\"up_to\":\"Up to the anti-dragon shield.\","
-			+ "\"for\":\"The anti-dragon shield.\","
-			+ "\"why\":\"Finishing grants 18,650 Defence XP.\"}", PartialRun.class);
-
-		RouteWork work = RouteWork.of(null, null, null, Collections.singletonList(run));
-		assertEquals(1, work.partial().size());
-		assertEquals("Dragon Slayer I", work.partial().get(0).name());
-		assertFalse(work.isEmpty());
-	}
-
-	/**
-	 * A partial run missing any of its three sentences is left out.
-	 *
-	 * <p>A name with no explanation is exactly the preset note this section
-	 * replaces. Drawing it would put a row on screen whose tooltip says
-	 * nothing, which reads as "questpath has no opinion" when the truth is
-	 * "a field did not arrive".
-	 */
-	@Test
-	public void anIncompletePartialRunIsDropped() throws Exception
-	{
-		PartialRun run = GSON.fromJson("{\"slug\":\"x\",\"name\":\"X\","
-			+ "\"for\":\"Something\"}", PartialRun.class);
-		assertFalse("missing up_to and why", run.usable());
-
-		RouteWork work = RouteWork.of(null, null, null, Collections.singletonList(run));
-		assertTrue(work.partial().isEmpty());
-		assertTrue(work.isEmpty());
+		assertTrue(RouteWork.of(null, fresh(), route("Monkey Madness I")).isEmpty());
+		assertTrue(RouteWork.of(graph(), null, route("Monkey Madness I")).isEmpty());
+		assertTrue(RouteWork.of(graph(), fresh(), null).isEmpty());
 	}
 
 	/**
@@ -243,8 +201,7 @@ public class RouteWorkTest
 	public void theCountCoversEveryUnfinishedQuestOnThePlan() throws Exception
 	{
 		RouteWork work = RouteWork.of(graph(), fresh(),
-			route("Monkey Madness I", "Doric's Quest", "Cook's Assistant"),
-			Collections.<PartialRun>emptyList());
+			route("Monkey Madness I", "Doric's Quest", "Cook's Assistant"));
 
 		assertEquals("two unfinished, one done", 2, work.considered());
 		assertNotNull(work.outstanding());
@@ -277,7 +234,7 @@ public class RouteWorkTest
 		PlayerState account = new PlayerState(new HashMap<>(), new HashMap<>(), completed,
 			Collections.emptyList());
 
-		RouteWork work = RouteWork.of(graph(), account, route, Collections.<PartialRun>emptyList());
+		RouteWork work = RouteWork.of(graph(), account, route);
 		assertTrue("a quest the account has finished is not outstanding",
 			work.outstanding().isEmpty());
 	}
@@ -286,7 +243,7 @@ public class RouteWorkTest
 	@Test
 	public void anEmptyRouteIsEmpty() throws Exception
 	{
-		RouteWork work = RouteWork.of(graph(), fresh(), route(), Collections.<PartialRun>emptyList());
+		RouteWork work = RouteWork.of(graph(), fresh(), route());
 		assertEquals(0, work.considered());
 		assertTrue(work.isEmpty());
 	}

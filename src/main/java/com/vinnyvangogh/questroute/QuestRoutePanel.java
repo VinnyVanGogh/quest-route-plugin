@@ -169,15 +169,13 @@ class QuestRoutePanel extends PluginPanel
 	 * They were torn down and rebuilt on every refresh while Quests and Items
 	 * were signature-guarded, which is about seventy components thrown away
 	 * and remade per tick for a picture that only changes when a level or a
-	 * rule does. The Sync tab deliberately has no guard: it says "sent 3m
-	 * ago", so it has to be rebuilt to stay true.
-	 */
+	 * rule does.	 */
 	private Object lastCombatSignature;
 
 	/**
 	 * The last combat inputs the tab actually rendered, cached so the "show
 	 * all rules" toggle can rebuild the tab immediately from what is already
-	 * known, rather than waiting for the next stat or rule push to arrive.
+	 * known, rather than waiting for the next stat or rule update.
 	 */
 	private CombatStats lastStats;
 	private SkillXp lastXp;
@@ -261,7 +259,7 @@ class QuestRoutePanel extends PluginPanel
 	/**
 	 * Read for {@code buildRulesShowAll} and written by its checkbox in the
 	 * Build rules section -- see {@link #buildRulesToggle()}. Everything
-	 * else this panel shows is pushed in through {@link #update}; this is
+	 * else this panel shows arrives through {@link #update}; this is
 	 * the one setting the panel itself both reads and writes, the same
 	 * ConfigManager path {@link OverlaySettingsPanel} uses for its own
 	 * controls.
@@ -1001,8 +999,7 @@ class QuestRoutePanel extends PluginPanel
 		// routeWork rides the signature too. It is derived from the same
 		// completed-quest read as the other two, but not only from it: a
 		// levelled skill can clear an outstanding quest without any quest
-		// finishing, and the partial runs arrive on a push rather than on
-		// anything the client does. Left out, either change would sit
+		// finishing. Left out, that change would sit
 		// unrendered until something else happened to invalidate the tab.
 		// config.questJournalFilter() rides it too, the same way
 		// config.buildRulesShowAll() rides the Combat tab's own signature
@@ -1125,10 +1122,6 @@ class QuestRoutePanel extends PluginPanel
 			if (routeWork != null && !routeWork.outstanding().isEmpty())
 			{
 				section(routeSections, PanelSections.ROUTE_OUTSTANDING, routeOutstandingBlock(routeWork));
-			}
-			if (routeWork != null && !routeWork.partial().isEmpty())
-			{
-				section(routeSections, PanelSections.ROUTE_PARTIAL, routePartialBlock(routeWork));
 			}
 			routeSections.setVisible(verdicts == null || !searching(questSearch.getText(), selectedStatusFilter()));
 			quests.add(routeSections);
@@ -2185,14 +2178,9 @@ class QuestRoutePanel extends PluginPanel
 	 * The Build rules section, now rendered inside the Combat tab rather than
 	 * a tab of its own -- see PanelSections.BUILD_RULES's tab.
 	 *
-	 * "Not received yet" versus "no blocking rules" is the same
-	 * not-told-versus-nothing-to-tell distinction the rest of this panel
-	 * keeps: an empty {@code rules} list means questpath has never pushed
-	 * any, so the section says it has not been told. A non-empty list with
-	 * the "blocking only" filter hiding every row is a different claim
-	 * entirely -- questpath answered, and nothing in the answer blocks --
-	 * and rendering that as an empty section would read as the first claim
-	 * when it is actually the second.
+	 * An empty {@code rules} list means none have been written, so the section
+	 * says so. A non-empty list with the "blocking only" filter hiding every
+	 * row is a different claim, and gets its own line.
 	 */
 	private JPanel buildRulesSection(CombatStats stats, List<BuildRule> rules)
 	{
@@ -2251,12 +2239,7 @@ class QuestRoutePanel extends PluginPanel
 	}
 
 	/**
-	 * The editor for rules written here rather than pushed.
-	 *
-	 * <p>Always present, not only when the pushed list is empty. A player who
-	 * has synced once can still want a rule questpath does not know about,
-	 * and hiding the editor the moment a push lands would mean the way to add
-	 * one disappears exactly when the tab starts looking useful.
+	 * The build-rules editor. Always present, with or without rules.
 	 */
 	private JPanel buildRulesEditorBlock()
 	{
@@ -2926,28 +2909,19 @@ class QuestRoutePanel extends PluginPanel
 		// muted grey the rest of this panel already uses for "set aside" --
 		// visible as different without inventing a fifth colour nobody else
 		// on this panel means the same thing by.
-		// questpath's item plan: make steps, which member of an "X or Y" was
-		// chosen, or why nothing reachable -- worded by QuestItems.PlanNote.
 		String tiers = total.tiersNote();
 		if (tiers != null)
 		{
 			sharedNote = sharedNote == null ? tiers : sharedNote + ". " + tiers;
 		}
-		String planNote = total.plan().describe();
-		if (planNote != null)
-		{
-			sharedNote = sharedNote == null ? planNote : sharedNote + ". " + planNote;
-		}
-		// Make-from-owned reads as in progress: nothing to fetch, one thing
-		// to do with what is already in the bank.
 		Color totalColour = skipped
 			? MEDIUM_GRAY_COLOR
 			: total.satisfied()
 				? PROGRESS_COMPLETE_COLOR
-				: total.inProgress() || total.makeFromOwned()
+				: total.inProgress()
 					? PROGRESS_INPROGRESS_COLOR
 					: LIGHT_GRAY_COLOR;
-		String label = skipped ? total.name() + "  (skipped)" : total.displayName();
+		String label = skipped ? total.name() + "  (skipped)" : total.name();
 		addRow(totalsGrid, label, total.describe(), totalColour,
 			itemTooltip(sharedNote, RouteSources.dropsOnly(dropLocator).annotate(total.sources())));
 	}
@@ -3342,47 +3316,6 @@ class QuestRoutePanel extends PluginPanel
 		}
 	}
 
-	/**
-	 * The quests this build says to start and deliberately never finish.
-	 *
-	 * <p>These are not on the route and never can be: a route target is
-	 * something the plan intends to complete, and completing one of these is
-	 * exactly what breaks the build. Until this section existed the preset's
-	 * advice -- "start Dragon Slayer I for the anti-dragon shield, do not
-	 * finish it" -- lived in a string nothing rendered, while the plan it
-	 * produced quietly reported the same quest as impossible.
-	 *
-	 * <p>Each row hovers to all three sentences, because someone looking at
-	 * one is asking three questions at once: what am I getting, how far do I
-	 * play, and why can I not just finish it.
-	 */
-	private JPanel routePartialBlock(RouteWork work)
-	{
-		JPanel panel = column();
-
-		panel.add(note("Play these part of the way and stop."
-			+ " Finishing one breaks your build, so they are not on the plan above.", LIGHT_GRAY_COLOR));
-		panel.add(gap(6));
-
-		for (PartialRun run : work.partial())
-		{
-			JLabel row = small("!  " + run.name(), Color.WHITE);
-			row.setToolTipText(partialTooltip(run));
-			panel.add(row);
-
-			// The "for" line sits on the row rather than only in the tooltip.
-			// It is the one of the three that decides whether to bother at
-			// all, and a section whose rows are bare names is a section you
-			// have to hover every line of to read.
-			JLabel forWhat = small("      " + run.forWhat(), LIGHT_GRAY_COLOR);
-			forWhat.setToolTipText(partialTooltip(run));
-			panel.add(forWhat);
-			panel.add(gap(4));
-		}
-
-		return panel;
-	}
-
 	// ------------------------------------------------------------------
 	// Diary journal: every bundled diary task, grouped Area > Tier, per
 	// DiaryJournal's class doc.
@@ -3459,29 +3392,12 @@ class QuestRoutePanel extends PluginPanel
 	}
 
 	/**
-	 * All three sentences of a partial run, laid out as a tooltip.
-	 *
-	 * <p>Labelled rather than run together. "For", "stop at" and "why" are
-	 * answers to different questions, and a paragraph makes the reader work
-	 * out which sentence answers which.
-	 */
-	private static String partialTooltip(PartialRun run)
-	{
-		return "<html><body style='width:230px'>"
-			+ "<b>" + escape(run.name()) + "</b>"
-			+ "<br><br>For: " + escape(run.forWhat())
-			+ "<br><br>Stop at: " + escape(run.upTo())
-			+ "<br><br>Why: " + escape(run.why())
-			+ "</body></html>";
-	}
-
-	/**
 	 * What about the route work would change what is drawn.
 	 *
 	 * <p>Not the object itself: RouteWork is rebuilt every refresh and has no
 	 * equals, so comparing instances would rebuild the Quests tab on every
 	 * pass and undo the point of the signature. This is the rendered content
-	 * -- each outstanding quest with its verdict, each partial run by slug --
+	 * -- each outstanding quest with its verdict --
 	 * so a levelled skill that clears a row invalidates the tab and a pass
 	 * that changed nothing does not.
 	 */
@@ -3491,10 +3407,6 @@ class QuestRoutePanel extends PluginPanel
 		for (RouteWork.Outstanding entry : work.outstanding())
 		{
 			parts.add(entry.questName() + "/" + entry.status());
-		}
-		for (PartialRun run : work.partial())
-		{
-			parts.add("partial:" + run.slug());
 		}
 		parts.add("considered:" + work.considered());
 		return parts;

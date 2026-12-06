@@ -44,8 +44,7 @@ class LampAdvisor
 	 * Everything beyond the account that sharpens the advice, all optional.
 	 *
 	 * <p>Optional is the point. The plugin routinely runs with no saved route
-	 * and no experience rates — questpath owns both and the sync is off by
-	 * default — and advice computed without them is still worth giving. It is
+	 * and no experience rates, and advice computed without them is still worth giving. It is
 	 * simply a weaker claim, and {@link Inputs} records which parts were
 	 * present so the display can say so rather than implying it had
 	 * everything.
