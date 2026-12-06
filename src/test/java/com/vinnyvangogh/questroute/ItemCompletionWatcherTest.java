@@ -161,4 +161,36 @@ public class ItemCompletionWatcherTest
 		assertTrue("the first pass after a reset is a baseline again",
 			watcher.observe(items(clay(6), clay(6), true)).isEmpty());
 	}
+
+	/**
+	 * Picking up a single Tinderbox wanted by five quests completes it as
+	 * singular ("you now have the Tinderbox"), not "all 5 Tinderbox", and still
+	 * lists the quests that want it.
+	 */
+	@Test
+	public void reusableToolCompletionUsesSingularWordingAndListsQuests()
+	{
+		QuestGraph five = GSON.fromJson("{\"version\":13,\"quests\":["
+			+ "{\"id\":1,\"slug\":\"q1\",\"name\":\"Merlin's Crystal\",\"items\":[{\"name\":\"Tinderbox\",\"item_id\":590,\"quantity\":1}]},"
+			+ "{\"id\":2,\"slug\":\"q2\",\"name\":\"Icthlarin's Little Helper\",\"items\":[{\"name\":\"Tinderbox\",\"item_id\":590,\"quantity\":1}]},"
+			+ "{\"id\":3,\"slug\":\"q3\",\"name\":\"Tears of Guthix\",\"items\":[{\"name\":\"Tinderbox\",\"item_id\":590,\"quantity\":1}]},"
+			+ "{\"id\":4,\"slug\":\"q4\",\"name\":\"Sea Slug\",\"items\":[{\"name\":\"Tinderbox\",\"item_id\":590,\"quantity\":1}]},"
+			+ "{\"id\":5,\"slug\":\"q5\",\"name\":\"Shades of Mort'ton\",\"items\":[{\"name\":\"Tinderbox\",\"item_id\":590,\"quantity\":1}]}"
+			+ "],\"diary_tasks\":[]}", QuestGraph.class);
+
+		ItemCompletionWatcher watcher = new ItemCompletionWatcher();
+		watcher.observe(QuestItems.of(five, freshAccount(), Collections.<String, Long>emptyMap(), true));
+
+		Map<String, Long> oneTinderbox = new HashMap<>();
+		oneTinderbox.put("tinderbox", 1L);
+		List<ItemCompletionWatcher.Completion> got = watcher.observe(
+			QuestItems.of(five, freshAccount(), oneTinderbox, true,
+				Collections.<String>emptySet(), Collections.<String>emptySet(), oneTinderbox));
+
+		ItemCompletionWatcher.Completion done = only(got, "Tinderbox");
+		assertTrue("picking up one tinderbox completes the tool across all five quests", done != null);
+		assertEquals(1, done.required());
+		assertEquals("you now have the Tinderbox", done.leadIn() + done.subject());
+		assertEquals("Merlin's Crystal, Icthlarin's Little Helper, Tears of Guthix and 2 more", done.quests());
+	}
 }

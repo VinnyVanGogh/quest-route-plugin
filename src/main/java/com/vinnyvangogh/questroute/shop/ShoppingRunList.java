@@ -436,7 +436,7 @@ public final class ShoppingRunList
 
 		void add(MemberNeeds member, ItemNeed item)
 		{
-			need.merge(member, item.count(), Long::sum);
+			need.merge(member, item.count(), ReusableTools.isReusable(name) ? Long::max : Long::sum);
 			quests.add(item.quest());
 			stated &= item.quantityStated();
 			obtainable &= item.obtainable();
