@@ -107,14 +107,8 @@ import net.runelite.client.util.Text;
 /**
  * questpath — build-rule-aware quest planning, in the client.
  *
- * <p>v1 scope. The panel answers what the next combat level costs in every
- * stat, which needs no quest data, no bundled graph, and no server. The quest
- * planner and the state push to the questpath web app follow; the full plan is
- * docs/questpath-plugin-plan.md in the Go repo.
- *
- * <p>There is no config class yet. The first genuine setting is the state-push
- * server URL, which arrives with the feature that needs it — a stub config
- * would only invite guessing at options early.
+ * <p>Everything works from the client and the bundled quest graph; the plugin
+ * makes no network requests of its own.
  */
 @Slf4j
 @PluginDescriptor(
@@ -533,49 +527,14 @@ public class QuestpathPlugin extends Plugin
 	private AccountType accountType;
 
 	/**
-	 * Whether any quest on the account's saved route is currently {@code
-	 * IN_PROGRESS}, per the client's own quest state -- one of the signals
-	 * {@link DiaryRouteGuard#shouldNudge} holds a diary nudge back on. The
-	 * route, not the whole account, is what {@link #inProgressQuestNames()}
-	 * is intersected against: a quest half-done years ago says nothing about
-	 * what the player is working on now.
-	 *
-	 * <p>Recomputed once per {@link #refresh} and read every tick from
-	 * {@link #checkDiaryApproach} without redoing any of that work.
-	 */
-	private boolean routeQuestInProgress;
-
-	/**
-	 * When the shop-route button last actually sent a route to Shortest Path
-	 * ({@link ShortestPathBridge.RouteOutcome#SENT}), or null when none has
-	 * been sent this session or the tracked send was already cleared. See
-	 * {@link ShopRouteGuard}'s class doc for why anything tracks this at all,
-	 * and {@link #checkShopArrival} and {@link #onGameStateChanged} for the
-	 * two ways it clears before {@link ShopRouteGuard#ACTIVE_WINDOW} would.
-	 */
-	private Instant shopRouteSentAt;
-
-	/**
 	 * Whether a shop trip is still underway, as opposed to whether a route
 	 * was sent recently.
 	 *
-	 * <p>These were one field and one clock, on the reasoning that "still
-	 * walking a shop trip" is exactly the state that should hold an unrelated
-	 * quest-start prompt back and exactly the state {@link ShopRouteOverlay}
-	 * exists to describe. Play disagreed. {@link ShopRouteGuard#ACTIVE_WINDOW}
-	 * is five minutes, which is a sane ceiling on "is this player still
-	 * walking to a shop" and no ceiling at all on a trip whose current stop is
-	 * a monster -- the drop that ends that leg arrives when it arrives, and a
-	 * 10/128 roll off a level-92 tortoise is not a five-minute errand. The
-	 * overlay stood down mid-trip, and because {@code ShopRouteAdvance} was
-	 * gated on the same expired clock, nothing could bring it back.
-	 *
-	 * <p>So the timer stays where it was justified -- holding back the diary
-	 * nudge, where expiring is the safe direction because the cost of being
-	 * wrong is one chat line held back too long. This one has no
-	 * timer: a trip ends when it ends. Cancelled, finished, arrived at a shop
-	 * stop, or logged out; nothing else, and never merely because time passed
-	 * while the player was doing the thing the trip told them to do.
+	 * <p>This has no timer: a trip ends when it ends. Cancelled, finished,
+	 * arrived at a shop stop, or logged out; nothing else, and never merely
+	 * because time passed while the player was doing the thing the trip told
+	 * them to do. A stop that is a monster can take far longer than any
+	 * sensible expiry.
 	 */
 	private boolean shopTripActive;
 
@@ -705,46 +664,10 @@ public class QuestpathPlugin extends Plugin
 	private volatile List<PartialRun> partialRuns = Collections.emptyList();
 
 	/**
-	 * What questpath holds for this account, by lowercased item name.
-	 *
-	 * The fallback for every item answer before the player opens a bank. Same
-	 * lifecycle as buildRules and routeOrder -- volatile, replaced wholesale,
-	 * and cleared on logout and on a rejected push, because a stale map from
-	 * another account is worse than none.
-	 */
-	private volatile Map<String, Long> knownItems = Collections.emptyMap();
-
-	/**
-	 * Per-account diary routing data, as questpath last reported it -- null
-	 * both before the first accepted push and for a server old enough to
-	 * predate the field; see {@link PushResponse#hasDiary()}'s own doc for
-	 * why those two are the same case here rather than distinct ones. Same
-	 * lifecycle as {@link #buildRules} -- volatile, replaced wholesale,
-	 * cleared on logout and on a rejected push, because a stale verdict from
-	 * another account is worse than none.
-	 */
-	private volatile PushResponse.Diary diaryPush;
-
-	/**
-	 * questpath's per-account item plan from the last accepted push, or null
-	 * when there is none -- before the first push, from an older questpath,
-	 * or when questpath could not work it out. Null keeps every graph line
-	 * as it is and claims no choice. Same lifecycle as {@link #knownItems}:
-	 * replaced wholesale, cleared on logout and on a rejected push.
+	 * The per-account item plan, or null when there is none. Null keeps every
+	 * graph line as it is and claims no choice. Cleared on logout.
 	 */
 	private volatile ItemPlan itemPlan;
-
-	/**
-	 * When each diary task ({@code (tier_id, ordinal)}) was last nudged
-	 * about, for {@link DiaryRouteGuard#shouldNudge}'s cooldown parameter.
-	 * Session state, not cleared on a rejected push -- a cooldown is about
-	 * not repeating a chat line too often, not about which account is
-	 * confirmed, so a push rejection has no bearing on it. Cleared on logout
-	 * in {@link #onGameStateChanged}: the next login may be a different account
-	 * standing anywhere at all, and its first nearby task must not be read
-	 * as "already nudged."
-	 */
-	private final Map<DiaryRouteStops.TaskKey, Instant> diaryNudgedAt = new HashMap<>();
 
 	@Override
 	protected void startUp()
@@ -807,7 +730,7 @@ public class QuestpathPlugin extends Plugin
 			routeSources, this::lastKnownPlayerLocation, this::onShopRouteSent,
 			this::cancelShopRoute,
 			this::shopRouteActive,
-			shopItemSkips, this::diaryGraphTasks, this::diaryPush, lockedGearActions(),
+			shopItemSkips, this::diaryGraphTasks, lockedGearActions(),
 			localBuildRules, this::onLocalRulesEdited);
 		panel.setSayShopAgain(this::sayShopAgain);
 		panel.setOnOpenSetup(this::openSetup);
@@ -837,8 +760,6 @@ public class QuestpathPlugin extends Plugin
 		overlays.add(new NeededItemsOverlay(this, config, overlayIcons, client));
 		overlays.add(new ShopRouteOverlay(this, config, overlayIcons, shopPlaces,
 			routeSources, this::playerLocation, shopItemSkips));
-		overlays.add(new DiaryRouteOverlay(this, config, overlayIcons, this::diaryGraphTasks,
-			this::diaryPush, this::playerLocation));
 		overlays.add(new GrandExchangeOverlay(this, config, overlayIcons, client, this::grandExchangeList));
 		overlays.add(new CombatXpOverlay(this, config, overlayIcons));
 		overlays.add(new BuildRulesOverlay(this, config, overlayIcons));
@@ -1022,12 +943,12 @@ public class QuestpathPlugin extends Plugin
 	 * name.
 	 *
 	 * <p><b>The mapping.</b> An account that had the old switch off keeps
-	 * the diary route overlay off, via {@code questJournalFilter}'s own
-	 * default of {@code QUESTS} -- nothing to do. An account that had it on
-	 * is moved to {@code ALL} rather than {@code DIARIES}, so a player who
-	 * also had the quest route overlay on (a fully independent switch, never
-	 * touched by this migration) does not lose it out from under them the
-	 * first time this version starts. Either way the old key is cleared
+	 * diaries hidden, via {@code questJournalFilter}'s own default of {@code
+	 * QUESTS} -- nothing to do. An account that had it on is moved to {@code
+	 * ALL} rather than {@code DIARIES}, so a player who also had the quest
+	 * route overlay on (a fully independent switch, never touched by this
+	 * migration) does not lose it out from under them the first time this
+	 * version starts. Either way the old key is cleared
 	 * once read, which is what makes this a one-shot: the next startup finds
 	 * nothing there and returns immediately.
 	 */
@@ -1043,7 +964,7 @@ public class QuestpathPlugin extends Plugin
 		{
 			configManager.setConfiguration(QuestpathConfig.GROUP, "questJournalFilter", QuestJournalFilter.ALL);
 			log.debug("quest-route: migrated the old \"Diary route: nearest task\" overlay switch to the new"
-				+ " Quests tab filter (set to All, so both route overlays keep showing).");
+				+ " Quests tab filter (set to All).");
 		}
 		configManager.unsetConfiguration(QuestpathConfig.GROUP, "overlayDiaryRoute");
 	}
@@ -1813,12 +1734,6 @@ public class QuestpathPlugin extends Plugin
 		checkShopApproach(overlaySnapshot == null ? null : overlaySnapshot.items());
 		checkFloorItems(overlaySnapshot == null ? null : overlaySnapshot.items());
 
-		// Same reasoning as checkShopApproach: proximity to a diary task
-		// changes every tick as the player walks, whether or not the
-		// account's own state changed this tick, so this cannot live inside
-		// the refreshPending-gated block below.
-		checkDiaryApproach();
-
 		if (!refreshPending)
 		{
 			return;
@@ -1858,16 +1773,7 @@ public class QuestpathPlugin extends Plugin
 
 		if (shopOpenNow)
 		{
-			// A real "this leg of the trip is done" signal, ahead of
-			// ShopRouteGuard#ACTIVE_WINDOW's own safety-net expiry -- see
-			// that class's doc. Whichever shop it is: reaching any shop
-			// interface at all is as much confirmation as this plugin can
-			// read that the player is no longer walking a Shortest Path
-			// route they sent, so the diary nudge no longer needs to be
-			// held back for it.
-			shopRouteSentAt = null;
-			// The trip itself is a narrower question, and "any shop at all"
-			// is the wrong test for it. A stop that is a monster is not
+			// "Any shop at all" is the wrong test for the trip being done. A stop that is a monster is not
 			// reached by opening a shop counter, so a player who stops at a
 			// general store on the way to the tortoises has not finished
 			// anything -- ending the trip there would stand the overlay down
@@ -1885,37 +1791,6 @@ public class QuestpathPlugin extends Plugin
 			floatingNotes.clear();
 		}
 
-	}
-
-	/**
-	 * Whether any quest on route is currently {@code IN_PROGRESS}, per the
-	 * client's own quest state -- see {@link #routeQuestInProgress}'s own
-	 * field doc for why the route, not the whole account, is what {@link
-	 * #inProgressQuestNames()} is intersected against.
-	 *
-	 * <p>Checked against every outstanding route step, not only the head:
-	 * the account may have started a quest further down the route than
-	 * {@code route.questName()} names.
-	 *
-	 * @param route the account's saved route, or null when none is saved or
-	 *     the client has not loaded quest states yet -- answers false, the
-	 *     same "nothing to gate on" answer an empty route would give
-	 */
-	private boolean routeQuestInProgress(NextQuestStatus route)
-	{
-		if (route == null)
-		{
-			return false;
-		}
-		Set<String> inProgress = inProgressQuestNames();
-		for (NextQuestStatus.Step step : route.upcoming())
-		{
-			if (inProgress.contains(step.questName()))
-			{
-				return true;
-			}
-		}
-		return false;
 	}
 
 	/**
@@ -1951,15 +1826,13 @@ public class QuestpathPlugin extends Plugin
 	}
 
 	/**
-	 * Records that the shop-route button just sent a route -- see {@link
-	 * ShopRouteGuard}'s class doc for why this plugin tracks that at all.
-	 * Handed to the panel as {@code this::onShopRouteSent}; called only for
-	 * {@link ShortestPathBridge.RouteOutcome#SENT}, never for any other
+	 * Records that the shop-route button just sent a route, starting a shop
+	 * trip. Handed to the panel as {@code this::onShopRouteSent}; called only
+	 * for {@link ShortestPathBridge.RouteOutcome#SENT}, never for any other
 	 * outcome.
 	 */
 	private void onShopRouteSent()
 	{
-		shopRouteSentAt = Instant.now();
 		shopTripActive = true;
 	}
 
@@ -1967,10 +1840,8 @@ public class QuestpathPlugin extends Plugin
 	 * Calls off a shop trip: clears the line on the ground and stands the
 	 * shop-route overlay back down.
 	 *
-	 * <p>There was no way to stop one once started. It expired on its own
-	 * after ShopRouteGuard's window or when a shop interface opened, neither
-	 * of which is "I have changed my mind", and in the meantime it went on
-	 * holding back the diary nudge.
+	 * <p>There was no way to stop one once started, and neither arriving nor
+	 * waiting is "I have changed my mind".
 	 */
 	private void cancelShopRoute()
 	{
@@ -1978,29 +1849,12 @@ public class QuestpathPlugin extends Plugin
 		{
 			shortestPathBridge.clear();
 		}
-		shopRouteSentAt = null;
 		shopTripActive = false;
 	}
 
 	/**
-	 * Whether a shop route sent to Shortest Path is still active enough that
-	 * the diary nudge should hold off -- see {@link ShopRouteGuard}'s class
-	 * doc.
-	 */
-	private boolean shopRouteBlocksQuestRouting()
-	{
-		return ShopRouteGuard.blocksQuestRouting(shopRouteSentAt, Instant.now());
-	}
-
-	/**
-	 * Whether a shop route sent to Shortest Path is still active enough for
-	 * {@link ShopRouteOverlay} to have something to say -- the identical
-	 * window {@link #shopRouteBlocksQuestRouting} gates automatic Quest
-	 * Helper starts on. One clock serves both: "still walking a shop trip" is
-	 * exactly the state that should hold an unrelated quest-start prompt back
-	 * and exactly the state this overlay exists to describe, so a second,
-	 * independently tracked "is the overlay's trip still active" would only
-	 * be free to drift from the one {@link ShopRouteGuard} already answers.
+	 * Whether a shop trip is underway, so {@link ShopRouteOverlay} has
+	 * something to say.
 	 */
 	boolean shopRouteActive()
 	{
@@ -2214,9 +2068,7 @@ public class QuestpathPlugin extends Plugin
 
 	/**
 	 * Whether a shop trip is underway at all -- see {@link #shopTripActive}'s
-	 * own doc for why this is not the same question as {@link
-	 * #shopRouteBlocksQuestRouting}, and why answering both with one clock
-	 * ended trips in the middle.
+	 * own doc for why it has no timer.
 	 */
 	boolean shopTripActive()
 	{
@@ -2378,9 +2230,6 @@ public class QuestpathPlugin extends Plugin
 			localProfile = null;
 			profileKey = null;
 			panel.setSetup(null, null);
-			// Same reasoning: a cooldown recorded against this account's
-			// nearby tasks has nothing to say about the next one's.
-			diaryNudgedAt.clear();
 			// The next login may be another account, whose bank is not this
 			// one. Reporting the previous account's items would be worse than
 			// reporting none.
@@ -2395,14 +2244,7 @@ public class QuestpathPlugin extends Plugin
 			// The next login may stand in front of a different shop, or none
 			// at all -- the previous account's "just opened" state must not
 			// carry over and suppress a genuine new opening.
-			// The next login's route, if any, has not been read yet, so
-			// there is nothing to call "in progress" until the first
-			// post-login refresh says otherwise.
-			routeQuestInProgress = false;
-			// The next login may stand at a different shop, or none, mid-way
-			// through no trip of its own -- a route sent for this account
-			// must not hold back that account's first genuine arrival.
-			shopRouteSentAt = null;
+			// A trip sent for this account is not the next one's.
 			shopTripActive = false;
 			// The next login's shopping list has nothing to do with this
 			// account's -- a skip chosen against one account's items means
@@ -2425,20 +2267,17 @@ public class QuestpathPlugin extends Plugin
 	}
 
 	/**
-	 * Drops everything questpath told this session about an account: on
-	 * logout (the next login may be another account) and on a rejected push
-	 * (questpath is not confirming this one). A stale rule, route, item plan
-	 * or diary verdict shown against the wrong account is the most convincing
-	 * way to be wrong available to this plugin.
+	 * Drops everything held for this account on logout, because the next
+	 * login may be another one. A stale rule, route or item plan shown
+	 * against the wrong account is the most convincing way to be wrong
+	 * available to this plugin.
 	 */
 	private void forgetServerState()
 	{
 		buildRules = Collections.emptyList();
 		routeOrder = Collections.emptyList();
 		partialRuns = Collections.emptyList();
-		knownItems = Collections.emptyMap();
 		itemPlan = null;
-		diaryPush = null;
 	}
 
 	private void refresh()
@@ -2456,9 +2295,6 @@ public class QuestpathPlugin extends Plugin
 			// shortfalls the first time anything changed.
 			completions.reset();
 			accountSnapshot = null;
-			// No route has been read this pass, so nothing on it can be
-			// called in progress.
-			routeQuestInProgress = false;
 			return;
 		}
 
@@ -2495,11 +2331,6 @@ public class QuestpathPlugin extends Plugin
 		overlaySnapshot = new OverlaySnapshot(stats, xp, route, items, effectiveBuildRules(),
 			characterName(), questPoints());
 		heldForRoute = lowerCaseCounts(heldIncludingCollected());
-
-		// Rebuilt here, once per account-state change, so the per-tick diary
-		// check never has to rescan the route -- see routeQuestInProgress's
-		// own field doc for what this gates.
-		routeQuestInProgress = routeQuestInProgress(route);
 
 		List<ItemCompletionWatcher.Completion> justCompleted = completions.observe(items);
 		announce(justCompleted);
@@ -2858,7 +2689,6 @@ public class QuestpathPlugin extends Plugin
 			// just bought from. Clearing this is also what stands
 			// ShopRouteOverlay down and brings NeededItemsOverlay back --
 			// see ShopRouteOverlay#isShowing.
-			shopRouteSentAt = null;
 			shopTripActive = false;
 			chat("Quest Route: shopping done -- nothing left on this trip.");
 			return;
@@ -2880,7 +2710,6 @@ public class QuestpathPlugin extends Plugin
 				chat("Quest Route: could not move on to the next stop.");
 				return;
 			}
-			shopRouteSentAt = Instant.now();
 			shopTripActive = true;
 			StringBuilder line = new StringBuilder("Quest Route: next up ")
 				.append(decision.nextItem());
@@ -3542,55 +3371,6 @@ public class QuestpathPlugin extends Plugin
 
 
 	/**
-	 * Notices when the nearest actionable diary task is close enough, and
-	 * this is not too soon after the last time this exact task was
-	 * mentioned, to say so in chat -- {@link DiaryRouteGuard#shouldNudge}'s
-	 * own doc has the four conditions in full.
-	 *
-	 * <p>Checked every tick, unconditionally, the same reasoning {@link
-	 * #checkShopApproach} documents at length: proximity to a diary task
-	 * changes as the player walks regardless of whether the account's own
-	 * state changed, so this cannot wait for {@link #refreshPending}.
-	 *
-	 * <p>Shares {@link QuestpathConfig#questJournalFilter()} with {@link
-	 * DiaryRouteOverlay} rather than carrying a second toggle of its own --
-	 * see {@link QuestJournalFilter}'s own doc for why one switch governs
-	 * both the always-on display and this occasional chat line.
-	 */
-	private void checkDiaryApproach()
-	{
-		if (config == null || !config.questJournalFilter().showsDiaries() || diaryPush == null
-			|| questGraph == null)
-		{
-			return;
-		}
-
-		List<DiaryRouteStops.Stop> stops =
-			DiaryRouteStops.stops(questGraph.diaryTasks(), diaryPush, playerLocation());
-		if (stops.isEmpty())
-		{
-			return;
-		}
-
-		DiaryRouteStops.Stop nearest = stops.get(0);
-		DiaryRouteStops.TaskKey key =
-			new DiaryRouteStops.TaskKey(nearest.task().tierId(), nearest.task().ordinal());
-		Instant now = Instant.now();
-
-		boolean nudge = DiaryRouteGuard.shouldNudge(config.questJournalFilter().showsDiaries(),
-			nearest.distanceTiles(),
-			shopRouteBlocksQuestRouting(), routeQuestInProgress, diaryNudgedAt.get(key), now);
-		if (!nudge)
-		{
-			return;
-		}
-
-		diaryNudgedAt.put(key, now);
-		chat("Quest Route: " + nearest.task().diary() + " " + nearest.task().tier()
-			+ " nearby -- " + nearest.task().text());
-	}
-
-	/**
 	 * The region a dropper lives in -- "general", "wilderness" -- or empty
 	 * when the bundle carries none for it.
 	 *
@@ -3708,24 +3488,12 @@ public class QuestpathPlugin extends Plugin
 
 	/**
 	 * Every achievement diary task the current graph carries, account-agnostic
-	 * -- handed to {@link DiaryRouteStops} and {@link DiaryRouteOverlay} as a
-	 * supplier so both always read whichever graph ({@link #questGraph}) is
-	 * live at the moment they are called, bundled or freshly fetched, rather
-	 * than a copy taken once at construction time.
+	 * -- handed to the panel as a supplier so it always reads whichever graph
+	 * ({@link #questGraph}) is live at the moment it is called.
 	 */
 	List<QuestGraph.DiaryTask> diaryGraphTasks()
 	{
 		return questGraph == null ? Collections.emptyList() : questGraph.diaryTasks();
-	}
-
-	/**
-	 * The account's per-account diary routing data, as questpath last
-	 * reported it, or null when there is none -- see {@link #diaryPush}'s own
-	 * doc.
-	 */
-	PushResponse.Diary diaryPush()
-	{
-		return diaryPush;
 	}
 
 	/** Shop name to tile and town, for every route, label and stop. */
@@ -4529,7 +4297,7 @@ public class QuestpathPlugin extends Plugin
 
 		return QuestItems.of(questGraph, playerState(completedQuestNames()),
 			heldIncludingCollected(), owned.bankSeen(), pickupScope(),
-			new HashSet<>(routeOrder), knownItems, owned.carriedByName(),
+			new HashSet<>(routeOrder), owned.carriedByName(),
 			owned.bankPlaceholders(), itemPlan, groupStorageView())
 			.withShopStock(shopStock, Instant.now())
 			.withMembersOnly(id -> !onMembersWorld()
@@ -4547,9 +4315,8 @@ public class QuestpathPlugin extends Plugin
 	 * slot empties, and the items are now in a bank whose contents the plugin
 	 * only knows if the bank has been opened this session.
 	 *
-	 * <p>Merged with max rather than added, the same way {@code
-	 * QuestItems.effectiveHeld} merges the last sync's counts and for the same
-	 * reason: collecting to the <em>inventory</em> is visible, so adding would
+	 * <p>Merged with max rather than added: collecting to the
+	 * <em>inventory</em> is visible, so adding would
 	 * count those items twice and drop something off the list that is still
 	 * needed. See {@link GrandExchangeOffers#collected} for where max
 	 * under-reports instead, and why that is the safer direction.

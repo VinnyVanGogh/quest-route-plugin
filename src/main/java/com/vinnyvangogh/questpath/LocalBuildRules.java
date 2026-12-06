@@ -10,10 +10,7 @@ import net.runelite.client.config.ConfigManager;
 /**
  * The build rules the player writes in the plugin itself.
  *
- * <p><b>Why this exists.</b> Until now a build rule could only reach the
- * plugin through a push from a running questpath instance, held in a volatile
- * field and cleared on logout. That is fine for a plugin that is a companion
- * to the web app and fatal for one that has to stand alone: with no rules, the
+ * <p><b>Why this exists.</b> The plugin has to stand alone: with no rules, the
  * verdict engine never returns BUILD_BLOCKED and the lamp advisor greys
  * nothing — the guard is not merely reduced, it is absent, and it is absent
  * silently, which is worse. The player sees an interface with no warnings on

@@ -98,12 +98,11 @@ final class NextQuestStatus
 	}
 
 	/**
-	 * Works out which of the three states applies, from the route order the
-	 * push response carried and the quests the client reports as finished.
+	 * Works out which of the three states applies, from the saved route order
+	 * and the quests the client reports as finished.
 	 *
 	 * @param routeOrder quest names in the account's saved plan, in order.
-	 *     Empty (never null) means nothing is saved -- see
-	 *     PushResponse.routeOrder().
+	 *     Empty (never null) means nothing is saved.
 	 * @param completedQuestNames every quest name the client reports as
 	 *     FINISHED this session.
 	 */

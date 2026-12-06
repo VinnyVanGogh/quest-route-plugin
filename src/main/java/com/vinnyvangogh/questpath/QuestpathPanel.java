@@ -306,7 +306,7 @@ class QuestpathPanel extends PluginPanel
 	private final ShortestPathBridge shortestPathBridge;
 
 	/**
-	 * Whether a diary or group-shop route from this panel went out and has not
+	 * Whether a group-shop route from this panel went out and has not
 	 * been stopped since. Gates the "Stop path" button: a stop beside a start
 	 * that was never pressed does nothing. Shortest Path clears itself on
 	 * arrival with no event we can see, so this can outlive the line on the
@@ -340,10 +340,8 @@ class QuestpathPanel extends PluginPanel
 	private final Function<String, WorldPoint> shopLocator;
 
 	/**
-	 * Told the moment the shop-route button actually sends a route -- see
-	 * {@link ShopRouteGuard}'s class doc for why {@code QuestpathPlugin}
-	 * needs to know this at all. Never told about any other outcome: {@link
-	 * ShopRouteGuard} only ever needs to know a route went out, the same
+	 * Told the moment the shop-route button actually sends a route, which is
+	 * what starts a shop trip. Never told about any other outcome, the same
 	 * distinction {@link ShortestPathBridge.RouteOutcome#SENT} itself draws.
 	 */
 	private final Runnable onShopRouteSent;
@@ -384,13 +382,6 @@ class QuestpathPanel extends PluginPanel
 	 * panel should not learn to hold the bundle.
 	 */
 	private final Supplier<List<QuestGraph.DiaryTask>> diaryGraphTasks;
-
-	/**
-	 * The account's per-account diary routing data, as questpath last
-	 * reported it, or null when there is none -- see {@code
-	 * QuestpathPlugin#diaryPush}'s own doc for what "none" covers.
-	 */
-	private final Supplier<PushResponse.Diary> diaryPush;
 
 	/** Every callback the Locked gear section calls back into the plugin for. See its own class doc. */
 	private final LockedGearActions lockedGearActions;
@@ -533,7 +524,6 @@ class QuestpathPanel extends PluginPanel
 		BooleanSupplier shopRouteActive,
 		ShopItemSkips shopItemSkips,
 		Supplier<List<QuestGraph.DiaryTask>> diaryGraphTasks,
-		Supplier<PushResponse.Diary> diaryPush,
 		LockedGearActions lockedGearActions,
 		LocalBuildRules localBuildRules, Runnable onRulesEdited)
 	{
@@ -558,7 +548,6 @@ class QuestpathPanel extends PluginPanel
 		this.shopRouteActive = shopRouteActive;
 		this.shopItemSkips = shopItemSkips;
 		this.diaryGraphTasks = diaryGraphTasks;
-		this.diaryPush = diaryPush;
 		setLayout(new BorderLayout());
 		setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
@@ -725,9 +714,8 @@ class QuestpathPanel extends PluginPanel
 		}
 		combo.setSelectedItem(config.questJournalFilter());
 		populatingJournalFilter = false;
-		styled(combo, "Quests: the quest route only. Diaries: the diary journal and route only."
-			+ " All: both, each in its own order. Also drives which of the two in-game route"
-			+ " overlays can show, the same as the in-game quest journal's own filter.");
+		styled(combo, "Quests: the quest route only. Diaries: the diary task list only."
+			+ " All: both. Diaries also hides the \"Next on your route\" overlay.");
 		combo.addActionListener(e ->
 		{
 			if (populatingJournalFilter)
@@ -771,7 +759,6 @@ class QuestpathPanel extends PluginPanel
 			verdicts == null ? null : verdicts.signature(),
 			nextQuest == null ? null : nextQuest.hashCode(),
 			routeWork == null ? null : routeWorkSignature(routeWork),
-			diaryPush.get(),
 			filter,
 			setupNote, setupRevision, profile());
 	}
@@ -1017,13 +1004,7 @@ class QuestpathPanel extends PluginPanel
 		// finishing, and the partial runs arrive on a push rather than on
 		// anything the client does. Left out, either change would sit
 		// unrendered until something else happened to invalidate the tab.
-		// diaryPush.get() rides this signature too, by reference: a rejected
-		// or fresh push always replaces QuestpathPlugin#diaryPush wholesale
-		// (see that field's own doc), never mutates it in place, so a new
-		// object identity here reliably means "there is something new to
-		// show" -- the same reasoning routeWork's own inclusion already
-		// relies on for a push-delivered value with no cheaper signature to
-		// compare. config.questJournalFilter() rides it too, the same way
+		// config.questJournalFilter() rides it too, the same way
 		// config.buildRulesShowAll() rides the Combat tab's own signature
 		// above -- so a filter change made through OverlaySettingsPanel or
 		// RuneLite's own config panel (rather than journalFilterCombo,
@@ -1092,7 +1073,7 @@ class QuestpathPanel extends PluginPanel
 
 	/**
 	 * Tears down and rebuilds the whole Quests tab: the filter combo itself,
-	 * then whichever of the quest route and the diary route/journal {@link
+	 * then whichever of the quest route and the diary journal {@link
 	 * QuestpathConfig#questJournalFilter()} currently permits.
 	 *
 	 * <p>Called from {@link #renderBody} when the combined signature (which
@@ -1158,7 +1139,6 @@ class QuestpathPanel extends PluginPanel
 
 		if (filter.showsDiaries())
 		{
-			section(quests, PanelSections.DIARY_ROUTE, diaryRouteBlock());
 			section(quests, PanelSections.DIARY_JOURNAL, diaryJournalBlock());
 		}
 
@@ -3403,164 +3383,25 @@ class QuestpathPanel extends PluginPanel
 		return panel;
 	}
 
-	/**
-	 * How many actionable stops to list before summarising the rest -- the
-	 * same "roughly a handful, not the whole list" judgment {@link
-	 * ShopRouteOverlay#BASE_STOPS} makes for the overlay's own next-stops
-	 * list, applied here to the sidebar instead.
-	 */
-	private static final int DIARY_ROUTE_ROWS = 5;
-
-	/**
-	 * The next few actionable diary tasks worth walking to, the ones this
-	 * plugin's own graph has no location for, and any actionable task
-	 * questpath reported that this graph does not recognise at all -- see
-	 * {@link DiaryRouteStops}'s own class doc for why those are three
-	 * separate lists rather than one that silently drops the last two kinds.
-	 *
-	 * <p>"Diary route needs a questpath sync" -- not an empty list -- is what
-	 * this shows when {@link #diaryPush} has never delivered anything, per
-	 * {@code PushResponse#hasDiary()}'s own doc: a questpath old enough to
-	 * predate diary routing and an account with genuinely nothing targeted
-	 * are different facts, and only the second is honestly "nothing to
-	 * show."
-	 */
-	private JPanel diaryRouteBlock()
-	{
-		JPanel panel = column();
-
-		PushResponse.Diary diary = diaryPush.get();
-		if (diary == null)
-		{
-			panel.add(muted("Diary progress is not tracked in this version of Quest Route."));
-			return panel;
-		}
-
-		List<QuestGraph.DiaryTask> graphTasks = diaryGraphTasks.get();
-		List<DiaryRouteStops.Stop> stops = DiaryRouteStops.stops(graphTasks, diary, playerLocation.get());
-		List<QuestGraph.DiaryTask> locationUnknown = DiaryRouteStops.locationUnknown(graphTasks, diary);
-		List<DiaryRouteStops.Unmatched> unmatched = DiaryRouteStops.unmatched(graphTasks, diary);
-
-		if (stops.isEmpty() && locationUnknown.isEmpty() && unmatched.isEmpty())
-		{
-			// Two different facts behind the same empty result -- see
-			// DiaryJournal#progressNeverSynced's own doc, and
-			// DiaryRouteOverlay#rows for the same distinction made in the
-			// overlay.
-			panel.add(muted(DiaryJournal.progressNeverSynced(diary)
-				? "Diary progress is not tracked in this version."
-				: "No outstanding diary tasks this account can currently act on."));
-			return panel;
-		}
-
-		int shown = Math.min(stops.size(), DIARY_ROUTE_ROWS);
-		for (int i = 0; i < shown; i++)
-		{
-			DiaryRouteStops.Stop stop = stops.get(i);
-			QuestGraph.DiaryTask task = stop.task();
-			String distance = stop.distanceTiles() == Integer.MAX_VALUE
-				? ""
-				: "  (" + stop.distanceTiles() + " tiles)";
-			JLabel label = small(task.diary() + " " + task.tier() + ": " + task.text() + distance,
-				i == 0 ? Color.WHITE : LIGHT_GRAY_COLOR);
-			if (!stop.warnings().isEmpty())
-			{
-				label.setToolTipText(String.join("; ", stop.warnings()));
-			}
-			panel.add(label);
-		}
-		if (stops.size() > shown)
-		{
-			panel.add(muted("...and " + (stops.size() - shown) + " more."));
-		}
-		if (!stops.isEmpty())
-		{
-			panel.add(gap(6));
-			panel.add(diaryRouteButton(stops.get(0)));
-			addStopPathButton(panel);
-		}
-
-		for (QuestGraph.DiaryTask task : locationUnknown)
-		{
-			panel.add(small(task.diary() + " " + task.tier() + ": " + task.text() + "  -- location unknown",
-				LIGHT_GRAY_COLOR));
-		}
-
-		for (DiaryRouteStops.Unmatched entry : unmatched)
-		{
-			// A graph/server mismatch, not a location gap -- see
-			// DiaryRouteStops.Unmatched's own class doc.
-			panel.add(small("Tier " + entry.tierId() + " task #" + entry.ordinal()
-				+ "  -- not in this plugin's quest graph (server/graph mismatch)", LIGHT_GRAY_COLOR));
-		}
-
-		return panel;
-	}
-
-	/**
-	 * Hands the single nearest actionable diary task's destination -- exactly
-	 * the point {@link DiaryRouteStops#destinationOf} chose, the same one
-	 * named beside it above -- to Shortest Path. One place decides that
-	 * point: see {@link DiaryRouteStops}'s class doc for why this button
-	 * must never compute its own.
-	 */
-	private JButton diaryRouteButton(DiaryRouteStops.Stop stop)
-	{
-		QuestGraph.Location destination = stop.destination();
-		JButton button = routeButton("", event ->
-		{
-			WorldPoint point = new WorldPoint(destination.x(), destination.y(), destination.plane());
-			shortestPathBridge.route(Set.of(point), outcome ->
-			{
-				if (outcome == ShortestPathBridge.RouteOutcome.SENT)
-				{
-					pathStartedHere = true;
-				}
-				repaintAll();
-			});
-		});
-		if (button.isEnabled())
-		{
-			button.setText("Send diary route to Shortest Path");
-		}
-		return button;
-	}
-
 	// ------------------------------------------------------------------
-	// Diary journal: every bundled diary task, grouped Area > Tier, each
-	// marked against this account's own progress -- the in-game diary
-	// journal's own shape, per DiaryJournal's class doc. Distinct from
-	// diaryRouteBlock() above: that one is "what to walk to next", this one
-	// is "show me the whole diary, the way the game does."
+	// Diary journal: every bundled diary task, grouped Area > Tier, per
+	// DiaryJournal's class doc.
 	// ------------------------------------------------------------------
 
 	/**
 	 * The whole diary journal: one collapsible group per area, each holding
-	 * its tiers and tasks, every task's row coloured and prefixed by {@link
-	 * DiaryJournal.TaskState}.
-	 *
-	 * <p>Still renders the full Area/Tier structure even before a sync --
-	 * {@link DiaryJournal#group} hands every task back as {@link
-	 * DiaryJournal.TaskState#NOT_SYNCED} rather than nothing at all, so the
-	 * journal stays something a player can browse ahead of ever syncing.
-	 * The banner above it is what actually says "not synced yet"; see
-	 * {@link DiaryJournal#progressNeverSynced}'s own doc for why that check
-	 * lives there rather than being re-derived here.
+	 * its tiers and tasks. A task list; progress is not tracked.
 	 */
 	private JPanel diaryJournalBlock()
 	{
 		JPanel panel = column();
 
-		PushResponse.Diary diary = diaryPush.get();
-		if (DiaryJournal.progressNeverSynced(diary))
-		{
-			panel.add(muted("Diary progress is not tracked in this version of Quest Route;"
-				+ " the tasks are listed without completion."));
-			panel.add(gap(6));
-		}
+		panel.add(muted("Diary progress is not tracked in this version of Quest Route;"
+			+ " the tasks are listed without completion."));
+		panel.add(gap(6));
 
 		List<QuestGraph.DiaryTask> graphTasks = diaryGraphTasks.get();
-		List<DiaryJournal.Area> areas = DiaryJournal.group(graphTasks, diary);
+		List<DiaryJournal.Area> areas = DiaryJournal.group(graphTasks);
 		if (areas.isEmpty())
 		{
 			panel.add(muted("Quest Route has not bundled any diary tasks yet."));
@@ -3606,88 +3447,15 @@ class QuestpathPanel extends PluginPanel
 		return group;
 	}
 
-	/** One task's row: a state marker, its text, and "location unknown" when the graph has nowhere for it. */
+	/** One task's row: its text, and "location unknown" when the graph has nowhere for it. */
 	private JLabel diaryTaskRow(DiaryJournal.Entry entry)
 	{
-		QuestGraph.DiaryTask task = entry.task();
-		StringBuilder text = new StringBuilder();
-		text.append("  ").append(diaryStateGlyph(entry.state())).append(' ').append(task.text());
+		String text = "  " + entry.task().text();
 		if (entry.locationUnknown())
 		{
-			text.append("  -- location unknown");
+			text += "  -- location unknown";
 		}
-
-		JLabel label = small(text.toString(), diaryStateColor(entry.state()));
-		String tooltip = diaryStateTooltip(entry);
-		if (tooltip != null)
-		{
-			label.setToolTipText(tooltip);
-		}
-		return label;
-	}
-
-	/**
-	 * A plain ASCII marker per state, never a unicode glyph -- the game's own
-	 * font has no glyph for one, which used to render as an orange tofu box;
-	 * see {@link CollapsibleGroup}'s own {@code Chevron} doc for the same
-	 * lesson learned once already on this panel.
-	 */
-	private static String diaryStateGlyph(DiaryJournal.TaskState state)
-	{
-		switch (state)
-		{
-			case DONE:
-				return "[x]";
-			case DOABLE:
-				return "[ ]";
-			case BLOCKED:
-				return "[!]";
-			case DEFERRED:
-				return "[-]";
-			case UNKNOWN:
-				return "[?]";
-			case NOT_SYNCED:
-			default:
-				return "[.]";
-		}
-	}
-
-	private static Color diaryStateColor(DiaryJournal.TaskState state)
-	{
-		switch (state)
-		{
-			case DONE:
-				return PROGRESS_COMPLETE_COLOR;
-			case DOABLE:
-				return Color.WHITE;
-			case BLOCKED:
-				return PROGRESS_ERROR_COLOR;
-			case UNKNOWN:
-				return PROGRESS_INPROGRESS_COLOR;
-			case DEFERRED:
-			case NOT_SYNCED:
-			default:
-				return LIGHT_GRAY_COLOR;
-		}
-	}
-
-	private static String diaryStateTooltip(DiaryJournal.Entry entry)
-	{
-		switch (entry.state())
-		{
-			case BLOCKED:
-				return entry.reason().isEmpty() ? "Blocked." : entry.reason();
-			case DEFERRED:
-				return entry.reason().isEmpty()
-					? "This diary tier is deferred -- never nudged, only listed here."
-					: "Deferred. " + entry.reason();
-			case UNKNOWN:
-				return "Quest Route cannot yet tell whether this task is done for this account.";
-			case NOT_SYNCED:
-				return "No diary progress has been read for this account yet.";
-			default:
-				return null;
-		}
+		return small(text, LIGHT_GRAY_COLOR);
 	}
 
 	/**
