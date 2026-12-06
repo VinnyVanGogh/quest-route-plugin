@@ -90,12 +90,6 @@ enum PanelSections
 		Status.LIVE,
 		null),
 
-	DIARY_ROUTE(
-		Tab.QUESTS,
-		"Diary route",
-		Status.LIVE,
-		null),
-
 	DIARY_JOURNAL(
 		Tab.QUESTS,
 		"Diary journal",

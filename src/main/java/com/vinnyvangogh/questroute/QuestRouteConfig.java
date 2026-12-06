@@ -9,12 +9,6 @@ import net.runelite.client.config.Range;
 /**
  * Settings for the questpath plugin.
  *
- * <p>Only one feature is configurable, and it is the only one that leaves the
- * client: pushing this account's state to a self-hosted questpath instance.
- * Everything the panel shows works with all of this untouched, which is
- * deliberate — a plugin whose entire functionality is "talk to a server you
- * type in" is a much harder thing to justify than one where that is an extra.
- *
  * <p>The group name is {@code questroute} and must never be renamed without a
  * migration once published: renaming a config group silently resets
  * everyone's saved settings. It was {@code questpath} before the first Hub
@@ -98,8 +92,7 @@ public interface QuestRouteConfig extends Config
 
 	@ConfigSection(
 		name = "Quests tab",
-		description = "Which half of the achievement-diary/quest split the Quests tab, and the"
-			+ " route overlays it drives, currently shows.",
+		description = "Which half of the achievement-diary/quest split the Quests tab shows.",
 		position = 5,
 		closedByDefault = false
 	)
@@ -213,21 +206,15 @@ public interface QuestRouteConfig extends Config
 		keyName = "questJournalFilter",
 		name = "Quests tab shows",
 		description = "Quests: the quest route only, on both the Quests tab and the \"Next on your"
-			+ " route\" overlay (still gated by that overlay's own on/off switch above). Diaries:"
-			+ " the diary journal and nearest-task route only, on both the tab and the \"Diary"
-			+ " route\" overlay -- this is what used to be that overlay's own separate on/off"
-			+ " switch, folded into this one setting instead. All: both, each in its own order."
-			+ " Same idea as the in-game quest journal's own Quests/Diaries/All filter.",
+			+ " route\" overlay (still gated by that overlay's own on/off switch). Diaries: the"
+			+ " diary task list only. All: both. Same idea as the in-game quest journal's own"
+			+ " Quests/Diaries/All filter.",
 		section = questTabSection,
 		position = 1
 	)
 	default QuestJournalFilter questJournalFilter()
 	{
-		// QUESTS, not ALL: this is also the diary route overlay's entire
-		// on/off switch now (see this item's own description), and that
-		// overlay used to default off. Defaulting here to QUESTS keeps a
-		// fresh install's diary overlay off exactly like before, without
-		// this plugin having to carry a second, now-redundant toggle for it.
+		// QUESTS, not ALL: diaries are opt-in on a fresh install.
 		return QuestJournalFilter.QUESTS;
 	}
 
@@ -616,31 +603,6 @@ public interface QuestRouteConfig extends Config
 		position = 42
 	)
 	default PanelListLength overlayCombatXpLength()
-	{
-		return PanelListLength.MATCH_SHARED;
-	}
-
-	@ConfigItem(
-		keyName = "overlayDiaryRouteWidth",
-		name = "Diary route -- width",
-		description = "Width for the diary route panel alone. Whether the panel shows at all is"
-			+ " questJournalFilter, above -- see that item's own description.",
-		section = overlaySection,
-		position = 44
-	)
-	default PanelWidth overlayDiaryRouteWidth()
-	{
-		return PanelWidth.MATCH_SHARED;
-	}
-
-	@ConfigItem(
-		keyName = "overlayDiaryRouteLength",
-		name = "Diary route -- length",
-		description = "How much of the current task's detail to show.",
-		section = overlaySection,
-		position = 45
-	)
-	default PanelListLength overlayDiaryRouteLength()
 	{
 		return PanelListLength.MATCH_SHARED;
 	}

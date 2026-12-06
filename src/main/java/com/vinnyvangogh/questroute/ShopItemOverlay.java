@@ -153,10 +153,6 @@ class ShopItemOverlay extends WidgetItemOverlay
 		// this project explicitly forbids), but MUTED rather than WARN so
 		// the outline itself carries the caveat: a visibly weaker claim
 		// instead of a confident one that might be wrong.
-		// LAST_SYNC counts as a real claim, not a weakened one: questpath had
-		// a bank on record and the account syncs constantly, so it is stale
-		// at worst. Only CARRIED_ONLY -- nothing on record and no bank opened
-		// -- greys out, because there the count really is just your pockets.
 		Color outline = items.freshness() == QuestItems.Freshness.CARRIED_ONLY
 			? OverlayTheme.MUTED
 			: config.shopHighlightColour();

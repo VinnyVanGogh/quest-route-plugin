@@ -21,26 +21,19 @@ import net.runelite.client.ui.ColorScheme;
 import static com.vinnyvangogh.questroute.Ui.*;
 
 /**
- * Writing build rules in the plugin, with no questpath instance involved.
+ * Writing build rules in the plugin.
  *
- * <p><b>Why the plugin needs its own editor.</b> Until now a rule could only
- * arrive from a push: held in a volatile field, cleared on logout, gone
- * entirely for anyone who has never run the web app. That made the guard
- * absent rather than reduced, and absent silently — the lamp interface came up
- * with nothing greyed, which reads as "there is nothing here to worry about"
- * rather than as "questpath has not been told what to worry about". For an
+ * <p><b>Why the plugin needs its own editor.</b> With no rules the guard is
+ * absent, and absent silently — the lamp interface comes up with nothing
+ * greyed, which reads as "there is nothing here to worry about". For an
  * account whose whole premise is a skill it must never train, that is the one
  * failure mode worth building a Swing form to avoid.
  *
  * <p>Rules written here are stored per RuneScape account by
- * {@link LocalBuildRules}, and merged over anything questpath pushes, with the
- * local one winning a conflict — see {@link BuildRuleCodec#merge} for why that
- * direction and not the other.
+ * {@link LocalBuildRules}.
  *
- * <p>Deliberately plain: one skill, one rule type, one level. No presets, no
- * import, no "copy from questpath". A build is about six rules, entered once,
- * and every piece of machinery added here is machinery that can disagree with
- * the web app about what a rule means.
+ * <p>Deliberately plain: one skill, one rule type, one level. A build is about
+ * six rules, entered once.
  */
 class BuildRulesEditor extends JPanel
 {

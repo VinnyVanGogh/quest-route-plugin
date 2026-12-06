@@ -1,28 +1,17 @@
 package com.vinnyvangogh.questroute;
 
 /**
- * Which half of the achievement-diary/quest split the Quests tab shows, and
- * which of the two route overlays it drives -- one control for both, the
+ * Which half of the achievement-diary/quest split the Quests tab shows -- the
  * same shape the in-game quest journal's own Quests/Diaries/All filter
  * already has.
  *
- * <p><b>Drives both the panel and the overlays.</b> {@link
- * QuestRouteConfig#questJournalFilter()} is read from three places: the
- * Quests tab's own section list ({@code QuestRoutePanel}), {@link
- * NextQuestOverlay#enabled}, and {@link DiaryRouteOverlay#enabled}. {@code
- * QUESTS} shows the quest route and hides every diary section and the diary
- * overlay; {@code DIARIES} does the reverse; {@code ALL} shows both, each
- * keeping its own order -- there is no merged planner here, and none is
- * planned.
+ * <p>{@link QuestRouteConfig#questJournalFilter()} is read by the Quests tab's
+ * own section list ({@code QuestRoutePanel}) and by {@link
+ * NextQuestOverlay#enabled}. {@code QUESTS} shows the quest route and hides
+ * the diary task list; {@code DIARIES} does the reverse; {@code ALL} shows
+ * both.
  *
- * <p><b>This replaced a second, separate on/off switch.</b> Before this
- * setting existed, the diary route overlay had its own boolean --
- * {@code overlayDiaryRoute} -- with no equivalent for the panel's own diary
- * sections, which always rendered regardless of that switch. Folding both
- * into one filter removes that inconsistency along with the second control;
- * see {@code QuestRouteConfig#questJournalFilter()}'s own doc for the default
- * chosen to keep a fresh install's diary overlay off exactly like before,
- * and {@code QuestRoutePlugin}'s startup migration for what happens to an
+ * <p>See {@code QuestRoutePlugin}'s startup migration for what happens to an
  * existing user's old {@code overlayDiaryRoute} value.
  */
 public enum QuestJournalFilter
@@ -49,7 +38,7 @@ public enum QuestJournalFilter
 		return this != DIARIES;
 	}
 
-	/** Whether the diary route -- the panel's diary sections and {@link DiaryRouteOverlay} -- should show. */
+	/** Whether the panel's diary task list should show. */
 	boolean showsDiaries()
 	{
 		return this != QUESTS;

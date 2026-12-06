@@ -38,9 +38,8 @@ class NextQuestOverlay extends QuestRouteOverlay
 	boolean enabled(QuestRouteConfig config)
 	{
 		// Two independent switches, both required: this overlay's own
-		// on/off (unchanged) and the Quests tab filter, which now decides
-		// which of the two route overlays the filter permits -- see
-		// QuestJournalFilter's own class doc.
+		// on/off and the Quests tab filter -- see QuestJournalFilter's own
+		// class doc.
 		return config.overlayNextQuest() && config.questJournalFilter().showsQuests();
 	}
 
@@ -188,11 +187,7 @@ class NextQuestOverlay extends QuestRouteOverlay
 			return;
 		}
 
-		if (items.freshness() == QuestItems.Freshness.LAST_SYNC)
-		{
-			rows.add(OverlayRow.note("Counts are from your last sync.", OverlayTheme.MUTED));
-		}
-		else if (!items.bankSeen())
+		if (!items.bankSeen())
 		{
 			// Same caveat the shopping list carries: with no bank opened,
 			// every count is what is on you, so "not held" means "not

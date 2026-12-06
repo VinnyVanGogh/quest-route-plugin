@@ -12,9 +12,8 @@ import java.util.Set;
  *
  * <p>Assembled from three places, all of which the plugin already has: levels
  * and experience from the client, completed quests from the client's own quest
- * varbits, and build rules from questpath's push response. That last one is
- * why the Quests tab needs a sync — the client knows what you have done, but
- * only questpath knows what you have decided not to do.
+ * varbits, and the build rules the player wrote -- the client knows what you
+ * have done, but only the rules say what you have decided not to do.
  *
  * <p>Skill names are matched case-insensitively against whatever the graph and
  * the rules use, because three sources spell them three ways and none of them
@@ -63,8 +62,7 @@ class PlayerState
 		// produced a completed set that was pure coincidence: quests the
 		// account had never touched came back COMPLETE, and quests it had
 		// finished were judged as if it had not. The name is the one identity
-		// both sides genuinely share, and it is already what the state push
-		// and questpath's own matcher use.
+		// both sides genuinely share.
 		this.completed = new HashSet<>();
 		if (completedQuestNames != null)
 		{

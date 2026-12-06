@@ -47,17 +47,16 @@ public class GroupStorageCountsTest
 		return new GroupStorage(counts, at, by);
 	}
 
-	private static QuestItems items(int need, Map<String, Long> held, boolean bankSeen,
-		Map<String, Long> known, GroupStorageView view)
+	private static QuestItems items(int need, Map<String, Long> held, boolean bankSeen, GroupStorageView view)
 	{
 		return QuestItems.of(graph(need), account(), held, bankSeen, Collections.<String>emptySet(),
-			Collections.<String>emptySet(), known, Collections.<String, Long>emptyMap(),
+			Collections.<String>emptySet(), Collections.<String, Long>emptyMap(),
 			Collections.<String>emptySet(), null, view);
 	}
 
 	private static QuestItems items(int need, Map<String, Long> held, GroupStorageView view)
 	{
-		return items(need, held, true, Collections.<String, Long>emptyMap(), view);
+		return items(need, held, true, view);
 	}
 
 	private static Map<String, Long> held(long bloodRunes)
@@ -157,7 +156,7 @@ public class GroupStorageCountsTest
 	public void theOldBuilderIsUnchangedForEveryoneElse()
 	{
 		QuestItems items = QuestItems.of(graph(1), account(), held(0), true, Collections.<String>emptySet(),
-			Collections.<String>emptySet(), Collections.<String, Long>emptyMap(), Collections.<String, Long>emptyMap(),
+			Collections.<String>emptySet(), Collections.<String, Long>emptyMap(),
 			Collections.<String>emptySet(), null);
 
 		assertFalse(line(items).held());
@@ -176,12 +175,10 @@ public class GroupStorageCountsTest
 	}
 
 	@Test
-	public void storageAddsOnTopOfAnOldSyncRecordRatherThanBeingSwallowedByIt()
+	public void storageAddsOnTopOfWhatIsCarriedBeforeTheBankIsRead()
 	{
-		// Bank unopened: questpath's record says one in the bank. Taking the
-		// max of (record, live + storage) would read 1; the account has 2.
-		Map<String, Long> known = held(1);
-		QuestItems items = items(2, held(0), false, known, gim(storage(1, 1_000L, "you")));
+		// Bank unopened: one carried plus one in storage is two.
+		QuestItems items = items(2, held(1), false, gim(storage(1, 1_000L, "you")));
 
 		assertTrue(line(items).held());
 	}

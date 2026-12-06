@@ -196,9 +196,7 @@ final class GrandExchangeOffers
 	 * <p><b>Merged into what the account holds with max, never by adding.</b>
 	 * Collecting to the inventory is visible to the plugin, so the same items
 	 * would be counted once by the container and once by this tally; taking
-	 * the larger of the two is right in both directions and is exactly what
-	 * QuestItems.effectiveHeld already does with the last sync's item counts,
-	 * for the same reason.
+	 * the larger of the two is right in both directions.
 	 *
 	 * <p><b>Where max under-reports, and why that is the right way to be
 	 * wrong.</b> If the bank was already seen this session holding eight, and

@@ -5,9 +5,9 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * The truth table {@link NextQuestOverlay}, {@link DiaryRouteOverlay} and
- * the Quests tab all read off this enum: which of the quest route and the
- * diary route each of the three values permits.
+ * The truth table {@link NextQuestOverlay} and the Quests tab read off this
+ * enum: which of the quest route and the diary task list each of the three
+ * values permits.
  */
 public class QuestJournalFilterTest
 {

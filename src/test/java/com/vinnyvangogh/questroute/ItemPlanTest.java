@@ -1,6 +1,7 @@
 package com.vinnyvangogh.questroute;
 
 import com.google.gson.Gson;
+import com.google.gson.annotations.SerializedName;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -51,7 +52,7 @@ public class ItemPlanTest
 			Collections.emptyList());
 		Set<String> scope = new HashSet<>(Collections.singletonList(quest));
 		return QuestItems.of(QuestGraph.load(GSON), account, held, true, Collections.<String>emptySet(), scope,
-			Collections.<String, Long>emptyMap(), held, Collections.<String>emptySet(), plan);
+			held, Collections.<String>emptySet(), plan);
 	}
 
 	private static QuestItems.Total total(QuestItems items, String name)
@@ -74,11 +75,18 @@ public class ItemPlanTest
 	@Test
 	public void anAbsentOrNullPlanIsNoDecision()
 	{
-		assertNull(GSON.fromJson("{\"player\":\"ship wrek\"}", PushResponse.class).itemPlan());
-		assertNull(GSON.fromJson("{\"player\":\"ship wrek\",\"item_plan\":null}", PushResponse.class).itemPlan());
-		PushResponse empty = GSON.fromJson("{\"player\":\"ship wrek\",\"item_plan\":{\"items\":[]}}", PushResponse.class);
-		assertNotNull("an object is a decision, even with nothing in it", empty.itemPlan());
-		assertTrue(empty.itemPlan().items().isEmpty());
+		assertNull(GSON.fromJson("{}", Holder.class).itemPlan);
+		assertNull(GSON.fromJson("{\"item_plan\":null}", Holder.class).itemPlan);
+		Holder empty = GSON.fromJson("{\"item_plan\":{\"items\":[]}}", Holder.class);
+		assertNotNull("an object is a decision, even with nothing in it", empty.itemPlan);
+		assertTrue(empty.itemPlan.items().isEmpty());
+	}
+
+	/** Something carrying a plan under {@code item_plan}. */
+	private static final class Holder
+	{
+		@SerializedName("item_plan")
+		private ItemPlan itemPlan;
 	}
 
 	/**

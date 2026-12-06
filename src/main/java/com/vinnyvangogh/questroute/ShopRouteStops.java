@@ -13,14 +13,11 @@ import net.runelite.api.coords.WorldPoint;
  * worth mentioning next, in what order, which one is "current," where each
  * one sends you, and what to say about it.
  *
- * <p>Kept apart from {@link ShopRouteOverlay} the same way {@link
- * ShopRouteGuard} is kept apart from the plugin class it advises: no {@code
- * Graphics2D}, no {@code Overlay}, no plugin to construct -- just {@link
- * QuestItems.Total} values, a {@link ShopItemSkips}, and a shop-name lookup
- * -- so this can be exercised directly in a test rather than only ever
- * through a rendered overlay nothing in this project currently constructs in
- * one. See {@link ShopRouteGuard}'s own class doc for the same argument made
- * about a clock instead of a canvas.
+ * <p>Kept apart from {@link ShopRouteOverlay}: no {@code Graphics2D}, no
+ * {@code Overlay}, no plugin to construct -- just {@link QuestItems.Total}
+ * values, a {@link ShopItemSkips}, and a shop-name lookup -- so this can be
+ * exercised directly in a test rather than only ever through a rendered
+ * overlay nothing in this project currently constructs in one.
  *
  * <p><b>One place decides where a shop trip goes.</b> {@link #destinations}
  * is what Shortest Path is handed and {@link #destinationOf} is what the

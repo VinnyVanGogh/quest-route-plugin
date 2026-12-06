@@ -6,7 +6,6 @@ import java.util.Collections;
 import java.util.List;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 
 /**
  * Honouring what the account already said about where it will go.
@@ -117,29 +116,18 @@ public class DropRegionPolicyTest
 			DropRegionPolicy.of("wilderness", List.of(wilderness("SOMETHING_NEW", true))));
 	}
 
-	/** An older questpath sends no constraints, which reads as none declared. */
+	/** A real set of declarations parses as expected. */
 	@Test
-	public void anOlderServerSendingNothingIsHandledLikeNothingDeclared()
+	public void aRealSetOfDeclarationsParses()
 	{
-		PushResponse response = GSON.fromJson("{\"player\":\"its chyl\"}", PushResponse.class);
-
-		assertTrue(response.constraints().isEmpty());
-		assertEquals(DropRegionPolicy.Verdict.ALLOWED,
-			DropRegionPolicy.of("wilderness", response.constraints()));
-	}
-
-	/** The real payload questpath sends for this account parses as expected. */
-	@Test
-	public void theServersOwnPayloadParses()
-	{
-		PushResponse response = GSON.fromJson("{\"player\":\"its chyl\",\"constraints\":["
+		List<PlayerConstraint> declared = Arrays.asList(GSON.fromJson("["
 			+ "{\"kind\":\"wilderness\",\"detail\":\"\",\"severity\":\"WARN\",\"enabled\":true},"
 			+ "{\"kind\":\"unsafe_combat\",\"detail\":\"\",\"severity\":\"WARN\",\"enabled\":true},"
 			+ "{\"kind\":\"slayer_unlock\",\"detail\":\"dragons\",\"severity\":\"FATAL\","
-			+ "\"enabled\":true}]}", PushResponse.class);
+			+ "\"enabled\":true}]", PlayerConstraint[].class));
 
-		assertEquals(3, response.constraints().size());
+		assertEquals(3, declared.size());
 		assertEquals(DropRegionPolicy.Verdict.WARNED,
-			DropRegionPolicy.of("wilderness", response.constraints()));
+			DropRegionPolicy.of("wilderness", declared));
 	}
 }

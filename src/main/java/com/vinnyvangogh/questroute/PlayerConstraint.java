@@ -5,10 +5,6 @@ import com.google.gson.annotations.SerializedName;
 /**
  * One thing this account has declared it will not do.
  *
- * <p>Declared on the questpath website and sent down with the push response.
- * The plugin does not own these and never writes them -- the same
- * relationship it has with {@link BuildRule}.
- *
  * <p>They matter here because the shop trip routes to monsters for items no
  * shop sells, and some of those are in the Wilderness. An account that said
  * "warn me about the Wilderness" and one that said "never send me there" want

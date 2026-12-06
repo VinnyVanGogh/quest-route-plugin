@@ -24,26 +24,14 @@ class QuestItems
 	/**
 	 * How much the counts in this list can be trusted.
 	 *
-	 * Three states, not two. The old pair -- bank seen or not -- collapsed
-	 * two very different situations into the pessimistic one: an account that
-	 * syncs every two minutes has a perfectly good bank on record from the
-	 * last session, and rendering that as "I can only see what you are
-	 * carrying" was honest but nearly always wrong in the unhelpful
-	 * direction. Stale is a much smaller problem than blind, provided the
-	 * panel says which it is.
 	 */
 	enum Freshness
 	{
-		/** The bank has been opened this session; the counts are current. */
+		/** A bank has been read; the counts include it. */
 		LIVE,
 		/**
-		 * No bank this session, but questpath had one on record. Counts come
-		 * from that plus whatever is being carried right now.
-		 */
-		LAST_SYNC,
-		/**
-		 * No bank this session and nothing on record. Every count is
-		 * inventory and equipment only, so "none" means "not on you".
+		 * No bank read. Every count is inventory and equipment only, so
+		 * "none" means "not on you".
 		 */
 		CARRIED_ONLY
 	}
@@ -593,41 +581,6 @@ class QuestItems
 	}
 
 	/**
-	 * The counts to judge against: live where the client can see, questpath's
-	 * record where it cannot.
-	 *
-	 * The larger of the two per item, never the sum and never the record
-	 * alone. The client's map is live but blind to the bank; questpath's is
-	 * complete but as old as the last sync, and it already includes whatever
-	 * was carried then. Adding them would double-count a stack that appears
-	 * in both. Taking the larger keeps a live pickup visible immediately
-	 * while still remembering a bank the client has never been shown.
-	 *
-	 * Untouched when the bank has been opened: a live count is the answer,
-	 * and letting a stale record raise it would resurrect items that have
-	 * since been spent.
-	 */
-	static Map<String, Long> effectiveHeld(Map<String, Long> held, boolean bankSeen,
-		Map<String, Long> knownItems)
-	{
-		if (bankSeen || knownItems == null || knownItems.isEmpty())
-		{
-			return held;
-		}
-		Map<String, Long> merged = new LinkedHashMap<>(held);
-		for (Map.Entry<String, Long> entry : knownItems.entrySet())
-		{
-			String key = entry.getKey() == null ? "" : entry.getKey().toLowerCase();
-			if (key.isEmpty())
-			{
-				continue;
-			}
-			merged.merge(key, entry.getValue() == null ? 0L : entry.getValue(), Math::max);
-		}
-		return merged;
-	}
-
-	/**
 	 * Builds the list for the quests this account can actually start.
 	 *
 	 * Doable quests only. A shopping list for a quest whose prerequisites are
@@ -734,28 +687,15 @@ class QuestItems
 	}
 
 	/**
-	 * @param knownItems what questpath already holds for the account, by
-	 *     lowercased name. Used only when the bank has not been opened this
-	 *     session, and never to reduce a live count -- see effectiveHeld.
-	 */
-	static QuestItems of(QuestGraph graph, PlayerState account, Map<String, Long> held, boolean bankSeen,
-		Set<String> upcoming, Set<String> plan, Map<String, Long> knownItems)
-	{
-		return of(graph, account, held, bankSeen, upcoming, plan, knownItems,
-			Collections.emptyMap());
-	}
-
-	/**
 	 * @param carried what is in the account's bags and worn right now, by
 	 *     lowercased name -- never the bank, and never widened by a previous
 	 *     session. Decides which shortfalls are gathering trips already under
 	 *     way; see Total.inProgress
 	 */
 	static QuestItems of(QuestGraph graph, PlayerState account, Map<String, Long> held, boolean bankSeen,
-		Set<String> upcoming, Set<String> plan, Map<String, Long> knownItems,
-		Map<String, Long> carried)
+		Set<String> upcoming, Set<String> plan, Map<String, Long> carried)
 	{
-		return of(graph, account, held, bankSeen, upcoming, plan, knownItems, carried,
+		return of(graph, account, held, bankSeen, upcoming, plan, carried,
 			Collections.<String>emptySet());
 	}
 
@@ -765,39 +705,35 @@ class QuestItems
 	 *     about anyway
 	 */
 	static QuestItems of(QuestGraph graph, PlayerState account, Map<String, Long> held, boolean bankSeen,
-		Set<String> upcoming, Set<String> plan, Map<String, Long> knownItems,
-		Map<String, Long> carried, Set<String> placeholders)
+		Set<String> upcoming, Set<String> plan, Map<String, Long> carried, Set<String> placeholders)
 	{
-		return of(graph, account, held, bankSeen, upcoming, plan, knownItems, carried, placeholders, null);
+		return of(graph, account, held, bankSeen, upcoming, plan, carried, placeholders, null);
 	}
 
 	/**
-	 * @param itemPlan questpath's per-account item plan from the last push,
-	 *     or null when there is none -- see {@link #planned}
+	 * @param itemPlan the per-account item plan, or null when there is none --
+	 *     see {@link #planned}
 	 */
 	static QuestItems of(QuestGraph graph, PlayerState account, Map<String, Long> held, boolean bankSeen,
-		Set<String> upcoming, Set<String> plan, Map<String, Long> knownItems,
-		Map<String, Long> carried, Set<String> placeholders, ItemPlan itemPlan)
+		Set<String> upcoming, Set<String> plan, Map<String, Long> carried, Set<String> placeholders,
+		ItemPlan itemPlan)
 	{
-		return of(graph, account, held, bankSeen, upcoming, plan, knownItems, carried, placeholders, itemPlan,
+		return of(graph, account, held, bankSeen, upcoming, plan, carried, placeholders, itemPlan,
 			GroupStorageView.NONE);
 	}
 
 	/**
 	 * @param storage group storage as this account counts it -- {@link
 	 *     GroupStorageView#NONE} for anyone who is not a group ironman. Added
-	 *     to what is held after the account's own counts are settled, so a
-	 *     stale questpath record can never swallow it; see {@link
-	 *     GroupStorageView#addTo}
+	 *     to what the account holds; see {@link GroupStorageView#addTo}
 	 */
 	static QuestItems of(QuestGraph graph, PlayerState account, Map<String, Long> held, boolean bankSeen,
-		Set<String> upcoming, Set<String> plan, Map<String, Long> knownItems,
-		Map<String, Long> carried, Set<String> placeholders, ItemPlan itemPlan,
-		GroupStorageView storage)
+		Set<String> upcoming, Set<String> plan, Map<String, Long> carried, Set<String> placeholders,
+		ItemPlan itemPlan, GroupStorageView storage)
 	{
 		GroupStorageView view = storage == null ? GroupStorageView.NONE : storage;
-		QuestItems out = build(graph, account, view.addTo(effectiveHeld(held, bankSeen, knownItems)), bankSeen,
-			upcoming, plan, knownItems, carried, placeholders, itemPlan);
+		QuestItems out = build(graph, account, view.addTo(held), bankSeen,
+			upcoming, plan, carried, placeholders, itemPlan);
 		out.storage = view;
 		out.tagGroupStorage();
 		return out;
@@ -882,28 +818,15 @@ class QuestItems
 	}
 
 	/**
-	 * @param held already widened by {@link #effectiveHeld} and group storage
-	 * @param knownItems only to decide {@link Freshness}; already folded into held
+	 * @param held already widened by group storage
 	 */
 	private static QuestItems build(QuestGraph graph, PlayerState account, Map<String, Long> held,
 		boolean bankSeen, Set<String> upcoming, Set<String> plan,
-		Map<String, Long> knownItems, Map<String, Long> carried, Set<String> placeholders,
-		ItemPlan itemPlan)
+		Map<String, Long> carried, Set<String> placeholders, ItemPlan itemPlan)
 	{
 		QuestItems out = new QuestItems();
 		out.bankSeen = bankSeen;
-		if (bankSeen)
-		{
-			out.freshness = Freshness.LIVE;
-		}
-		else if (knownItems != null && !knownItems.isEmpty())
-		{
-			out.freshness = Freshness.LAST_SYNC;
-		}
-		else
-		{
-			out.freshness = Freshness.CARRIED_ONLY;
-		}
+		out.freshness = bankSeen ? Freshness.LIVE : Freshness.CARRIED_ONLY;
 		QuestClassifier classifier = new QuestClassifier(graph, account);
 
 		// The plan, not what is doable today.

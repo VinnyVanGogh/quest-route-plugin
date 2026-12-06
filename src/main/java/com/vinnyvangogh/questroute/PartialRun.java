@@ -5,10 +5,6 @@ import com.google.gson.annotations.SerializedName;
 /**
  * One quest the account's build says to start and deliberately never finish.
  *
- * <p>Declared by the build preset in questpath and sent down with the push
- * response. The plugin does not own these and never writes them -- the same
- * relationship it has with {@link BuildRule} and {@link PlayerConstraint}.
- *
  * <p>These are the quests no route can carry. A route target is something the
  * plan intends to <em>finish</em>, and finishing one of these is precisely
  * what breaks the build: Dragon Slayer I hands out 18,650 Defence experience
