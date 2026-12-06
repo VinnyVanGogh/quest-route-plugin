@@ -1051,8 +1051,8 @@ public interface QuestRouteConfig extends Config
 
 	@ConfigItem(
 		keyName = "showUpdateNotes",
-		name = "Show update notes in chat",
-		description = "After Quest Route updates, say what is new in the game chat once, on your next login.",
+		name = "Show update notes",
+		description = "After Quest Route updates, show what is new on screen once, on your next login.",
 		section = chatSection,
 		position = 2
 	)

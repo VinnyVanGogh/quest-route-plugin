@@ -711,6 +711,7 @@ public class QuestRoutePlugin extends Plugin
 		overlays.add(new CombatXpOverlay(this, config, overlayIcons));
 		overlays.add(new BuildRulesOverlay(this, config, overlayIcons));
 		overlays.add(new QuestWarningOverlay(this, config, overlayIcons));
+		overlays.add(new WhatsNewOverlay(this, config, overlayIcons, whatsNew));
 		// Bundled, so failure means a broken jar; an empty catalogue keeps the
 		// NO_XP guard (every lamp reads as unmodelled).
 		try
@@ -787,7 +788,7 @@ public class QuestRoutePlugin extends Plugin
 			startedLoggedIn = client.getGameState() == GameState.LOGGED_IN;
 			if (startedLoggedIn)
 			{
-				postUpdateNotes();
+				showUpdateNotes();
 			}
 		});
 		log.debug("quest-route started");
@@ -796,13 +797,21 @@ public class QuestRoutePlugin extends Plugin
 	/** Whether this start found the player logged in: with no stored version, a fresh install (UpdateNotes). */
 	private boolean startedLoggedIn;
 
+	/** The timed, dismissable "what's new" overlay state. */
+	private final WhatsNewOverlay.Banner whatsNew = new WhatsNewOverlay.Banner();
+
+	WhatsNewOverlay.Banner whatsNewBanner()
+	{
+		return whatsNew;
+	}
+
 	/**
-	 * Posts the "what's new" lines once per version (and, in a developer build,
+	 * Shows the "what's new" overlay once per version (and, in a developer build,
 	 * once per build commit), and stores both as seen even with the setting
 	 * off, so turning it on later does not bring back notes for an update long
 	 * past. Client thread.
 	 */
-	private void postUpdateNotes()
+	private void showUpdateNotes()
 	{
 		final String lastSeen = config.lastSeenVersion();
 		final String lastSeenBuild = config.lastSeenBuild();
@@ -822,30 +831,19 @@ public class QuestRoutePlugin extends Plugin
 		{
 			configManager.setConfiguration(QuestRouteConfig.GROUP, QuestRouteConfig.LAST_SEEN_BUILD, build);
 		}
-		postNoteLines(lines);
+		whatsNew.showAuto(lines, Instant.now());
 	}
 
-	/** The sidebar's "What's new" button: the notes again, in chat, while logged in. Any thread. */
+	/** The sidebar's "What's new" button: the notes again, on screen, while logged in. Any thread. */
 	void showWhatsNew()
 	{
 		clientThread.invokeLater(() ->
 		{
 			if (client.getGameState() == GameState.LOGGED_IN)
 			{
-				postNoteLines(UpdateNotes.replay());
+				whatsNew.showOnDemand(UpdateNotes.replay(), Instant.now());
 			}
 		});
-	}
-
-	/** One console line each, title highlighted. Local only: nothing is typed or sent. */
-	void postNoteLines(List<String> lines)
-	{
-		for (int i = 0; i < lines.size(); i++)
-		{
-			queue(ChatMessageType.CONSOLE, new ChatMessageBuilder()
-				.append(i == 0 ? ChatColorType.HIGHLIGHT : ChatColorType.NORMAL)
-				.append(lines.get(i)));
-		}
 	}
 
 	private void queue(ChatMessageType type, ChatMessageBuilder line)
@@ -948,6 +946,7 @@ public class QuestRoutePlugin extends Plugin
 		// so a handful left over from a previous session would otherwise be
 		// waiting, already expired, for the next one to read them.
 		floatingNotes.clear();
+		whatsNew.dismiss();
 		shopkeeper.forget();
 		shopStock.clear();
 		shopApproach.clear();
@@ -2134,7 +2133,7 @@ public class QuestRoutePlugin extends Plugin
 	{
 		if (event.getGameState() == GameState.LOGGED_IN)
 		{
-			postUpdateNotes();
+			showUpdateNotes();
 			refresh();
 			return;
 		}
@@ -2154,6 +2153,7 @@ public class QuestRoutePlugin extends Plugin
 		{
 			questWarnings.reset();
 			questWarning = null;
+			whatsNew.dismiss();
 			questStatesDirty = false;
 			floorSpawns.clear();
 			floorAnnouncer.clear();
@@ -3713,6 +3713,14 @@ public class QuestRoutePlugin extends Plugin
 	@Subscribe
 	public void onOverlayMenuClicked(OverlayMenuClicked event)
 	{
+		if (event.getOverlay() instanceof WhatsNewOverlay)
+		{
+			if (WhatsNewOverlay.DISMISS.equals(event.getEntry().getOption()))
+			{
+				whatsNew.dismiss();
+			}
+			return;
+		}
 		if (!(event.getOverlay() instanceof QuestWarningOverlay))
 		{
 			return;

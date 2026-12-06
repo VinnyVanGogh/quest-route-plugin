@@ -486,7 +486,7 @@ class QuestRoutePanel extends PluginPanel
 		JButton setup = button("Account setup", event -> run(onOpenSetup));
 		setup.setToolTipText("Account type, build, skill caps and quest filters. Opens setup from any page.");
 		JButton whatsNew = button("What's new", event -> run(onWhatsNew));
-		whatsNew.setToolTipText("Print this version's update notes in the game chat again.");
+		whatsNew.setToolTipText("Show this version's update notes on screen again.");
 		// Stacked, not side by side: at the default sidebar width two half-width buttons clip their labels.
 		JPanel row = new JPanel(new GridLayout(2, 1, 0, 4));
 		row.setAlignmentX(LEFT_ALIGNMENT);
