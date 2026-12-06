@@ -14,9 +14,7 @@ import java.util.List;
  * <p>Two rules, and only two. A boss is never a route stop, whatever the
  * account's levels: farming a boss for a quest item is a decision a player
  * makes, not one a shopping list makes for them. A Slayer or combat level the
- * account lacks blocks the same way. Anything else is practical. These sit on
- * top of {@link DropRegionPolicy}, never instead of it: a practical monster in
- * a declared-off-limits region is still off limits.
+ * account lacks blocks the same way. Anything else is practical.
  *
  * <p>An impractical dropper is still worth naming. It stays in the item's
  * source list with the reason beside it ("boss, needs 93 Slayer"), because

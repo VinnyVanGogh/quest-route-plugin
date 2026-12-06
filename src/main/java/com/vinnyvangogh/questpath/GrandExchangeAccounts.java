@@ -14,12 +14,8 @@ import net.runelite.api.vars.AccountType;
  * class was built for: "an ironman must never be offered it, because the GE
  * is exactly the thing they cannot use."
  *
- * <p>Read from {@code net.runelite.api.Client#getAccountType()} directly,
- * never from questpath's own push response. The client already knows this
- * for free, with no server round trip and nothing for questpath to get
- * wrong or go stale on -- unlike build rules or constraints, which genuinely
- * only questpath can answer, an account's own type is exactly the kind of
- * fact the game itself is the one true source for.
+ * <p>Read from {@code net.runelite.api.Client#getAccountType()} directly:
+ * the game itself is the source for an account's own type.
  *
  * <p><b>{@link AccountType#isIronman()} alone is not enough.</b> The obvious
  * first draft of this class called only that method, on the assumption its

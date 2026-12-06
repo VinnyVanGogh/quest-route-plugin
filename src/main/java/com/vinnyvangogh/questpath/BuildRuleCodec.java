@@ -145,41 +145,6 @@ final class BuildRuleCodec
 		return out;
 	}
 
-	/**
-	 * Merges the player's own rules over the ones questpath pushed.
-	 *
-	 * <p><b>Local wins on a conflict, and that direction is the whole
-	 * decision.</b> A pushed rule can be several minutes stale — questpath
-	 * treats a push as live for five — and it arrives without the player
-	 * having done anything. A local rule is something they typed. When the
-	 * two disagree about one skill, the one they typed is the more recent
-	 * statement of intent, and it is the one they will be surprised to find
-	 * ignored.
-	 *
-	 * <p>Both sets survive otherwise: a skill only questpath has a rule for
-	 * keeps it, which is what lets the plugin be useful immediately after a
-	 * sync without the player re-entering twenty-four rules by hand.
-	 */
-	static List<BuildRule> merge(List<BuildRule> pushed, List<BuildRule> local)
-	{
-		Map<String, BuildRule> bySkill = new LinkedHashMap<>();
-		for (BuildRule rule : pushed == null ? Collections.<BuildRule>emptyList() : pushed)
-		{
-			if (rule != null && !rule.skillName().isEmpty())
-			{
-				bySkill.put(key(rule.skillName()), rule);
-			}
-		}
-		for (BuildRule rule : local == null ? Collections.<BuildRule>emptyList() : local)
-		{
-			if (rule != null && !rule.skillName().isEmpty())
-			{
-				bySkill.put(key(rule.skillName()), rule);
-			}
-		}
-		return new ArrayList<>(bySkill.values());
-	}
-
 	/** Whether this rule type carries a level alongside it. */
 	static boolean takesValue(String type)
 	{

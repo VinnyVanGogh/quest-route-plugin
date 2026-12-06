@@ -18,13 +18,13 @@ PR), **BOARD** (only the Board can do it).
 | Licence | done | `LICENSE` is BSD 2-Clause, root of repo |
 | OSRS Wiki data attribution (CC BY-NC-SA) | **fixed** | README had none. Added "Data attribution" section under Licence naming the wiki, CC BY-NC-SA 3.0, and that the data keeps that licence. Note: NC-SA on bundled data is the Board's call to accept; the Hub itself does not police it |
 | README / docs match what ships | done | README sections checked against `PanelSections` tabs (Combat, Skills, Quests, Items, Group, View) and the Quest Helper removal; it says Quest Helper integration is not in this version. No dead feature is described as shipping |
-| `docs/hub-submission.md` test count | **fixed** | said 739 `@Test`; suite is now 901 tests |
+| `docs/hub-submission.md` test count | **fixed** | said 739 `@Test`; suite is now 883 tests |
 | No reflection / process / sound / HTTP | done | grep over `src/main` for `getResource(`, `Class.forName`, `java.io.File`, `RUNELITE_DIR`, `Thread.sleep`, `new Gson`, `HttpURLConnection`, `okhttp`, `Desktop.`, `ProcessBuilder`, `log.info`, `javax.sound` finds only two comments. `NoReflectionTest`, `HubRulesTest`, `StartUpThreadingTest` pass. Audio goes through `AudioPlayer` |
 | Network calls | done | none from `src/main`; no `warning=` needed in manifest. Party sharing is off by default and uses `PartyService` only |
 | Dependencies | done | `build.gradle`: `compileOnly` client and Lombok; test-only junit and jshell. No other plugin is a dependency. Shortest Path is reached by `PluginMessage` and optional; Quest Helper is not used at all in this version (quest-helper#2756 / #2846 pending) |
 | `icon.png` | done | 48x48 RGBA PNG, 286 bytes |
-| Size under 200k tokens | done | `python3 tools/tokcount.py`: TOTAL **191,893** tokens (2026-12-05), about **8.1k** below the limit |
-| Build and tests | done | `./gradlew test` (2026-12-05): **901 tests, 0 failures** |
+| Size under 200k tokens | done | `python3 tools/tokcount.py`: TOTAL **188,123** tokens (2026-12-05), about **11.9k** below the limit |
+| Build and tests | done | `./gradlew test` (2026-12-05): **883 tests, 0 failures** |
 | Repo is public | **BOARD** | could not confirm from this run. On 2026-11-14 it was 404 unauthenticated. The Hub needs a public repo |
 | Slug `quest-route` free | **BOARD** | recheck `plugins/quest-route` on `runelite/plugin-hub` master immediately before submitting |
 | Agent scaffolding tracked in repo | fixed | `AGENTS.md` and `CLAUDE.md` untracked and ignored (Board 2026-12-05). `docs/prompts/build-guard-standalone.md`, `.staypoint/test.toml` and `.github/FUNDING.yml` are still tracked |
@@ -32,7 +32,7 @@ PR), **BOARD** (only the Board can do it).
 
 ## Build and test totals
 
-`./gradlew test` (RuneLite client `latest.release`) on 2026-12-05: **901 tests,
+`./gradlew test` (RuneLite client `latest.release`) on 2026-12-05: **883 tests,
 0 failures**, BUILD SUCCESSFUL.
 
 An earlier sandboxed run had 3 `OverlayDisplayModeTest` failures at
@@ -96,5 +96,5 @@ I cannot verify any of this.
   Quest Helper start-quest support is deferred to a later update until
   quest-helper#2756 merges.
 - **Repo must be public** (BOARD).
-- **Token margin:** 191,893 of 200,000, about 8.1k to spare. A large feature
+- **Token margin:** 188,123 of 200,000, about 11.9k to spare. A large feature
   before the Hub merge risks the automatic review being skipped.
