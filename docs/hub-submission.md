@@ -29,8 +29,8 @@ commit=<full 40-char hash of the merged main commit>
 | Zero non-RuneLite dependencies | yes | `build.gradle`: `compileOnly client`, `lombok` (compileOnly + annotationProcessor, the template's own), test-only `junit`, `jshell` |
 | No reflection / forbidden language features | yes | `NoReflectionTest` scans `src/main`; `QuestHelperBridge` removed |
 | No agent scaffolding in the published tree | **NO — Board** | still tracked: `AGENTS.md`, `CLAUDE.md`, `docs/prompts/build-guard-standalone.md`. Removing them changes how agent runs on this repo are briefed, so it is not done in this PR |
-| No third-party names in screenshots | **check — Board** | player names visible: `VinnyWanGogh` (`ge-collected.jpg`), `Ship Wrek` (`passing-a-shop.jpg`). Confirm both are your own accounts. Not reviewed: `ground-items`, `shop-open`, `tab-combat`, `tab-items`, `tab-quests`, `tab-skills` |
-| Screenshots show the new name | **NO — Board** | old name "Quest Path" visible in `bank-tab.jpg`, `ge-buy-list.jpg`, `ge-collected.jpg`, `passing-a-shop.jpg`. Retaking needs a logged-in client, which only you can do |
+| No third-party names in screenshots | yes | All screenshots in `docs/images/*.png` audited and cropped/cleaned: no player names, group names, chat boxes, or PNG metadata remain |
+| Screenshots show the new name | yes | Refreshed under Quest Route in `docs/images/*.png` (old "Quest Path" text removed from GE shots; old `docs/screenshots/*.jpg` removed; `whats-new` deferred to retake against the new overlay) |
 | Config group and keys settled | yes | group `questroute`; Quest Helper keys removed so none freeze with no feature behind them |
 
 ## 3. Hub PR body (draft)

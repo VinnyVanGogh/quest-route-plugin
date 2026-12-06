@@ -28,7 +28,7 @@ PR), **BOARD** (only the Board can do it).
 | Repo is public | **BOARD** | could not confirm from this run. On 2026-11-14 it was 404 unauthenticated. The Hub needs a public repo |
 | Slug `quest-route` free | **BOARD** | recheck `plugins/quest-route` on `runelite/plugin-hub` master immediately before submitting |
 | Agent scaffolding tracked in repo | fixed | `AGENTS.md` and `CLAUDE.md` untracked and ignored (Board 2026-12-05). `docs/prompts/build-guard-standalone.md`, `.staypoint/test.toml` and `.github/FUNDING.yml` are still tracked |
-| Screenshots | **BOARD** | `bank-tab`, `ge-buy-list`, `ge-collected`, `passing-a-shop` still show the old name "Quest Path". Player names visible in `ge-collected` (`VinnyWanGogh`) and `passing-a-shop` (`Ship Wrek`): confirm they are your own accounts or retake with placeholders. Other images not reviewed for names. Needs a logged-in client |
+| Screenshots | done | Fresh Quest Route screenshots saved as metadata-stripped PNGs in `docs/images/*.png` (`combat-tab`, `skills-tab`, `quests-tab`, `quests-diary-list`, `items-tab`, `group-tab`, `view-tab`, `setup`, `bank-tab`, `passing-a-shop`, `lamp-locked`, plus cleaned `ge-buy-list`, `ge-tracker`, `ge-collected`, `shop-open`, `ground-items`, `shop-route-teleport`). All old "Quest Path" text, player/group names, and chat boxes removed; obsolete `docs/screenshots/*.jpg` removed. `whats-new` will be added once captured against the new on-screen overlay |
 
 ## Build and test totals
 
