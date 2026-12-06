@@ -1,5 +1,6 @@
 package com.vinnyvangogh.questroute;
 
+import com.vinnyvangogh.questroute.shop.ReusableTools;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -1378,9 +1379,8 @@ class QuestItems
 		 */
 		void absorb(Total other)
 		{
-			wanted += other.wanted;
+			foldCount(other.wanted, other.anyUnstated, other.required());
 			quests += other.quests;
-			anyUnstated |= other.anyUnstated;
 			recommended &= other.recommended;
 			for (String q : other.questNames)
 			{
@@ -1420,13 +1420,19 @@ class QuestItems
 					notes.add(note);
 				}
 			}
-			if (line.wanted() > 0)
+			foldCount(Math.max(0, line.wanted()), line.wanted() <= 0, line.required());
+		}
+
+		private void foldCount(int addedWanted, boolean addedUnstated, int addedRequired)
+		{
+			if (ReusableTools.isReusable(name))
 			{
-				wanted += line.wanted();
+				wanted = Math.max(wanted, addedRequired);
 			}
 			else
 			{
-				anyUnstated = true;
+				wanted += addedWanted;
+				anyUnstated |= addedUnstated;
 			}
 		}
 

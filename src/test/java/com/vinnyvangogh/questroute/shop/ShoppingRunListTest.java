@@ -282,4 +282,32 @@ public class ShoppingRunListTest
 
 		assertEquals(1, only(ShoppingRunList.of(Arrays.asList(you, bob), null, null)).stillNeeded());
 	}
+
+	/**
+	 * A reusable tool counts once per member across quests (max of single-quest
+	 * needs), while still counting once for each distinct member in the group.
+	 */
+	@Test
+	public void reusableToolsTakeMaxPerMemberAcrossQuests()
+	{
+		MemberNeeds alice = member("Alice", AccountKind.GROUP_IRONMAN, held(),
+			new ItemNeed("Quest A", "Tinderbox", 590, 1, false, false),
+			new ItemNeed("Quest B", "Tinderbox", 590, 1, false, false),
+			new ItemNeed("Quest C", "Tinderbox", 590, 1, false, false));
+		MemberNeeds bob = member("Bob", AccountKind.GROUP_IRONMAN, held("tinderbox", 1),
+			new ItemNeed("Quest A", "Tinderbox", 590, 1, false, false),
+			new ItemNeed("Quest B", "Tinderbox", 590, 1, false, false));
+
+		ShoppingRunList.Line tinderbox = only(ShoppingRunList.of(Arrays.asList(alice, bob), null, ALL_TRADEABLE));
+		assertEquals(1, tinderbox.share("Alice").need());
+		assertEquals(1, tinderbox.share("Bob").need());
+		assertEquals(2, tinderbox.totalNeeded());
+		assertEquals(1, tinderbox.stillNeeded());
+
+		MemberNeeds cara = member("Cara", AccountKind.NORMAL, held(),
+			new ItemNeed("Quest A", "Hammer", 2347, 2, true, false),
+			new ItemNeed("Quest B", "Hammer", 2347, 3, true, false));
+		ShoppingRunList.Line hammer = only(ShoppingRunList.of(Collections.singletonList(cara), null, ALL_TRADEABLE));
+		assertEquals(3, hammer.share("Cara").need());
+	}
 }

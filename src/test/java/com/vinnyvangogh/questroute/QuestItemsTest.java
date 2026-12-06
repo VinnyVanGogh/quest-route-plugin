@@ -1091,4 +1091,141 @@ public class QuestItemsTest
 			2, named(mage.totals(true), "Camelot teleport").required());
 		assertNull(named(mage.grandExchangeTotals(false, TeleportForm.RUNES), "Law rune"));
 	}
+
+	/**
+	 * A reusable tool wanted by five quests counts once, not five times, and
+	 * still lists every quest that wants it.
+	 */
+	@Test
+	public void reusableToolAcrossFiveQuestsRequiresOnlyOne()
+	{
+		QuestGraph five = GSON.fromJson("{\"version\":13,\"quests\":["
+			+ "{\"id\":1,\"slug\":\"q1\",\"name\":\"Merlin's Crystal\",\"items\":[{\"name\":\"Tinderbox\",\"item_id\":590,\"quantity\":1}]},"
+			+ "{\"id\":2,\"slug\":\"q2\",\"name\":\"Icthlarin's Little Helper\",\"items\":[{\"name\":\"Tinderbox\",\"item_id\":590,\"quantity\":1}]},"
+			+ "{\"id\":3,\"slug\":\"q3\",\"name\":\"Tears of Guthix\",\"items\":[{\"name\":\"Tinderbox\",\"item_id\":590,\"quantity\":1}]},"
+			+ "{\"id\":4,\"slug\":\"q4\",\"name\":\"Quest Four\",\"items\":[{\"name\":\"Tinderbox\",\"item_id\":590,\"quantity\":1}]},"
+			+ "{\"id\":5,\"slug\":\"q5\",\"name\":\"Quest Five\",\"items\":[{\"name\":\"Tinderbox\",\"item_id\":590,\"quantity\":0}]}"
+			+ "],\"diary_tasks\":[]}", QuestGraph.class);
+
+		QuestItems empty = QuestItems.of(five, freshAccount(), Collections.<String, Long>emptyMap(), true);
+		QuestItems.Total tinderbox = total(empty, "Tinderbox");
+		assertNotNull(tinderbox);
+		assertEquals("five quests wanting a tinderbox need only one", 1, tinderbox.required());
+		assertEquals("0 / 1", tinderbox.describe());
+		assertEquals(5, tinderbox.quests());
+		assertEquals("Merlin's Crystal, Icthlarin's Little Helper, Tears of Guthix and 2 more",
+			tinderbox.questSummary());
+
+		Map<String, Long> one = new HashMap<>();
+		one.put("tinderbox", 1L);
+		QuestItems held = QuestItems.of(five, freshAccount(), one, true);
+		QuestItems.Total satisfied = total(held, "Tinderbox");
+		assertNotNull(satisfied);
+		assertTrue("one tinderbox covers all five quests", satisfied.satisfied());
+		assertEquals("1 / 1", satisfied.describe());
+	}
+
+	/** Consumables like logs stay summed across quests. */
+	@Test
+	public void consumablesAcrossQuestsStaySummed()
+	{
+		QuestGraph five = GSON.fromJson("{\"version\":13,\"quests\":["
+			+ "{\"id\":1,\"slug\":\"q1\",\"name\":\"Q1\",\"items\":[{\"name\":\"Logs\",\"item_id\":1511,\"quantity\":1}]},"
+			+ "{\"id\":2,\"slug\":\"q2\",\"name\":\"Q2\",\"items\":[{\"name\":\"Logs\",\"item_id\":1511,\"quantity\":1}]},"
+			+ "{\"id\":3,\"slug\":\"q3\",\"name\":\"Q3\",\"items\":[{\"name\":\"Logs\",\"item_id\":1511,\"quantity\":1}]},"
+			+ "{\"id\":4,\"slug\":\"q4\",\"name\":\"Q4\",\"items\":[{\"name\":\"Logs\",\"item_id\":1511,\"quantity\":1}]},"
+			+ "{\"id\":5,\"slug\":\"q5\",\"name\":\"Q5\",\"items\":[{\"name\":\"Logs\",\"item_id\":1511,\"quantity\":1}]}"
+			+ "],\"diary_tasks\":[]}", QuestGraph.class);
+
+		QuestItems items = QuestItems.of(five, freshAccount(), Collections.<String, Long>emptyMap(), true);
+		QuestItems.Total logs = total(items, "Logs");
+		assertNotNull(logs);
+		assertEquals(5, logs.required());
+		assertEquals("0 / 5", logs.describe());
+	}
+
+	/**
+	 * When quests ask for different quantities of a reusable tool, the plan
+	 * needs the max of any single quest's need, never the sum.
+	 */
+	@Test
+	public void reusableToolTakesMaxOfSingleQuestNeed()
+	{
+		QuestItems.Total hammers = new QuestItems.Total("Hammer", 0);
+		hammers.add(new QuestItems.Line("Hammer", 2, 0, false), "Quest A");
+		hammers.add(new QuestItems.Line("Hammer", 3, 0, false), "Quest B");
+		hammers.add(new QuestItems.Line("Hammer", 0, 0, false), "Quest C");
+
+		assertEquals(3, hammers.required());
+		assertEquals("0 / 3", hammers.describe());
+		assertEquals(3, hammers.quests());
+	}
+
+	/** Pickaxes and axes of any tier also take the max across quests, not the sum. */
+	@Test
+	public void axesAndPickaxesCountOnceAcrossQuests()
+	{
+		QuestItems.Total pickaxe = new QuestItems.Total("Rune pickaxe", 0);
+		pickaxe.add(new QuestItems.Line("Rune pickaxe", 1, 0, false), "Quest A");
+		pickaxe.add(new QuestItems.Line("Rune pickaxe", 1, 0, false), "Quest B");
+		assertEquals(1, pickaxe.required());
+
+		QuestItems.Total axe = new QuestItems.Total("Bronze axe", 0);
+		axe.add(new QuestItems.Line("Bronze axe", 10, 0, false), "In Aid of the Myreque");
+		axe.add(new QuestItems.Line("Bronze axe", 0, 0, false), "Another Quest");
+		assertEquals(10, axe.required());
+	}
+
+	/**
+	 * Over the real bundled graph, the Items tab total (Total.describe()) and GE
+	 * shopping list count reusable tools by max instead of summing stated + unstated.
+	 */
+	@Test
+	public void itemsTabTotalCountsReusableToolsByMaxOnBundledGraph() throws Exception
+	{
+		java.util.Set<String> plan = new HashSet<>(java.util.Arrays.asList(
+			"Shades of Mort'ton",
+			"In Aid of the Myreque",
+			"Merlin's Crystal",
+			"Icthlarin's Little Helper",
+			"Tears of Guthix"));
+
+		QuestItems items = QuestItems.of(graph(), freshAccount(), Collections.<String, Long>emptyMap(), true,
+			Collections.<String>emptySet(), plan, Collections.<String, Long>emptyMap());
+
+		// Shades of Mort'ton states quantity=1 for Hammer while In Aid of the Myreque leaves it unstated:
+		// previously 1 + 1 = 2; now max(1, 1) = 1.
+		QuestItems.Total hammer = total(items, "Hammer");
+		assertNotNull(hammer);
+		assertEquals(1, hammer.required());
+		assertEquals("0 / 1", hammer.describe());
+
+		// In Aid of the Myreque states quantity=4 for Tinderbox while 4 other quests leave it unstated:
+		// previously 4 + 1 = 5; now max(4, 1) = 4.
+		QuestItems.Total tinderbox = total(items, "Tinderbox");
+		assertNotNull(tinderbox);
+		assertEquals(4, tinderbox.required());
+		assertEquals("0 / 4", tinderbox.describe());
+
+		// Without In Aid of the Myreque, the remaining quests need only 1 Tinderbox across Items tab & GE list.
+		plan.remove("In Aid of the Myreque");
+		QuestItems withoutMyreque = QuestItems.of(graph(), freshAccount(), Collections.<String, Long>emptyMap(), true,
+			Collections.<String>emptySet(), plan, Collections.<String, Long>emptyMap());
+		QuestItems.Total oneTinderbox = total(withoutMyreque, "Tinderbox");
+		assertNotNull(oneTinderbox);
+		assertEquals(1, oneTinderbox.required());
+		assertEquals("0 / 1", oneTinderbox.describe());
+
+		java.util.List<GrandExchangeShoppingList.Line> ge = GrandExchangeShoppingList.of(withoutMyreque.totals());
+		GrandExchangeShoppingList.Line geTinderbox = null;
+		for (GrandExchangeShoppingList.Line line : ge)
+		{
+			if (line.name().equalsIgnoreCase("Tinderbox"))
+			{
+				geTinderbox = line;
+			}
+		}
+		assertNotNull(geTinderbox);
+		assertEquals(1L, geTinderbox.outstanding());
+	}
 }
