@@ -182,4 +182,123 @@ public class LocalRouteTest
 
 		assertFalse(route.contains("Land of the Goblins"));
 	}
+
+	private PlayerState withLevels(Map<String, Integer> levels, Set<String> completed)
+	{
+		return new PlayerState(levels, new HashMap<>(), completed, Collections.emptyList());
+	}
+
+	@Test
+	public void pinningAQuestPullsItsPrerequisiteChainToTheFront()
+	{
+		Set<LocalProfile.QuestType> all = EnumSet.allOf(LocalProfile.QuestType.class);
+
+		// Monkey Madness I needs The Grand Tree (25 Agility) and Tree Gnome Village.
+		List<String> mmRoute = LocalRoute.of(graph,
+			withLevels(Map.of("agility", 25), Collections.emptySet()),
+			all, marks(LocalProfile.Mark.PINNED, "Monkey Madness I"));
+		assertEquals(List.of("The Grand Tree", "Tree Gnome Village", "Monkey Madness I"),
+			mmRoute.subList(0, 3));
+
+		// Multi-hop chain: The Enchanted Key <- Making History <- Priest in Peril, The Restless Ghost.
+		List<String> chainRoute = LocalRoute.of(graph, fresh(Collections.emptySet()),
+			all, marks(LocalProfile.Mark.PINNED, "The Enchanted Key"));
+		assertEquals(List.of("Priest in Peril", "The Restless Ghost", "Making History", "The Enchanted Key"),
+			chainRoute.subList(0, 4));
+		assertTrue("rest of route follows the pinned chain", chainRoute.size() > 4);
+	}
+
+	@Test
+	public void twoPinnedChainsRespectPinOrder()
+	{
+		Set<LocalProfile.QuestType> all = EnumSet.allOf(LocalProfile.QuestType.class);
+		// Plague City sorts alphabetically before Priest in Peril, so pin 0's chain
+		// must still finish before pin 1's chain begins.
+		List<String> route = LocalRoute.of(graph, fresh(Collections.emptySet()), all,
+			marks(LocalProfile.Mark.PINNED, "The Enchanted Key", "Biohazard"));
+
+		assertEquals(
+			List.of("Priest in Peril", "The Restless Ghost", "Making History", "The Enchanted Key",
+				"Plague City", "Biohazard"),
+			route.subList(0, 6));
+	}
+
+	@Test
+	public void completedPrerequisiteOfPinnedQuestIsNotReAdded()
+	{
+		Set<LocalProfile.QuestType> all = EnumSet.allOf(LocalProfile.QuestType.class);
+		List<String> route = LocalRoute.of(graph,
+			withLevels(Map.of("agility", 25), Set.of("The Grand Tree")),
+			all, marks(LocalProfile.Mark.PINNED, "Monkey Madness I"));
+
+		assertFalse(route.contains("The Grand Tree"));
+		assertEquals(List.of("Tree Gnome Village", "Monkey Madness I"), route.subList(0, 2));
+	}
+
+	@Test
+	public void unroutablePinnedQuestDoesNotPullPrerequisitesForward()
+	{
+		Set<LocalProfile.QuestType> all = EnumSet.allOf(LocalProfile.QuestType.class);
+		List<String> plain = LocalRoute.of(graph, fresh(Collections.emptySet()), all);
+
+		// Directly skill-blocked: Animal Magnetism needs levels a fresh account lacks.
+		List<String> directBlocked = LocalRoute.of(graph, fresh(Collections.emptySet()), all,
+			marks(LocalProfile.Mark.PINNED, "Animal Magnetism"));
+		assertEquals(plain, directBlocked);
+
+		// Indirectly skill-blocked: Monkey Madness I needs The Grand Tree (25 Agility).
+		List<String> indirectBlocked = LocalRoute.of(graph, fresh(Collections.emptySet()), all,
+			marks(LocalProfile.Mark.PINNED, "Monkey Madness I"));
+		assertEquals(plain, indirectBlocked);
+	}
+
+	@Test
+	public void refusedPrerequisiteKeepsPinnedQuestOffRouteWithoutPullingOtherPrereqs()
+	{
+		Set<LocalProfile.QuestType> all = EnumSet.allOf(LocalProfile.QuestType.class);
+		LocalProfile refusedOnly = marks(LocalProfile.Mark.REFUSED, "Priest in Peril");
+		List<String> baseline = LocalRoute.of(graph, fresh(Collections.emptySet()), all, refusedOnly);
+
+		LocalProfile refusedAndPinned = refusedOnly.toggled(LocalProfile.Mark.PINNED, "Nature Spirit");
+		List<String> route = LocalRoute.of(graph, fresh(Collections.emptySet()), all, refusedAndPinned);
+
+		assertFalse(route.contains("Priest in Peril"));
+		assertFalse(route.contains("Nature Spirit"));
+		assertEquals(baseline, route);
+	}
+
+	@Test
+	public void deferredBehaviourUnchangedAlongsidePinnedPrerequisiteChain()
+	{
+		Set<LocalProfile.QuestType> all = EnumSet.allOf(LocalProfile.QuestType.class);
+		List<String> plain = LocalRoute.of(graph, fresh(Collections.emptySet()), all);
+		List<String> route = LocalRoute.of(graph, fresh(Collections.emptySet()), all,
+			marks(LocalProfile.Mark.PINNED, "Biohazard")
+				.toggled(LocalProfile.Mark.DEFERRED, "Rune Mysteries"));
+
+		assertEquals(List.of("Plague City", "Biohazard"), route.subList(0, 2));
+		int at = route.indexOf("Rune Mysteries");
+		assertTrue(at > plain.indexOf("Rune Mysteries"));
+		long runeMysteries = byName().get("Rune Mysteries").id();
+		for (String later : route.subList(at + 1, route.size()))
+		{
+			assertTrue(later + " does not need Rune Mysteries",
+				byName().get(later).prerequisites().contains(runeMysteries));
+		}
+	}
+
+	@Test
+	public void sharedPrerequisiteTakesEarliestPinBand()
+	{
+		Set<LocalProfile.QuestType> all = EnumSet.allOf(LocalProfile.QuestType.class);
+		// Nature Spirit (pin 0) and Making History (pin 2) both need Priest in Peril
+		// and The Restless Ghost; Biohazard (pin 1) sits between them.
+		List<String> route = LocalRoute.of(graph, fresh(Collections.emptySet()), all,
+			marks(LocalProfile.Mark.PINNED, "Nature Spirit", "Biohazard", "Making History"));
+
+		assertEquals(
+			List.of("Priest in Peril", "The Restless Ghost", "Nature Spirit",
+				"Plague City", "Biohazard", "Making History"),
+			route.subList(0, 6));
+	}
 }
