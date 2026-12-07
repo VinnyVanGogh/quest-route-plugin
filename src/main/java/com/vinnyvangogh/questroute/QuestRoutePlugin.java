@@ -256,15 +256,9 @@ public class QuestRoutePlugin extends Plugin
 	@Inject
 	private ChatMessageManager chatMessageManager;
 
-	/** RuneLite's shared scheduler. The watchdog samples on it. */
+	/** RuneLite's shared scheduler. */
 	@Inject
 	private ScheduledExecutorService scheduler;
-
-	/**
-	 * Held so shutDown can stop it. A poller nobody can cancel would outlive
-	 * every plugin toggle, one per toggle, for the life of the client.
-	 */
-	private EdtWatchdog watchdog;
 
 	private BankNeedsOverlay bankOverlay;
 	private BankListOverlay bankListOverlay;
@@ -620,8 +614,6 @@ public class QuestRoutePlugin extends Plugin
 	protected void startUp()
 	{
 		migrateDiaryRouteToggle();
-		watchdog = new EdtWatchdog(scheduler);
-		watchdog.start();
 		shortestPathBridge = new ShortestPathBridge(pluginManager::getPlugins,
 			plugin -> pluginManager.isPluginEnabled((Plugin) plugin),
 			// PluginMessage/EventBus#post is RuneLite's own public API, not
@@ -976,12 +968,6 @@ public class QuestRoutePlugin extends Plugin
 		}
 		overlayIcons.clear();
 		overlaySnapshot = null;
-
-		if (watchdog != null)
-		{
-			watchdog.stop();
-			watchdog = null;
-		}
 
 		// Tell the party to forget this member before going quiet -- a no-op
 		// unless this client was actually sharing. offer(false, ...) never
