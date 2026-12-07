@@ -132,6 +132,11 @@ the quest that wanted it.
 Above the six tabs sit **Account setup**, **What's new**, and a collapsible
 **Quick settings** bar for the most-used toggles.
 
+After an update, the release notes appear on screen as an overlay that stays
+for two minutes (right-click to dismiss); the **What's new** button brings it back.
+
+![The What's new overlay listing the release notes, with a right-click to dismiss hint](docs/images/whats-new.png)
+
 | Tab | What it holds |
 |---|---|
 | **Combat** | Combat level and progress, locked gear with live max hits, the free Ranged/Magic ceiling, what the next combat level costs per stat in exact XP, and your build rules |
