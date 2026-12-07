@@ -2333,7 +2333,7 @@ class QuestRoutePanel extends PluginPanel
 		// subtree, and this rebuilds several hundred of them.
 		//
 		// Measured, not guessed. Three skips in one session each stalled the
-		// EDT for about half a second, and the watchdog's own stack named this
+		// EDT for about half a second, and a thread dump's stack named this
 		// method every time:
 		//
 		//   EDT stalled 496ms ... QuestRoutePanel.fillItemResults(...:761)
@@ -3669,11 +3669,11 @@ class QuestRoutePanel extends PluginPanel
 	 * rebuild (428 components, the current shopping list, changing on every
 	 * bank or inventory event) into multi-second stalls -- measured live, not
 	 * inferred: {@code questpath perf: render took 2489ms}, immediately
-	 * preceded by an {@link EdtWatchdog} dump whose stack sat inside {@code
+	 * preceded by an EDT thread dump whose stack sat inside {@code
 	 * removeAll -> removeNotify -> mixOnHiding -> recursiveApplyCurrentShape},
 	 * called from this method at the Items tab's own {@code clearBodies} site.
 	 * Three more stalls in the same 400-599ms-to-2.4-2.5s pattern followed in
-	 * the same log, each preceded by its own {@code EdtWatchdog} dump landing
+	 * the same log, each preceded by its own EDT thread dump landing
 	 * in the identical stack.
 	 *
 	 * <p>This is the same fix {@link #cards}'s own class doc already
