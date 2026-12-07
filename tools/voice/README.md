@@ -27,3 +27,7 @@ The list is large: about 470 item names, 200 plurals and 314 shop names.
 Measure the real total from the script's last line after a render. The
 16-bit PCM default at 22.05 kHz costs 44 KB per second of speech; `--ulaw`
 halves that and `--rate 16000` takes off another 27%.
+
+The clips that ship are 8 kHz mu-law (`--ulaw --rate 8000`). The Plugin Hub
+rejects a source archive over 10 MiB, and the 22.05 kHz clips alone made it
+17 MiB. Render new clips the same way so the archive stays under the limit.
