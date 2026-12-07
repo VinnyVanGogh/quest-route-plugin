@@ -11,10 +11,10 @@ glance, and a warning before a build rule ends the account.
 > **Early development.** Most overlays are opt-in, and features marked
 > *(in progress)* are partly built or next up.
 
-![In-game: walking past Agelus' Farm Shop, which calls out that it stocks the grain you still need](docs/screenshots/passing-a-shop.jpg)
+![In-game: walking past Horvik's Armour Shop in Varrock, which calls out that it stocks a steel chainbody you still need](docs/images/passing-a-shop.png)
 
-Walking past **Agelus' Farm Shop**. It calls out "Looking for a Grain? Say no
-more. (x10)" over the shop, and the same line lands in chat.
+Walking past **Horvik's Armour Shop** in Varrock. It calls out "Oi! Steel
+chainbody, over here!" over the shop, and the same line lands in chat.
 
 ---
 
@@ -60,7 +60,7 @@ then shows the route; it is saved per account in RuneLite's own configuration. S
    jumps to the next stop and chat says where. Skip an item and it goes to the
    back, with a restore button.
 
-![In-game: the Shortest Path line leading to a Lumbridge Home Teleport, with the shop route overlay naming the next stop](docs/screenshots/shop-route-teleport.jpg)
+![In-game: the Shortest Path line leading to a Lumbridge Home Teleport, with the shop route overlay naming the next stop](docs/images/shop-route-teleport.png)
 
 Shortest Path draws the line and marks the **Lumbridge Home Teleport**. The
 overlay's next stop here is a monster drop — a Lantern lens from a Wall beast —
@@ -73,20 +73,20 @@ and the Items tab holds the trip's buttons and the 17 items skipped this trip.
 **Shops.** Stock your quests still need is outlined, with how many to buy above
 each slot. Hover to see which quest wants it.
 
-![A shop with a needed item outlined and a tooltip naming the quest it is for](docs/screenshots/shop-open.jpg)
+![A shop with a needed item outlined and a tooltip naming the quest it is for](docs/images/shop-open.png)
 
 **Bank.** A Quest Route button in the bank title bar turns the bank into a quest
 tab: Ran out, Still needed, Ready to withdraw. Everything stays withdrawable,
 and the "Needed from your bank" overlay sits beside it.
 
-![The bank switched to the plugin's own tab, grouped into Ran out, Still needed and Ready to withdraw (captured under the plugin's development name)](docs/screenshots/bank-tab.jpg)
+![The bank switched to the plugin's own tab, grouped into Ran out and Still needed, with a tooltip showing the quest a missing item is for alongside the Needed from your bank overlay](docs/images/bank-tab.png)
 
 **Ground.** Needed items lying within 15 tiles are outlined with how many you
 still need and which quests want them, marked with a bouncing arrow and a
 spoken `"<item> nearby"` call-out once per spawn within the floor-item radius,
 and left-clicking picks them up before the tile's other items.
 
-![Ashes on the ground outlined, reading 2 of 3 for Shades of Mort'ton and Desert Treasure I](docs/screenshots/ground-items.jpg)
+![Ashes on the ground outlined, reading 2 of 3 for Shades of Mort'ton and Desert Treasure I](docs/images/ground-items.png)
 
 **On the go.** "Get while you're here" lists items you can pick up during your
 next few route quests that another quest also needs. Finish collecting one and a
@@ -98,7 +98,7 @@ of the search results, so the next thing to buy is one click rather than a name
 you have to remember. Clicking an item in the sidebar's Grand Exchange list
 shows just that item the same way. Nothing is ever typed into the search box.
 
-![The buy list open inside the Grand Exchange item search, listing Steel full helm, Steel platebody and Steel platelegs, with a tooltip over the one about to be selected (captured under the plugin's development name)](docs/screenshots/ge-buy-list.jpg)
+![The buy list open inside the Grand Exchange item search, listing Steel full helm, Steel platebody and Steel platelegs, with a tooltip over the one about to be selected](docs/images/ge-buy-list.png)
 
 An overlay follows the whole trip while the offers run: what's next, what's
 queued, what's still left, and what the GE can't sell you at all. Progress counts
@@ -106,7 +106,7 @@ against what you *need* rather than the size of the offer, so ten of something a
 quest wants one of reads "10 of 1" instead of a tidy "10 of 10" that would hide
 nine items sitting in the collection box.
 
-![The Grand Exchange overlay beside eight running buy offers, listing Next, Queued, Left, and four items not sold here](docs/screenshots/ge-tracker.jpg)
+![The Grand Exchange overlay beside eight running buy offers, listing Next, Queued, Left, and four items not sold here](docs/images/ge-tracker.png)
 
 **Recommended items, if you want them.** Every quest page also lists what the
 wiki *recommends* bringing — Camelot teleports, antipoison, a few hundred coins
@@ -123,43 +123,63 @@ older graph the panel says so rather than showing an empty section.
 Collect, and every item the trip has now fully covered says so in chat, naming
 the quest that wanted it.
 
-![Eight chat lines reading "you now have all 1 Adamant seeds -- for Song of the Elves" and similar, one per collected item (captured under the plugin's development name)](docs/screenshots/ge-collected.jpg)
+![Eight chat lines reading "you now have all 1 Adamant seeds -- for Song of the Elves" and similar, one per collected item](docs/images/ge-collected.png)
 
 ---
 
 ## The sidebar
 
+Above the six tabs sit **Account setup**, **What's new**, and a collapsible
+**Quick settings** bar for the most-used toggles.
+
+After an update, the release notes appear on screen as an overlay that stays
+for two minutes (right-click to dismiss); the **What's new** button brings it back.
+
+![The What's new overlay listing the release notes, with a right-click to dismiss hint](docs/images/whats-new.png)
+
 | Tab | What it holds |
 |---|---|
 | **Combat** | Combat level and progress, locked gear with live max hits, the free Ranged/Magic ceiling, what the next combat level costs per stat in exact XP, and your build rules |
 | **Skills** | What a level costs: XP from quests now, later, or never on this build, and what's left to train |
-| **Quests** | Next on your route with progress, your whole route in order, "Still needs work", "Start, never finish", and every quest's verdict, searchable |
+| **Quests** | Next on your route with progress, your whole route in order, "Still needs work", "Start, never finish", every quest's verdict, searchable, and the Diaries view |
 | **Items** | Get while you're here, the shop route buttons, skipped items, and everything you need counted against what you hold |
 | **Group** | Party members and their quest counts, quests you can do together next, quests that break a member's build, per-quest item split with hand-overs, party-wide Shopping Run, and quests done by only some of the group |
 | **View** | Every setting, grouped and readable, instead of a 225px config column |
 
 <details>
-<summary>Screenshots of each tab</summary>
+<summary>Screenshots of the sidebar</summary>
+
+**Account setup**
+
+![Account setup: choose your account type, which quests to route, and a named build preset or per-skill limits](docs/images/setup.png)
 
 **Combat**
 
-![The Combat tab: combat level, locked gear with max hits, free ceiling, cost of the next combat level, and build rules](docs/screenshots/tab-combat.jpg)
+![The Combat tab: combat level, locked gear with max hits, free ceiling, cost of the next combat level, and build rules](docs/images/combat-tab.png)
 
 **Skills**
 
-![The Skills tab: what a level costs, with ready now, after more work, and off-the-table quests](docs/screenshots/tab-skills.jpg)
+![The Skills tab: what a level costs, with ready now, after more work, and off-the-table quests](docs/images/skills-tab.png)
 
 **Quests**
 
-![The Quests tab: next on your route, the route in order, and still needs work](docs/screenshots/tab-quests.jpg)
+![The Quests tab: next on your route and the route in order](docs/images/quests-tab.png)
+
+**Quests — Diaries**
+
+![The Quests tab switched to Diaries, listing each area's achievement diary](docs/images/quests-diary-list.png)
 
 **Items**
 
-![The Items tab: get while you are here, shop route buttons, skipped items, and everything you need](docs/screenshots/tab-items.jpg)
+![The Items tab: get while you are here, shop route buttons, and everything you need](docs/images/items-tab.png)
+
+**Group**
+
+![The Group tab: quests you can do together next, quests that break a member's build, and who brings what](docs/images/group-tab.png)
 
 **View**
 
-![The View tab: shared display settings, and each overlay with its own width and length](docs/screenshots/tab-view.jpg)
+![The View tab: party toggles, shared display settings, overlays, and extras](docs/images/view-tab.png)
 
 </details>
 
@@ -193,9 +213,11 @@ the quest that wanted it.
 - **Build rules.** How much room is left before a rule breaks, editable per
   account in the sidebar. No-XP and hard caps
   escalate as you close in; soft caps and goals never do.
-- **Lamp advisor.** When an experience lamp or tome opens, blocked skills are
-  greyed out, the top three targets are boxed, and hovering any skill explains
-  why.
+- **Lamp advisor.** When an experience lamp or tome opens, blocked or unavailable
+  skills are greyed out, the top three targets are boxed, and hovering any skill
+  explains why.
+
+![Experience lamp window with unavailable skills greyed out, the top target boxed in green, and two runners-up in orange](docs/images/lamp-locked.png)
 
 ---
 
