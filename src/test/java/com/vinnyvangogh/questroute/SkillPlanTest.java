@@ -185,4 +185,97 @@ public class SkillPlanTest
 		assertTrue("and the ready total drops by its experience",
 			after.readyXp() < before.readyXp());
 	}
+
+	@Test
+	public void lockedSkillDetectsNoXpAndReachedHardCapOnly() throws Exception
+	{
+		BuildRule noXp = BuildRule.local("Attack", BuildRule.NO_XP, 0, "");
+		BuildRule cap20 = BuildRule.local("Defence", BuildRule.HARD_CAP, 20, "");
+		BuildRule soft = BuildRule.local("Prayer", BuildRule.SOFT_CAP, 0, "");
+		BuildRule goal = BuildRule.local("Cooking", BuildRule.GOAL, 50, "");
+
+		Map<String, Integer> levels = new HashMap<>();
+		levels.put("Attack", 1);
+		levels.put("Defence", 20);
+		levels.put("Prayer", 1);
+		levels.put("Cooking", 50);
+		Map<String, Long> xp = new HashMap<>();
+		xp.put("Defence", XpTable.xpFor(20));
+		xp.put("Cooking", XpTable.xpFor(50));
+
+		PlayerState state = new PlayerState(levels, xp, new HashSet<>(),
+			Arrays.asList(noXp, cap20, soft, goal));
+
+		SkillPlan attack = plan(state, "Attack", 50);
+		assertTrue(attack.locked());
+		assertEquals("Attack: no XP ever", attack.lockReason());
+		assertEquals(SkillPlan.BudgetState.NONE, attack.budgetState());
+
+		SkillPlan defence = plan(state, "Defence", 40);
+		assertTrue(defence.locked());
+		assertEquals("Defence: capped at 20", defence.lockReason());
+		assertEquals(SkillPlan.BudgetState.NONE, defence.budgetState());
+
+		assertFalse(plan(state, "Prayer", 43).locked());
+		assertFalse(plan(state, "Cooking", 60).locked());
+		assertFalse(plan(state, "Mining", 50).locked());
+
+		// Hard cap not yet reached is trainable, not locked.
+		Map<String, Integer> underCapLevels = new HashMap<>();
+		underCapLevels.put("Defence", 19);
+		Map<String, Long> underCapXp = new HashMap<>();
+		underCapXp.put("Defence", XpTable.xpFor(19));
+		PlayerState underCap = new PlayerState(underCapLevels, underCapXp, new HashSet<>(),
+			Collections.singletonList(cap20));
+		assertFalse(plan(underCap, "Defence", 20).locked());
+	}
+
+	@Test
+	public void safeToTrainBudgetMathAndThresholds() throws Exception
+	{
+		// Board's exact in-game numbers: target 65 Attack, ready only 117.9k, after all 107.8k,
+		// from quests now 53.0k, from quests later 10.1k.
+		long targetXp = XpTable.xpFor(65);
+		long readyXp = 53_000L;
+		long laterXp = 10_100L;
+		long questXp = readyXp + laterXp;
+		long currentXp = targetXp - 170_900L;
+		assertEquals(117_900L, targetXp - currentXp - readyXp);
+		assertEquals(107_800L, SkillPlan.safeToTrainBudget(targetXp, currentXp, questXp));
+		assertEquals(SkillPlan.BudgetState.NORMAL,
+			SkillPlan.budgetState(targetXp, currentXp, questXp, true));
+
+		// At 89%, 90%, and 100% of safe-to-train budget (ceiling = 100,000, 10% = 10,000 > 5,000):
+		long t = 200_000L;
+		long q = 100_000L;
+		assertEquals(SkillPlan.BudgetState.NORMAL, SkillPlan.budgetState(t, 89_000L, q, true));
+		assertEquals(SkillPlan.BudgetState.AMBER, SkillPlan.budgetState(t, 90_000L, q, true));
+		assertEquals(SkillPlan.BudgetState.RED, SkillPlan.budgetState(t, 100_000L, q, true));
+
+		// 5k XP floor applies when 10% of ceiling is smaller than 5k (ceiling = 20,000, 10% = 2,000):
+		assertEquals(SkillPlan.BudgetState.NORMAL, SkillPlan.budgetState(30_000L, 14_999L, 10_000L, true));
+		assertEquals(SkillPlan.BudgetState.AMBER, SkillPlan.budgetState(30_000L, 15_000L, 10_000L, true));
+		assertEquals(SkillPlan.BudgetState.RED, SkillPlan.budgetState(30_000L, 20_000L, 10_000L, true));
+
+		// Negative budget never returns a negative number and is RED.
+		assertEquals(0L, SkillPlan.safeToTrainBudget(100_000L, 95_000L, 10_000L));
+		assertEquals(SkillPlan.BudgetState.RED, SkillPlan.budgetState(100_000L, 95_000L, 10_000L, true));
+
+		// Skill with no quests to come has budget = XP to target.
+		assertEquals(50_000L, SkillPlan.safeToTrainBudget(100_000L, 50_000L, 0L));
+
+		// Skills with no cap or goal show no warning.
+		assertEquals(SkillPlan.BudgetState.NONE, SkillPlan.budgetState(t, 90_000L, q, false));
+		assertEquals(SkillPlan.BudgetState.NONE, SkillPlan.budgetState(t, 100_000L, q, false));
+		assertEquals(SkillPlan.BudgetState.NONE, plan(fresh(), "Cooking", 50).budgetState());
+
+		// Real plan with GOAL or HARD_CAP has active budget state, and SOFT_CAP has NONE.
+		PlayerState softAccount = new PlayerState(new HashMap<>(), new HashMap<>(), new HashSet<>(),
+			Collections.singletonList(BuildRule.local("Cooking", BuildRule.SOFT_CAP, 0, "")));
+		assertEquals(SkillPlan.BudgetState.NONE, plan(softAccount, "Cooking", 50).budgetState());
+
+		PlayerState goalAccount = new PlayerState(new HashMap<>(), new HashMap<>(), new HashSet<>(),
+			Collections.singletonList(BuildRule.local("Cooking", BuildRule.GOAL, 50, "")));
+		assertEquals(SkillPlan.BudgetState.NORMAL, plan(goalAccount, "Cooking", 50).budgetState());
+	}
 }

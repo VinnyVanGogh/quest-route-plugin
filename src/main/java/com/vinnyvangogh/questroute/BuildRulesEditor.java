@@ -1,21 +1,10 @@
 package com.vinnyvangogh.questroute;
 
-import java.awt.BorderLayout;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.GridLayout;
+import java.awt.*;
+import java.text.ParseException;
 import java.util.List;
 import java.util.function.Consumer;
-import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
-import javax.swing.DefaultListCellRenderer;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
-import javax.swing.JList;
-import javax.swing.JPanel;
-import javax.swing.JSpinner;
-import javax.swing.SpinnerNumberModel;
+import javax.swing.*;
 import net.runelite.api.Skill;
 import net.runelite.client.ui.ColorScheme;
 import static com.vinnyvangogh.questroute.Ui.*;
@@ -44,10 +33,12 @@ class BuildRulesEditor extends JPanel
 	private static final String[] TYPES =
 		{BuildRule.NO_XP, BuildRule.HARD_CAP, BuildRule.SOFT_CAP, BuildRule.GOAL};
 
+	private final LocalBuildRules store;
 	private final JComboBox<String> skillBox = new JComboBox<>();
 	private final JComboBox<String> typeBox = new JComboBox<>(TYPES);
 	private final JSpinner levelField = new JSpinner(new SpinnerNumberModel(1, 1, 99, 1));
 	private final JLabel status = tinted("", ColorScheme.LIGHT_GRAY_COLOR);
+	private int lastCount = -1;
 
 	/**
 	 * @param onChange run after any edit, so the caller can rebuild whatever
@@ -56,6 +47,7 @@ class BuildRulesEditor extends JPanel
 	 */
 	BuildRulesEditor(LocalBuildRules store, Consumer<List<BuildRule>> onChange)
 	{
+		this.store = store;
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 		setBackground(ColorScheme.DARK_GRAY_COLOR);
 		setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
@@ -91,6 +83,13 @@ class BuildRulesEditor extends JPanel
 		buttons.setBackground(ColorScheme.DARK_GRAY_COLOR);
 		JButton save = button("Save rule", e ->
 		{
+			try
+			{
+				levelField.commitEdit();
+			}
+			catch (ParseException ignored)
+			{
+			}
 			String skill = String.valueOf(skillBox.getSelectedItem());
 			String type = String.valueOf(typeBox.getSelectedItem());
 			List<BuildRule> now = store.set(skill, type, (Integer) levelField.getValue(), "");
@@ -118,6 +117,20 @@ class BuildRulesEditor extends JPanel
 		report(store.all(), "");
 	}
 
+	void refresh()
+	{
+		syncLevelEnabled();
+		report(store.all(), "");
+	}
+
+	void syncCount(List<BuildRule> rules)
+	{
+		if ((rules == null ? 0 : rules.size()) != lastCount)
+		{
+			report(rules, "");
+		}
+	}
+
 	private void syncLevelEnabled()
 	{
 		levelField.setEnabled(BuildRuleCodec.takesValue(String.valueOf(typeBox.getSelectedItem())));
@@ -134,6 +147,7 @@ class BuildRulesEditor extends JPanel
 	private void report(List<BuildRule> rules, String action)
 	{
 		int count = rules == null ? 0 : rules.size();
+		lastCount = count;
 		String summary = count == 0
 			? "No rules of your own yet"
 			: count + (count == 1 ? " rule of your own" : " rules of your own");

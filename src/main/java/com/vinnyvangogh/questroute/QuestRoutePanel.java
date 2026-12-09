@@ -1,70 +1,16 @@
 package com.vinnyvangogh.questroute;
 
-import com.vinnyvangogh.questroute.shop.ShoppingRunList;
-import com.vinnyvangogh.questroute.shop.GroupStorage;
-import com.vinnyvangogh.questroute.shop.ItemSources;
-import com.vinnyvangogh.questroute.shop.Transfer;
+import com.vinnyvangogh.questroute.shop.*;
 import com.vinnyvangogh.questroute.PanelSections.Tab;
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Container;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridBagConstraints;
-import java.awt.GridLayout;
-import java.awt.Insets;
-import java.awt.Point;
-import java.awt.Window;
-import java.awt.event.ActionListener;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.*;
+import java.awt.event.*;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.EnumMap;
-import java.util.LinkedHashSet;
+import java.util.*;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Supplier;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.DefaultListCellRenderer;
-import javax.swing.ImageIcon;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JComboBox;
-import javax.swing.JComponent;
-import javax.swing.JDialog;
-import javax.swing.JLabel;
-import javax.swing.JList;
-import javax.swing.JMenuItem;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JPopupMenu;
-import javax.swing.JProgressBar;
-import javax.swing.JSpinner;
-import javax.swing.JViewport;
-import javax.swing.SpinnerNumberModel;
-import javax.swing.JTextField;
-import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;
+import java.util.function.*;
+import javax.swing.*;
 import javax.swing.Timer;
-import javax.swing.ToolTipManager;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
+import javax.swing.event.*;
 import net.runelite.api.Skill;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.config.ConfigManager;
@@ -187,6 +133,9 @@ class QuestRoutePanel extends PluginPanel
 	 */
 	private final LocalBuildRules localBuildRules;
 	private final Runnable onRulesEdited;
+	private final JPanel combatDynamic = column();
+	private BuildRulesEditor buildRulesEditor;
+	private JPanel buildRulesEditorBlock;
 
 	/**
 	 * The quest search box, and the last verdicts it filters.
@@ -487,8 +436,10 @@ class QuestRoutePanel extends PluginPanel
 		setup.setToolTipText("Account type, build, skill caps and quest filters. Opens setup from any page.");
 		JButton whatsNew = button("What's new", event -> run(onWhatsNew));
 		whatsNew.setToolTipText("Show this version's update notes on screen again.");
-		// Stacked, not side by side: at the default sidebar width two half-width buttons clip their labels.
-		JPanel row = new JPanel(new GridLayout(2, 1, 0, 4));
+		Insets tight = new Insets(2, 4, 2, 4);
+		setup.setMargin(tight);
+		whatsNew.setMargin(tight);
+		JPanel row = new JPanel(new GridLayout(1, 2, 4, 0));
 		row.setAlignmentX(LEFT_ALIGNMENT);
 		row.setBorder(BorderFactory.createEmptyBorder(0, 0, 6, 0));
 		row.add(setup);
@@ -618,6 +569,8 @@ class QuestRoutePanel extends PluginPanel
 		JLabel quickHeader = bold("Quick settings", BRAND_ORANGE);
 		CollapsibleGroup quick = new CollapsibleGroup(quickHeader, quickSettings, false);
 		quick.alsoToggleOn(quickHeader);
+		quick.setAlignmentX(LEFT_ALIGNMENT);
+		tabGroup.setAlignmentX(LEFT_ALIGNMENT);
 		JPanel top = column();
 		top.add(setupHeader());
 		top.add(quick);
@@ -975,16 +928,11 @@ class QuestRoutePanel extends PluginPanel
 			lastCombatSignature = combatSignature;
 		}
 
-		// Independent of the combat signature above: the skill plan does not
-		// care about xp.signature() (it prices levels, not current xp) or
-		// about the "show all rules" toggle (that only changes what is
-		// already-known rules render as, not the rules themselves), so
-		// coupling it to the combat signature would rebuild it on changes it
-		// has no reason to care about.
-		Object skillSignature = Arrays.asList(stats, rules);
+		Object skillSignature = Arrays.asList(stats, xp.signature(), rules);
 		if (!Objects.equals(skillSignature, lastSkillSignature))
 		{
 			lastSkillSignature = skillSignature;
+			skillChoice.repaint();
 			renderSkillPlan();
 		}
 
@@ -1057,15 +1005,39 @@ class QuestRoutePanel extends PluginPanel
 		List<BuildRule> rules = lastRules;
 		int ceiling = CombatMath.freeRangedCeiling(stats.get(Skill.ATTACK), stats.get(Skill.STRENGTH));
 
-		clearBodies(Tab.COMBAT);
 		JPanel combat = body(Tab.COMBAT);
-		section(combat, PanelSections.COMBAT, combatBlock(stats));
-		section(combat, PanelSections.LOCKED_GEAR, lockedGearSection(lastLockedGear));
-		section(combat, PanelSections.CEILING, ceilingBlock(stats, xp, ceiling));
-		section(combat, PanelSections.COST, costBlock(stats, xp, rules));
-		combat.add(buildRulesSection(stats, rules));
-		renderPlannedSectionsFor(Tab.COMBAT);
-		showBodies(Tab.COMBAT);
+		boolean first = combatDynamic.getParent() != combat;
+		if (first)
+		{
+			clearBodies(Tab.COMBAT);
+			combat.add(combatDynamic);
+			combat.add(gap(6));
+			combat.add(buildRulesEditorBlock());
+			renderPlannedSectionsFor(Tab.COMBAT);
+		}
+		boolean hid = combatDynamic.isShowing();
+		if (hid)
+		{
+			combatDynamic.setVisible(false);
+		}
+		combatDynamic.removeAll();
+		section(combatDynamic, PanelSections.COMBAT, combatBlock(stats));
+		section(combatDynamic, PanelSections.LOCKED_GEAR, lockedGearSection(lastLockedGear));
+		section(combatDynamic, PanelSections.CEILING, ceilingBlock(stats, xp, ceiling));
+		section(combatDynamic, PanelSections.COST, costBlock(stats, xp, rules));
+		combatDynamic.add(buildRulesSection(stats, rules));
+		if (hid)
+		{
+			combatDynamic.setVisible(true);
+		}
+		if (buildRulesEditor != null)
+		{
+			buildRulesEditor.syncCount(rules);
+		}
+		if (first)
+		{
+			showBodies(Tab.COMBAT);
+		}
 	}
 
 	/**
@@ -2200,7 +2172,6 @@ class QuestRoutePanel extends PluginPanel
 			// sit directly under the sentence admitting it.
 			panel.add(muted("Quest Route has not been told your rules. Write them here"
 				+ " -- with none, nothing is guarded."));
-			panel.add(buildRulesEditorBlock());
 			return panel;
 		}
 
@@ -2233,37 +2204,31 @@ class QuestRoutePanel extends PluginPanel
 				: " non-blocking rules hidden")));
 		}
 
-		panel.add(gap(6));
-		panel.add(buildRulesEditorBlock());
 		return panel;
 	}
 
 	/**
-	 * The build-rules editor. Always present, with or without rules.
+	 * The build-rules editor, created once so XP drops and Combat tab rebuilds
+	 * never wipe an in-progress selection or close an open dropdown popup.
 	 */
 	private JPanel buildRulesEditorBlock()
 	{
-		JPanel block = column();
-		if (localBuildRules == null)
+		if (buildRulesEditorBlock == null)
 		{
-			// No store -- a preview or a test harness. Saying so beats
-			// rendering a form whose buttons quietly do nothing.
-			block.add(muted("The rules editor is unavailable in this context."));
-			return block;
-		}
-		block.add(muted("Your own rules"));
-		block.add(new BuildRulesEditor(localBuildRules, rules ->
-		{
-			// Every verdict on every tab is derived from the rules, so a rule
-			// saved against a panel still showing the old answers is a panel
-			// confidently wrong about which quests the account can do --
-			// which is the one thing it exists to be right about.
-			if (onRulesEdited != null)
+			JPanel block = column();
+			if (localBuildRules == null)
 			{
-				onRulesEdited.run();
+				block.add(muted("The rules editor is unavailable in this context."));
 			}
-		}));
-		return block;
+			else
+			{
+				block.add(muted("Your own rules"));
+				buildRulesEditor = new BuildRulesEditor(localBuildRules, r -> run(onRulesEdited));
+				block.add(buildRulesEditor);
+			}
+			buildRulesEditorBlock = block;
+		}
+		return buildRulesEditorBlock;
 	}
 
 	/** The rules {@link BuildRule#blocking()} reports true for, in the order given. */
@@ -3828,17 +3793,67 @@ class QuestRoutePanel extends PluginPanel
 	 * across the experience drops that make this panel refresh in the first
 	 * place.
 	 */
+	private static final Icon LOCK_ICON = new Icon()
+	{
+		public void paintIcon(Component c, Graphics g, int x, int y)
+		{
+			g.setColor(LIGHT_GRAY_COLOR);
+			g.drawArc(x + 2, y + 1, 6, 6, 0, 180);
+			g.fillRoundRect(x + 1, y + 5, 9, 6, 2, 2);
+		}
+		public int getIconWidth() { return 11; }
+		public int getIconHeight() { return 12; }
+	};
+
+	private String lockReasonFor(String name)
+	{
+		if (name == null || lastRules == null)
+		{
+			return null;
+		}
+		for (BuildRule r : lastRules)
+		{
+			if (r.skillName().equalsIgnoreCase(name))
+			{
+				Skill s = r.skill();
+				int lvl = s == null ? 1 : (lastStats != null && lastStats.get(s) >= 0
+					? lastStats.get(s) : (lastXp != null && lastXp.known(s) ? XpTable.levelFor(lastXp.get(s)) : 1));
+				return SkillPlan.lockReasonFor(name, lvl, r);
+			}
+		}
+		return null;
+	}
+
 	private void buildSkillTab()
 	{
 		for (Skill skill : Skill.values())
 		{
-			// OVERALL is an aggregate, not a skill. A target level for it is
-			// not a thing the game has.
 			if (skill != Skill.OVERALL)
 			{
 				skillChoice.addItem(skill.getName());
 			}
 		}
+		skillChoice.setRenderer(new DefaultListCellRenderer()
+		{
+			@Override
+			public Component getListCellRendererComponent(JList<?> l, Object v, int i, boolean sel, boolean foc)
+			{
+				super.getListCellRendererComponent(l, v, i, sel, foc);
+				String name = v == null ? "" : v.toString();
+				String lock = lockReasonFor(name);
+				setIcon(lock != null ? LOCK_ICON : null);
+				setText(lock != null ? lock : name);
+				if (lock != null)
+				{
+					setForeground(sel ? LIGHT_GRAY_COLOR : MEDIUM_GRAY_COLOR);
+					if (!sel)
+					{
+						setBackground(DARK_GRAY_COLOR);
+					}
+				}
+				return this;
+			}
+		});
 		skillChoice.setFocusable(false);
 		skillChoice.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
 		skillChoice.setAlignmentX(LEFT_ALIGNMENT);
@@ -3922,6 +3937,10 @@ class QuestRoutePanel extends PluginPanel
 	 */
 	private JPanel skillPlanBlock(SkillPlan plan)
 	{
+		if (plan.locked())
+		{
+			return lockedSkillBlock(plan);
+		}
 		JPanel panel = column();
 
 		if (plan.targetBreaksBuild())
@@ -3966,7 +3985,23 @@ class QuestRoutePanel extends PluginPanel
 			"The floor: what is left once every quest you could ever reach has"
 				+ " paid out. The gap between these two is what unblocking the"
 				+ " list below is worth.");
+		SkillPlan.BudgetState b = plan.budgetState();
+		if (b != SkillPlan.BudgetState.NONE)
+		{
+			Color c = b == SkillPlan.BudgetState.RED ? PROGRESS_ERROR_COLOR
+				: b == SkillPlan.BudgetState.AMBER ? PROGRESS_INPROGRESS_COLOR : LIGHT_GRAY_COLOR;
+			addRow(summary, "Safe to train", XpTable.format(plan.safeToTrainXp()), c,
+				"XP you can train before remaining quests pass " + plan.targetLevel() + ".");
+		}
 		panel.add(summary);
+
+		if (b == SkillPlan.BudgetState.RED || b == SkillPlan.BudgetState.AMBER)
+		{
+			panel.add(gap(6));
+			panel.add(b == SkillPlan.BudgetState.RED
+				? note("Quests will take you past " + plan.targetLevel(), PROGRESS_ERROR_COLOR)
+				: note("Near safe-to-train limit for " + plan.targetLevel() + ".", PROGRESS_INPROGRESS_COLOR));
+		}
 
 		if (plan.readyQuestsAreEnough())
 		{
@@ -3994,6 +4029,23 @@ class QuestRoutePanel extends PluginPanel
 		band(panel, "OFF THE TABLE", plan.lost(), PROGRESS_ERROR_COLOR);
 
 		return panel;
+	}
+
+	private static JPanel lockedSkillBlock(SkillPlan plan)
+	{
+		JPanel card = column();
+		card.setBackground(DARKER_GRAY_COLOR);
+		card.setOpaque(true);
+		card.setBorder(BorderFactory.createCompoundBorder(
+			BorderFactory.createLineBorder(MEDIUM_GRAY_COLOR), BorderFactory.createEmptyBorder(6, 6, 6, 6)));
+		JLabel t = new JLabel(plan.lockReason(), LOCK_ICON, SwingConstants.LEFT);
+		t.setFont(SMALL.deriveFont(Font.BOLD));
+		t.setForeground(LIGHT_GRAY_COLOR);
+		t.setAlignmentX(LEFT_ALIGNMENT);
+		card.add(t);
+		card.add(gap(4));
+		card.add(note("Locked by your account setup.", MEDIUM_GRAY_COLOR));
+		return card;
 	}
 
 	/** How many quests one band lists before it says how many more there are. */

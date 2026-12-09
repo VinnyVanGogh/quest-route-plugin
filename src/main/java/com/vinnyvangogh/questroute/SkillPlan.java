@@ -38,6 +38,13 @@ import lombok.experimental.Accessors;
 @Accessors(fluent = true)
 class SkillPlan
 {
+	enum BudgetState
+	{
+		NONE, NORMAL, AMBER, RED
+	}
+
+	static final long AMBER_FLOOR_XP = 5_000L;
+
 	/** One quest's contribution to a skill. */
 	@Getter(AccessLevel.PACKAGE)
 	@Accessors(fluent = true)
@@ -73,8 +80,9 @@ class SkillPlan
 	private final List<Entry> later = new ArrayList<>();
 	private final List<Entry> lost = new ArrayList<>();
 
-	/** The build cap on this skill, or -1 when nothing caps it. See {@link #targetBreaksBuild()}. */
 	private int cappedAt = -1;
+	private String lock;
+	private boolean budgeted;
 
 	private SkillPlan(String skill, int currentLevel, long currentXp, int targetLevel)
 	{
@@ -97,7 +105,11 @@ class SkillPlan
 	{
 		long currentXp = account.experienceIn(skill);
 		SkillPlan plan = new SkillPlan(skill, account.levelIn(skill), currentXp, targetLevel);
-		plan.cappedAt = capFor(account, skill);
+		BuildRule rule = account.ruleFor(skill);
+		plan.cappedAt = capFor(rule);
+		plan.lock = lockReasonFor(skill, plan.currentLevel, rule);
+		plan.budgeted = rule != null && rule.hasValue()
+			&& (BuildRule.HARD_CAP.equals(rule.type()) || BuildRule.GOAL.equals(rule.type()));
 
 		for (QuestGraph.Quest quest : graph.quests())
 		{
@@ -158,14 +170,62 @@ class SkillPlan
 	 * cap would pin every soft-capped skill to level zero and declare every
 	 * target a build break.
 	 */
-	private static int capFor(PlayerState account, String skill)
+	private static int capFor(BuildRule rule)
 	{
-		BuildRule rule = account.ruleFor(skill);
-		if (rule == null || !rule.blocking() || !rule.hasValue())
+		return rule != null && rule.blocking() && rule.hasValue() ? rule.value() : -1;
+	}
+
+	/** Short lock text when the build closes this skill to further XP, or null if trainable. */
+	static String lockReasonFor(String skill, int lvl, BuildRule r)
+	{
+		if (r == null)
 		{
-			return -1;
+			return null;
 		}
-		return rule.value();
+		if (BuildRule.NO_XP.equals(r.type()))
+		{
+			return skill + ": no XP ever";
+		}
+		return BuildRule.HARD_CAP.equals(r.type()) && r.hasValue() && lvl >= r.value()
+			? skill + ": capped at " + r.value() : null;
+	}
+
+	boolean locked()
+	{
+		return lock != null;
+	}
+
+	String lockReason()
+	{
+		return lock == null ? "" : lock;
+	}
+
+	static long safeToTrainBudget(long targetXp, long curXp, long questXp)
+	{
+		return Math.max(0L, targetXp - curXp - questXp);
+	}
+
+	static BudgetState budgetState(long targetXp, long curXp, long questXp, boolean budgeted)
+	{
+		if (!budgeted)
+		{
+			return BudgetState.NONE;
+		}
+		long ceil = targetXp - questXp;
+		long rem = ceil - curXp;
+		return rem <= 0L ? BudgetState.RED
+			: (rem <= AMBER_FLOOR_XP || rem * 10L <= ceil ? BudgetState.AMBER : BudgetState.NORMAL);
+	}
+
+	long safeToTrainXp()
+	{
+		return reached() ? 0L : safeToTrainBudget(XpTable.xpFor(targetLevel), currentXp, readyXp() + laterXp());
+	}
+
+	BudgetState budgetState()
+	{
+		return locked() || reached() ? BudgetState.NONE
+			: budgetState(XpTable.xpFor(targetLevel), currentXp, readyXp() + laterXp(), budgeted);
 	}
 
 	/** Whether the target is already met. */

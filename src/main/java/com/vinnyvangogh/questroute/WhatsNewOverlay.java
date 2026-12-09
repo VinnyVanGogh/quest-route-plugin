@@ -68,7 +68,7 @@ class WhatsNewOverlay extends QuestRouteOverlay
 			}
 		}
 		rows.add(OverlayRow.spacer(2));
-		rows.add(OverlayRow.note("Right-click to dismiss.", OverlayTheme.MUTED));
+		rows.add(OverlayRow.note("Shift + right-click to dismiss.", OverlayTheme.MUTED));
 		return rows;
 	}
 

@@ -133,9 +133,9 @@ Above the six tabs sit **Account setup**, **What's new**, and a collapsible
 **Quick settings** bar for the most-used toggles.
 
 After an update, the release notes appear on screen as an overlay that stays
-for two minutes (right-click to dismiss); the **What's new** button brings it back.
+for two minutes (Shift + right-click to dismiss); the **What's new** button brings it back.
 
-![The What's new overlay listing the release notes, with a right-click to dismiss hint](docs/images/whats-new.png)
+![The What's new overlay listing the release notes, with a Shift + right-click to dismiss hint](docs/images/whats-new.png)
 
 | Tab | What it holds |
 |---|---|
@@ -200,7 +200,7 @@ for two minutes (right-click to dismiss); the **What's new** button brings it ba
   message once Quest Helper sends one
   ([quest-helper#2846](https://github.com/Zoinkwiz/quest-helper/pull/2846)).
   Warns only; it never blocks anything. Off switch and "don't warn again for
-  this quest" are in the config and the popup's right-click menu.
+  this quest" are in the config and the popup's Shift + right-click menu.
 - **Diary journal.** Every achievement diary task, by area and tier, on the
   Quests tab, with a Quests / Diaries / All filter. A task list only: diary
   progress is not tracked.

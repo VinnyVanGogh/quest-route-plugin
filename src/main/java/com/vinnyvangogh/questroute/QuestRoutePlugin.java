@@ -3947,8 +3947,12 @@ public class QuestRoutePlugin extends Plugin
 	{
 		Map<Skill, Integer> levels = new EnumMap<>(Skill.class);
 		Map<Skill, Integer> xp = new EnumMap<>(Skill.class);
-		for (Skill skill : CombatStats.COMBAT_SKILLS)
+		for (Skill skill : Skill.values())
 		{
+			if (skill == Skill.OVERALL)
+			{
+				continue;
+			}
 			levels.put(skill, client.getRealSkillLevel(skill));
 			xp.put(skill, client.getSkillExperience(skill));
 		}
