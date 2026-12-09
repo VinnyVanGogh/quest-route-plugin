@@ -5,6 +5,10 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 
 /**
  * Decides which "Take" entries in a freshly-built game menu belong at the
@@ -38,34 +42,14 @@ final class GroundItemTakePriority
 	 * One "Take" entry, in the menu as it was built, for a ground item
 	 * questpath's plan still counts as short.
 	 */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@RequiredArgsConstructor
 	static final class Candidate
 	{
 		private final int index;
 		private final int itemId;
 		private final long shortfall;
-
-		Candidate(int index, int itemId, long shortfall)
-		{
-			this.index = index;
-			this.itemId = itemId;
-			this.shortfall = shortfall;
-		}
-
-		/** This entry's position in the menu array that was scanned. */
-		int index()
-		{
-			return index;
-		}
-
-		int itemId()
-		{
-			return itemId;
-		}
-
-		long shortfall()
-		{
-			return shortfall;
-		}
 	}
 
 	/**

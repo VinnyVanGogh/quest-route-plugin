@@ -14,6 +14,7 @@ import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.border.Border;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 
@@ -26,8 +27,11 @@ final class Ui
 {
 	/** RuneLite's pixel fonts, or a plain one where the font loader cannot run (a headless test JVM). */
 	static final Font SMALL = font(true);
+	static final Font SMALL_BOLD = SMALL.deriveFont(Font.BOLD);
 	static final Font BOLD = font(false);
 	static final Dimension CONTROL_MAX = new Dimension(Integer.MAX_VALUE, 22);
+	private static final Border HEADING_BORDER =
+		BorderFactory.createMatteBorder(0, 0, 1, 0, ColorScheme.DARK_GRAY_COLOR);
 
 	private Ui()
 	{
@@ -132,7 +136,7 @@ final class Ui
 	static JLabel bold(String text, Color colour)
 	{
 		JLabel label = tinted(text, colour);
-		label.setFont(SMALL.deriveFont(Font.BOLD));
+		label.setFont(SMALL_BOLD);
 		return label;
 	}
 
@@ -140,7 +144,7 @@ final class Ui
 	static JLabel heading(String text)
 	{
 		JLabel label = bold(text.toUpperCase(), ColorScheme.BRAND_ORANGE);
-		label.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, ColorScheme.DARK_GRAY_COLOR));
+		label.setBorder(HEADING_BORDER);
 		label.setMaximumSize(new Dimension(Integer.MAX_VALUE, label.getPreferredSize().height + 3));
 		return label;
 	}

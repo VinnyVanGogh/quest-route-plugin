@@ -1,9 +1,16 @@
 package com.vinnyvangogh.questroute;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 
 /**
  * Which member of a category requirement to name, and whether the account
@@ -47,58 +54,15 @@ final class ItemGroupChoice
 	}
 
 	/** What to say about one category requirement. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@RequiredArgsConstructor
 	static final class Choice
 	{
 		private final QuestGraph.Alternative best;
 		private final QuestGraph.Alternative fallback;
 		private final boolean held;
 		private final int usableCount;
-
-		Choice(QuestGraph.Alternative best, QuestGraph.Alternative fallback,
-			boolean held, int usableCount)
-		{
-			this.best = best;
-			this.fallback = fallback;
-			this.held = held;
-			this.usableCount = usableCount;
-		}
-
-		/**
-		 * The member to name: the best one already held when the account
-		 * holds any, otherwise the best one it could buy. Null when nothing
-		 * in the set is usable at the account's levels at all.
-		 */
-		QuestGraph.Alternative best()
-		{
-			return best;
-		}
-
-		/**
-		 * A cheaper second option, or null when there is not one worth
-		 * naming.
-		 *
-		 * <p>Null rather than a repeat of {@link #best()} when only one
-		 * member is usable: drawing the same item twice would imply a choice
-		 * that is not there. Also null when the best is already held --
-		 * nothing needs buying, so there is no purchase to offer an
-		 * alternative to.
-		 */
-		QuestGraph.Alternative fallback()
-		{
-			return fallback;
-		}
-
-		/** Whether {@link #best()} is something the account already holds. */
-		boolean held()
-		{
-			return held;
-		}
-
-		/** How many members the account's levels allow at all. */
-		int usableCount()
-		{
-			return usableCount;
-		}
 
 		/** Whether there is anything at all to say. */
 		boolean any()
@@ -126,7 +90,7 @@ final class ItemGroupChoice
 	 *     lower-case item name, across bank, inventory and equipment
 	 */
 	static Choice choose(List<QuestGraph.Alternative> alternatives,
-		Map<String, Integer> levels, java.util.Set<String> ignoredSkills,
+		Map<String, Integer> levels, Set<String> ignoredSkills,
 		Map<String, Long> heldByName)
 	{
 		List<QuestGraph.Alternative> usable = usable(alternatives, levels, ignoredSkills);
@@ -168,7 +132,7 @@ final class ItemGroupChoice
 	 * The combat skills, which gate <em>equipping</em> a thing rather than
 	 * using it.
 	 */
-	private static final java.util.Set<String> EQUIP_SKILLS = java.util.Set.of(
+	private static final Set<String> EQUIP_SKILLS = Set.of(
 		"Attack", "Strength", "Defence", "Ranged", "Magic");
 
 	/**
@@ -195,9 +159,9 @@ final class ItemGroupChoice
 	 * and Attack, Axe states Woodcutting and Attack, Light sources states only
 	 * Firemaking, and Nails and Gloves state nothing at all.
 	 */
-	static java.util.Set<String> wieldOnlySkills(List<QuestGraph.Alternative> alternatives)
+	static Set<String> wieldOnlySkills(List<QuestGraph.Alternative> alternatives)
 	{
-		java.util.Set<String> combat = new java.util.HashSet<>();
+		Set<String> combat = new HashSet<>();
 		boolean hasNonCombat = false;
 		if (alternatives != null)
 		{
@@ -216,7 +180,7 @@ final class ItemGroupChoice
 				}
 			}
 		}
-		return hasNonCombat ? combat : java.util.Collections.emptySet();
+		return hasNonCombat ? combat : Collections.emptySet();
 	}
 
 	/**
@@ -284,7 +248,7 @@ final class ItemGroupChoice
 	 * for why that direction and not the other.
 	 */
 	static List<QuestGraph.Alternative> usable(List<QuestGraph.Alternative> alternatives,
-		Map<String, Integer> levels, java.util.Set<String> ignoredSkills)
+		Map<String, Integer> levels, Set<String> ignoredSkills)
 	{
 		List<QuestGraph.Alternative> out = new ArrayList<>();
 		if (alternatives == null)
@@ -334,7 +298,7 @@ final class ItemGroupChoice
 	}
 
 	private static boolean meetsAll(QuestGraph.Alternative alt,
-		Map<String, Integer> levels, java.util.Set<String> ignoredSkills)
+		Map<String, Integer> levels, Set<String> ignoredSkills)
 	{
 		for (QuestGraph.Requirement req : alt.requirements())
 		{

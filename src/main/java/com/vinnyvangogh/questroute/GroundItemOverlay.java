@@ -5,7 +5,6 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Polygon;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.runelite.api.Client;
@@ -74,19 +73,6 @@ class GroundItemOverlay extends Overlay
 	 * tile behind it.
 	 */
 	private static final int LABEL_HEIGHT = 40;
-
-	/**
-	 * The needed-items lookup, keyed by item id, rebuilt only when the
-	 * underlying list changes.
-	 *
-	 * Mirrors ShopItemOverlay's cache for the same reason: this runs once a
-	 * frame while a scene is loaded, and QuestItems.totals() rarely changes
-	 * between frames, so rebuilding a HashMap out of it every frame would be
-	 * work for a picture that did not change.
-	 */
-	private Map<Integer, QuestItems.Total> lookup = java.util.Collections.emptyMap();
-	private int lookupSignature;
-	private boolean haveLookup;
 
 	GroundItemOverlay(QuestRoutePlugin plugin, QuestRouteConfig config, Client client,
 		TooltipManager tooltips)
@@ -163,7 +149,7 @@ class GroundItemOverlay extends Overlay
 			return;
 		}
 
-		Map<Integer, QuestItems.Total> needed = lookupFor(items);
+		Map<Integer, QuestItems.Total> needed = items.totalsById();
 		if (needed.isEmpty())
 		{
 			return;
@@ -376,43 +362,5 @@ class GroundItemOverlay extends Overlay
 				.append(extra == 1 ? "" : "s").append(" on this tile");
 		}
 		tooltips.add(new Tooltip(text.toString()));
-	}
-
-	/**
-	 * The needed-items lookup rebuilt as an id map, or the cached one from a
-	 * prior frame when nothing has changed.
-	 *
-	 * Duplicated from ShopItemOverlay.lookupFor() rather than shared: the
-	 * two overlays are owned by different files under the one-file-per-agent
-	 * rule, and neither may edit the other.
-	 */
-	private Map<Integer, QuestItems.Total> lookupFor(QuestItems items)
-	{
-		int signature = items.signature();
-		if (haveLookup && signature == lookupSignature)
-		{
-			return lookup;
-		}
-
-		Map<Integer, QuestItems.Total> built = new HashMap<>();
-		for (QuestItems.Total total : items.totals())
-		{
-			if (total.itemId() <= 0)
-			{
-				// Never index under key 0: an item questpath's catalogue
-				// could not resolve must never match a ground item by
-				// accident.
-				continue;
-			}
-			// Totals are already merged one-per-name; the first one seen
-			// for a shared id is as good a choice as any, same as
-			// ShopItemOverlay.
-			built.putIfAbsent(total.itemId(), total);
-		}
-
-		lookup = built;
-		lookupSignature = signature;
-		haveLookup = true;
-		return lookup;
 	}
 }

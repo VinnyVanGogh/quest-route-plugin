@@ -1,12 +1,16 @@
 package com.vinnyvangogh.questroute;
 
+import java.awt.AlphaComposite;
 import java.awt.Color;
+import java.awt.Composite;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.runelite.client.ui.FontManager;
 
 /**
@@ -92,6 +96,21 @@ final class OverlayTheme
 	/** The gap between one row and the next. */
 	static final int ROW_GAP = 2;
 
+	private static final Color TITLE_RULE = new Color(ACCENT.getRed(), ACCENT.getGreen(), ACCENT.getBlue(), 70);
+	private static final Color BAR_EDGE = new Color(0, 0, 0, 170);
+	private static final AlphaComposite DIM_COMPOSITE = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.42f);
+	static final int PANEL_CACHE_LIMIT = 16;
+	private static final int PANEL_CACHE_MAX_DIM = 2048;
+	private static final Map<Long, BufferedImage> PANEL_CACHE =
+		new LinkedHashMap<Long, BufferedImage>(PANEL_CACHE_LIMIT + 1, 0.75f, true)
+		{
+			@Override
+			protected boolean removeEldestEntry(Map.Entry<Long, BufferedImage> eldest)
+			{
+				return size() > PANEL_CACHE_LIMIT;
+			}
+		};
+
 	static Font font()
 	{
 		return FontManager.getRunescapeFont();
@@ -126,11 +145,57 @@ final class OverlayTheme
 
 	/**
 	 * The panel behind everything: ground, gradient, and a two-tone edge.
-	 *
-	 * Drawn at (0,0) because an overlay's graphics are already translated to
-	 * its own corner by the overlay renderer.
+	 * Cached per (width, height) as a pre-rendered image so frame renders blit
+	 * instead of rasterising a GradientPaint every frame.
 	 */
 	static void panel(Graphics2D g, int width, int height)
+	{
+		if (width <= 0 || height <= 0)
+		{
+			return;
+		}
+		if (width > PANEL_CACHE_MAX_DIM || height > PANEL_CACHE_MAX_DIM)
+		{
+			drawPanel(g, width, height);
+			return;
+		}
+		g.drawImage(panelImage(width, height), 0, 0, null);
+	}
+
+	static BufferedImage panelImage(int width, int height)
+	{
+		long key = ((long) width << 32) | (height & 0xffffffffL);
+		synchronized (PANEL_CACHE)
+		{
+			BufferedImage cached = PANEL_CACHE.get(key);
+			if (cached != null)
+			{
+				return cached;
+			}
+			BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+			Graphics2D ig = image.createGraphics();
+			try
+			{
+				drawPanel(ig, width, height);
+			}
+			finally
+			{
+				ig.dispose();
+			}
+			PANEL_CACHE.put(key, image);
+			return image;
+		}
+	}
+
+	static void clearPanelCache()
+	{
+		synchronized (PANEL_CACHE)
+		{
+			PANEL_CACHE.clear();
+		}
+	}
+
+	private static void drawPanel(Graphics2D g, int width, int height)
 	{
 		g.setPaint(new GradientPaint(0, 0, GROUND_TOP, 0, Math.max(1, height), GROUND));
 		g.fillRect(0, 0, width, height);
@@ -155,7 +220,7 @@ final class OverlayTheme
 		shadowed(g, text, x, baseline, ACCENT);
 
 		int ruleY = baseline + 3;
-		g.setColor(new Color(ACCENT.getRed(), ACCENT.getGreen(), ACCENT.getBlue(), 70));
+		g.setColor(TITLE_RULE);
 		g.drawLine(x, ruleY, x + width, ruleY);
 		return (ruleY - y) + 4;
 	}
@@ -213,7 +278,7 @@ final class OverlayTheme
 			g.setColor(color);
 			g.fillRect(x + 1, y + 1, filled, height - 2);
 		}
-		g.setColor(new Color(0, 0, 0, 170));
+		g.setColor(BAR_EDGE);
 		g.drawRect(x, y, width - 1, height - 1);
 	}
 
@@ -252,8 +317,8 @@ final class OverlayTheme
 			g.drawImage(image, drawX, drawY, null);
 			return;
 		}
-		java.awt.Composite before = g.getComposite();
-		g.setComposite(java.awt.AlphaComposite.getInstance(java.awt.AlphaComposite.SRC_OVER, 0.42f));
+		Composite before = g.getComposite();
+		g.setComposite(DIM_COMPOSITE);
 		g.drawImage(image, drawX, drawY, null);
 		g.setComposite(before);
 	}

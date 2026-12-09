@@ -1,5 +1,6 @@
 package com.vinnyvangogh.questroute;
 
+import lombok.EqualsAndHashCode;
 import net.runelite.api.Skill;
 
 /**
@@ -10,6 +11,7 @@ import net.runelite.api.Skill;
  * without the caller having to defend a shared instance across the client
  * thread and the Swing EDT.
  */
+@EqualsAndHashCode
 public final class CombatStats
 {
 	/** The combat seven, in the order the in-game skill panel shows them. */
@@ -99,40 +101,6 @@ public final class CombatStats
 			default:
 				return this;
 		}
-	}
-
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (!(o instanceof CombatStats))
-		{
-			return false;
-		}
-		CombatStats other = (CombatStats) o;
-		return attack == other.attack
-			&& strength == other.strength
-			&& defence == other.defence
-			&& hitpoints == other.hitpoints
-			&& ranged == other.ranged
-			&& magic == other.magic
-			&& prayer == other.prayer;
-	}
-
-	@Override
-	public int hashCode()
-	{
-		int result = attack;
-		result = 31 * result + strength;
-		result = 31 * result + defence;
-		result = 31 * result + hitpoints;
-		result = 31 * result + ranged;
-		result = 31 * result + magic;
-		result = 31 * result + prayer;
-		return result;
 	}
 
 	@Override

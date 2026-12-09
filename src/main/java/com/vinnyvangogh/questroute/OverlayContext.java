@@ -1,23 +1,23 @@
 package com.vinnyvangogh.questroute;
 
 import java.awt.Font;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 
 /**
  * What every row needs to draw itself: where pictures come from, how much of a
  * row the player asked to see, and how big to set it.
- *
- * <p>Passed down rather than reached for, so a row stays a description of what
- * to draw. It also owns the fonts: a row that called
- * {@link OverlayTheme#font()} directly could not be made compact, and the
- * compact setting has to reach all five overlays at once or it is not a
- * setting, it is five inconsistencies.
  */
+@Getter(AccessLevel.PACKAGE)
+@Accessors(fluent = true)
 final class OverlayContext
 {
 	private final OverlayIcons icons;
 	private final OverlayDisplayMode mode;
 	private final boolean compact;
 	private final boolean showOverflow;
+	@Getter(AccessLevel.NONE)
 	private final OverlayListLength length;
 
 	OverlayContext(OverlayIcons icons, OverlayDisplayMode mode)
@@ -33,43 +33,6 @@ final class OverlayContext
 		this.compact = compact;
 		this.showOverflow = showOverflow;
 		this.length = length == null ? OverlayListLength.NORMAL : length;
-	}
-
-	OverlayIcons icons()
-	{
-		return icons;
-	}
-
-	OverlayDisplayMode mode()
-	{
-		return mode;
-	}
-
-	/**
-	 * Whether the player asked for the smaller face.
-	 *
-	 * The game's small font is about two-thirds the height of the regular one,
-	 * which is a third more rows in the same panel. It is a real trade rather
-	 * than a free win -- the small face is harder to read over bright scenery --
-	 * so it is a choice and not a default.
-	 */
-	boolean compact()
-	{
-		return compact;
-	}
-
-	/**
-	 * Whether "...and 58 more" lines are drawn.
-	 *
-	 * They are honest -- a truncated list that does not say it is truncated is
-	 * a list claiming to be complete -- but on a panel deliberately capped
-	 * short they are also a line of chrome per section. Off, the caps still
-	 * apply; the panel simply stops explaining itself, which is a reasonable
-	 * thing to want once you already know.
-	 */
-	boolean showOverflow()
-	{
-		return showOverflow;
 	}
 
 	/**

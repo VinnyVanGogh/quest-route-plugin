@@ -57,6 +57,12 @@ class QuestItems
 	private int magicLevel = 99;
 	/** Item ids this world will not sell because it is free-to-play; empty on a members world. */
 	private Set<Integer> membersOnly = Collections.emptySet();
+	@Getter(AccessLevel.NONE)
+	private int cachedSignature;
+	@Getter(AccessLevel.NONE)
+	private volatile boolean signatureComputed;
+	@Getter(AccessLevel.NONE)
+	private volatile Map<Integer, Total> totalsById;
 
 	/** One quest's item list, each line ticked against what is held. */
 	@Getter(AccessLevel.PACKAGE)
@@ -497,6 +503,7 @@ class QuestItems
 			}
 		}
 		membersOnly = out;
+		signatureComputed = false;
 		return this;
 	}
 
@@ -1355,16 +1362,36 @@ class QuestItems
 		return itemId == ItemID.COINS || (name != null && name.trim().equalsIgnoreCase("coins"));
 	}
 
+	Map<Integer, Total> totalsById()
+	{
+		Map<Integer, Total> cached = totalsById;
+		if (cached != null)
+		{
+			return cached;
+		}
+		Map<Integer, Total> built = new HashMap<>();
+		for (Total total : totals)
+		{
+			if (total.itemId() > 0)
+			{
+				built.putIfAbsent(total.itemId(), total);
+			}
+		}
+		Map<Integer, Total> out = Collections.unmodifiableMap(built);
+		totalsById = out;
+		return out;
+	}
+
 	/**
 	 * A cheap identity for what is rendered, so an unchanged list is not
-	 * rebuilt.
-	 *
-	 * The panel refreshes on every experience drop, and rebuilding a few
-	 * hundred Swing components several times a second while training is work
-	 * for a picture that did not change.
+	 * rebuilt. Cached once per snapshot so overlay frame loops pay O(1).
 	 */
 	int signature()
 	{
+		if (signatureComputed)
+		{
+			return cachedSignature;
+		}
 		int hash = (bankSeen ? 1 : 0) * 31 + pickups.size();
 		hash = hash * 31 + membersOnly.hashCode();
 		hash = hash * 31 + storage.state().ordinal();
@@ -1380,6 +1407,8 @@ class QuestItems
 				hash = hash * 31 + (line.recommended() ? 1 : 0);
 			}
 		}
+		cachedSignature = hash;
+		signatureComputed = true;
 		return hash;
 	}
 

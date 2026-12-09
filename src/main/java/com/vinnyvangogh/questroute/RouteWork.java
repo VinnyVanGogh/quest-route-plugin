@@ -3,6 +3,10 @@ package com.vinnyvangogh.questroute;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 
 /**
  * What the plain route list cannot say.
@@ -29,39 +33,14 @@ import java.util.List;
 class RouteWork
 {
 	/** One quest on the route that still needs something first. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@RequiredArgsConstructor
 	static final class Outstanding
 	{
 		private final String questName;
 		private final QuestStatus status;
 		private final QuestBlockers blockers;
-
-		Outstanding(String questName, QuestStatus status, QuestBlockers blockers)
-		{
-			this.questName = questName;
-			this.status = status;
-			this.blockers = blockers;
-		}
-
-		String questName()
-		{
-			return questName;
-		}
-
-		/**
-		 * The verdict, so a row can distinguish "a level short" from "a quest
-		 * short" from "a boost would cover it" without re-reading the
-		 * blockers.
-		 */
-		QuestStatus status()
-		{
-			return status;
-		}
-
-		/** Everything standing in the way, all the way down. */
-		QuestBlockers blockers()
-		{
-			return blockers;
-		}
 	}
 
 	private final List<Outstanding> outstanding = new ArrayList<>();

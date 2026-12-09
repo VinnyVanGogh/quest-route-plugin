@@ -6,6 +6,10 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 
 /**
  * What the player told Quest Route about this account, as it is saved.
@@ -27,6 +31,9 @@ final class LocalProfile
 	static final int SCHEMA_VERSION = 1;
 
 	/** The kinds of account the setup offers. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@RequiredArgsConstructor
 	enum AccountType
 	{
 		MAIN("Main"),
@@ -37,35 +44,18 @@ final class LocalProfile
 		HCGIM("Hardcore group ironman");
 
 		private final String label;
-
-		AccountType(String label)
-		{
-			this.label = label;
-		}
-
-		String label()
-		{
-			return label;
-		}
 	}
 
 	/** Which quests the route is built from. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@RequiredArgsConstructor
 	enum QuestType
 	{
 		FREE_TO_PLAY("Free-to-play quests"),
 		MEMBERS("Members quests");
 
 		private final String label;
-
-		QuestType(String label)
-		{
-			this.label = label;
-		}
-
-		String label()
-		{
-			return label;
-		}
 	}
 
 	@SerializedName("schema_version")

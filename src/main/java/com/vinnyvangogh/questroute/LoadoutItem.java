@@ -1,7 +1,9 @@
 package com.vinnyvangogh.questroute;
 
 import com.google.gson.annotations.SerializedName;
-import java.util.Objects;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import net.runelite.api.EquipmentInventorySlot;
 
 /**
@@ -22,6 +24,9 @@ import net.runelite.api.EquipmentInventorySlot;
  * class javadoc for how a corrupt stored value is still caught even though
  * Gson bypasses this constructor when deserialising.
  */
+@Getter
+@Accessors(fluent = true)
+@EqualsAndHashCode
 public final class LoadoutItem
 {
 	@SerializedName("slot")
@@ -66,52 +71,6 @@ public final class LoadoutItem
 		this.itemId = itemId;
 		this.quantity = quantity;
 		this.name = name == null ? "" : name;
-	}
-
-	/** The {@link EquipmentInventorySlot} index this item occupied. */
-	public int slot()
-	{
-		return slot;
-	}
-
-	/** The item id as captured, never canonicalised. */
-	public int itemId()
-	{
-		return itemId;
-	}
-
-	/** How many were worn in this slot -- always at least 1. */
-	public int quantity()
-	{
-		return quantity;
-	}
-
-	/** The item's display name at capture time. Never null; empty when none was given. */
-	public String name()
-	{
-		return name;
-	}
-
-	@Override
-	public boolean equals(Object other)
-	{
-		if (this == other)
-		{
-			return true;
-		}
-		if (!(other instanceof LoadoutItem))
-		{
-			return false;
-		}
-		LoadoutItem that = (LoadoutItem) other;
-		return slot == that.slot && itemId == that.itemId && quantity == that.quantity
-			&& name.equals(that.name);
-	}
-
-	@Override
-	public int hashCode()
-	{
-		return Objects.hash(slot, itemId, quantity, name);
 	}
 
 	@Override

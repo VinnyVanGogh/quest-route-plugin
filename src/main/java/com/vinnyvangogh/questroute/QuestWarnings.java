@@ -5,6 +5,7 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /** Warns once per selection or newly started quest. Client thread only. */
 final class QuestWarnings
@@ -39,20 +40,39 @@ final class QuestWarnings
 		}
 	}
 
+	boolean primed()
+	{
+		return lastInProgress != null;
+	}
+
 	void onQuestStates(Set<String> inProgress, QuestGraph graph, PlayerState account)
+	{
+		onQuestStates(inProgress, graph, () -> account);
+	}
+
+	void onQuestStates(Set<String> inProgress, QuestGraph graph, Supplier<PlayerState> account)
 	{
 		Set<String> before = lastInProgress;
 		lastInProgress = new HashSet<>(inProgress);
+		if (before == null || !enabled.getAsBoolean())
+		{
+			return;
+		}
+		PlayerState resolved = null;
 		for (String name : inProgress)
 		{
-			if (before == null || before.contains(name))
+			if (before.contains(name))
 			{
 				continue;
 			}
 			QuestGraph.Quest quest = QuestWarning.resolve(graph, name);
 			if (quest == null || !quest.name().equalsIgnoreCase(selected))
 			{
-				warn(quest, graph, account);
+				if (resolved == null)
+				{
+					resolved = account.get();
+				}
+				warn(quest, graph, resolved);
 			}
 		}
 	}

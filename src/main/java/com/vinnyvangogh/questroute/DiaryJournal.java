@@ -6,6 +6,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 
 /**
  * Groups the plugin's own bundled diary tasks into Area &gt; Tier &gt; Task,
@@ -23,19 +27,12 @@ final class DiaryJournal
 	}
 
 	/** One task in the list. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@RequiredArgsConstructor
 	static final class Entry
 	{
 		private final QuestGraph.DiaryTask task;
-
-		Entry(QuestGraph.DiaryTask task)
-		{
-			this.task = task;
-		}
-
-		QuestGraph.DiaryTask task()
-		{
-			return task;
-		}
 
 		/** Whether the plugin's own graph knows no place for this task. */
 		boolean locationUnknown()
@@ -45,49 +42,23 @@ final class DiaryJournal
 	}
 
 	/** One tier's tasks, in the diary's own ordinal order. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@RequiredArgsConstructor
 	static final class Tier
 	{
 		private final String name;
 		private final List<Entry> entries;
-
-		Tier(String name, List<Entry> entries)
-		{
-			this.name = name;
-			this.entries = entries;
-		}
-
-		String name()
-		{
-			return name;
-		}
-
-		List<Entry> entries()
-		{
-			return entries;
-		}
 	}
 
 	/** One diary area's tiers, ranked Easy/Medium/Hard/Elite first. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@RequiredArgsConstructor
 	static final class Area
 	{
 		private final String name;
 		private final List<Tier> tiers;
-
-		Area(String name, List<Tier> tiers)
-		{
-			this.name = name;
-			this.tiers = tiers;
-		}
-
-		String name()
-		{
-			return name;
-		}
-
-		List<Tier> tiers()
-		{
-			return tiers;
-		}
 	}
 
 	/**

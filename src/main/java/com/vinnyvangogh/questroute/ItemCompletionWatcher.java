@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 
 /**
  * Notices the moment an outstanding item stops being outstanding.
@@ -32,34 +36,14 @@ class ItemCompletionWatcher
 	private boolean bankSeenBefore;
 
 	/** One item that has just gone from short to fully held. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@RequiredArgsConstructor
 	static class Completion
 	{
 		private final String itemName;
 		private final int required;
 		private final String quests;
-
-		Completion(String itemName, int required, String quests)
-		{
-			this.itemName = itemName;
-			this.required = required;
-			this.quests = quests;
-		}
-
-		String itemName()
-		{
-			return itemName;
-		}
-
-		int required()
-		{
-			return required;
-		}
-
-		/** The quests wanting it, already phrased -- see QuestItems.phrase. */
-		String quests()
-		{
-			return quests;
-		}
 
 		/**
 		 * The words before the highlighted item: "you now have all " when a

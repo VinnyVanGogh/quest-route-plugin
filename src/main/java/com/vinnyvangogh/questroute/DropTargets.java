@@ -6,6 +6,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 
 /**
  * Which NPCs and objects in the scene are worth outlining, because they are
@@ -38,36 +42,14 @@ final class DropTargets
 	}
 
 	/** One source worth outlining, and what it gives. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@RequiredArgsConstructor
 	static final class Target
 	{
 		private final String sourceName;
 		private final String itemName;
 		private final long outstanding;
-
-		Target(String sourceName, String itemName, long outstanding)
-		{
-			this.sourceName = sourceName;
-			this.itemName = itemName;
-			this.outstanding = outstanding;
-		}
-
-		/** The NPC or object's name as the wiki gives it, e.g. "Imp". */
-		String sourceName()
-		{
-			return sourceName;
-		}
-
-		/** The item still needed, e.g. "White bead". */
-		String itemName()
-		{
-			return itemName;
-		}
-
-		/** How many more are needed; always above zero. */
-		long outstanding()
-		{
-			return outstanding;
-		}
 
 		/** The text drawn beside the outline: "drops White bead". */
 		String label()

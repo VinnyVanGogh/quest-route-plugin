@@ -2,6 +2,7 @@ package com.vinnyvangogh.questroute;
 
 import java.util.Collections;
 import java.util.List;
+import lombok.EqualsAndHashCode;
 
 /**
  * The result of a max-hit calculation, in exactly one of two shapes: a
@@ -13,6 +14,7 @@ import java.util.List;
  * fabricated number is worse than an explicit "not modelled", per this
  * project's own no-fabricated-data rule.
  */
+@EqualsAndHashCode(doNotUseGetters = true)
 public final class MaxHitResult
 {
 	private final boolean known;
