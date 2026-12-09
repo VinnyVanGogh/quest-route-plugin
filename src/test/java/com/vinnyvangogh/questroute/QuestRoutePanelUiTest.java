@@ -259,10 +259,10 @@ public class QuestRoutePanelUiTest
 		SkillPlan probePlan = SkillPlan.of(graph, probe, new QuestClassifier(graph, probe), "Attack", 65);
 		long questXp = probePlan.readyXp() + probePlan.laterXp();
 		assertTrue("Attack should have reachable quest XP for this test", questXp > 0);
-		long targetXp = XpTable.xpFor(65);
-		long safeCeiling = targetXp - questXp;
+		long safeLimit = BuildRule.safeLimit(65, BuildRule.DEFAULT_XP_BUFFER);
+		long safeCeiling = safeLimit - questXp;
 
-		// Start well under budget, then move to amber (within 10%), then over budget via live XP updates.
+		// Start well under budget, then move to amber (within buffer 2,000), then over budget via live XP updates.
 		AtomicReference<Long> liveAttackXp = new AtomicReference<>(XpTable.xpFor(60));
 		QuestRoutePanel panel = BuildRulesEditorTest.newTestPanel(null, (skill, target) ->
 		{
@@ -272,7 +272,8 @@ public class QuestRoutePanelUiTest
 			lvls.put("Attack", XpTable.levelFor(cur));
 			xps.put("Attack", cur);
 			PlayerState state = new PlayerState(lvls, xps, new HashSet<>(), rules);
-			return SkillPlan.of(graph, state, new QuestClassifier(graph, state), skill, target);
+			return SkillPlan.of(graph, state, new QuestClassifier(graph, state), skill, target,
+				BuildRule.DEFAULT_XP_BUFFER);
 		});
 		// Wait for constructor's showLoggedOut() on EDT before inspecting controls.
 		SwingUtilities.invokeAndWait(() -> {});
@@ -304,8 +305,8 @@ public class QuestRoutePanelUiTest
 		assertFalse("well under budget must not show amber near-limit warning",
 			anyLabelContains(skillsTabBody, "Near safe-to-train limit"));
 
-		// Push live XP into amber zone (92% of safe ceiling).
-		long amberXp = Math.round(safeCeiling * 0.92);
+		// Push live XP into amber zone (within buffer 2,000 of safeCeiling).
+		long amberXp = safeCeiling - 1_500L;
 		int amberLevel = XpTable.levelFor(amberXp);
 		liveAttackXp.set(amberXp);
 		Map<Skill, Integer> lvAmber = new EnumMap<>(Skill.class);
@@ -314,11 +315,11 @@ public class QuestRoutePanelUiTest
 		xAmber.put(Skill.ATTACK, (int) amberXp);
 		panel.update(combatStats(amberLevel, 1), SkillXp.of(lvAmber, xAmber), rules, null, null, null, null, null);
 		SwingUtilities.invokeAndWait(() -> {});
-		assertTrue("92% of budget must show amber near-limit warning",
+		assertTrue("within buffer of safe ceiling must show amber near-limit warning",
 			anyLabelContains(skillsTabBody, "Near safe-to-train limit for 65."));
 
-		// Now push live XP past the safe ceiling (but still below level 65 so not yet locked -> RED).
-		long overXp = Math.min(targetXp - 100, safeCeiling + 2_000);
+		// Now push live XP past the safe ceiling (but still below safeLimit so not yet locked -> RED).
+		long overXp = Math.min(safeLimit - 100, safeCeiling + 2_000);
 		int overLevel = XpTable.levelFor(overXp);
 		liveAttackXp.set(overXp);
 		CombatStats stats2 = combatStats(overLevel, 1);
@@ -346,6 +347,56 @@ public class QuestRoutePanelUiTest
 			}
 		}
 		assertTrue("past-target warning must be coloured red (PROGRESS_ERROR_COLOR)", hasRedWarning);
+	}
+
+	@Test
+	public void skillsTabShowsSafeToTrainAtCapLevelWhenBufferXpRemains() throws Exception
+	{
+		QuestGraph graph = QuestGraph.load(GSON);
+		java.util.Set<String> done = new HashSet<>();
+		for (QuestGraph.Quest q : graph.quests())
+		{
+			for (QuestGraph.Reward r : q.rewards())
+			{
+				if ("Attack".equalsIgnoreCase(r.skill()))
+				{
+					done.add(q.name());
+				}
+			}
+		}
+		List<BuildRule> rules = Collections.singletonList(
+			BuildRule.local("Attack", BuildRule.HARD_CAP, 65, ""));
+		Map<String, Integer> lvls = new HashMap<>();
+		lvls.put("Attack", 65);
+		Map<String, Long> xps = new HashMap<>();
+		xps.put("Attack", 481_854L);
+		PlayerState account = new PlayerState(lvls, xps, done, rules);
+
+		QuestRoutePanel panel = BuildRulesEditorTest.newTestPanel(null,
+			(skill, target) -> SkillPlan.of(graph, account, new QuestClassifier(graph, account),
+				skill, target, BuildRule.DEFAULT_XP_BUFFER));
+		SwingUtilities.invokeAndWait(() -> {});
+
+		Map<Skill, Integer> sLv = new EnumMap<>(Skill.class);
+		Map<Skill, Integer> sXp = new EnumMap<>(Skill.class);
+		sLv.put(Skill.ATTACK, 65);
+		sXp.put(Skill.ATTACK, 481_854);
+		panel.update(combatStats(65, 1), SkillXp.of(sLv, sXp), rules, null, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+
+		JComboBox<String> skillChoice = findSkillChoice(panel);
+		JPanel skillsTabBody = (JPanel) skillChoice.getParent();
+		JSpinner targetSpinner = findAll(skillsTabBody, JSpinner.class).get(0);
+		SwingUtilities.invokeAndWait(() ->
+		{
+			skillChoice.setSelectedItem("Attack");
+			targetSpinner.setValue(65);
+		});
+
+		assertTrue("level 65 Attack with 12.4k safe XP should show Safe to train",
+			anyLabelContains(skillsTabBody, "Safe to train"));
+		assertTrue("level 65 Attack at 481,854 XP should display 12.4k safe XP",
+			anyLabelContains(skillsTabBody, "12.4k"));
 	}
 
 	private static class FakeVitalsPlugin

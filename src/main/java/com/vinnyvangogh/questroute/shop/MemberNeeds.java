@@ -5,6 +5,9 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 
 /**
  * One member, reduced to what a shopping list needs: what they still need,
@@ -14,10 +17,13 @@ import java.util.Map;
  * Quest Route from its party message and quest graph, a Group Ironman plugin
  * from its own sync. Nothing in here knows where the numbers came from.
  */
+@Getter
+@Accessors(fluent = true)
 public final class MemberNeeds
 {
 	private final String name;
 	private final AccountKind kind;
+	@Getter(AccessLevel.NONE)
 	private final Map<String, Long> held;
 	private final boolean bankSeen;
 	private final boolean stale;
@@ -53,34 +59,9 @@ public final class MemberNeeds
 		return out;
 	}
 
-	public String name()
-	{
-		return name;
-	}
-
-	public AccountKind kind()
-	{
-		return kind;
-	}
-
 	public boolean itemsKnown()
 	{
 		return held != null;
-	}
-
-	public boolean bankSeen()
-	{
-		return bankSeen;
-	}
-
-	public boolean stale()
-	{
-		return stale;
-	}
-
-	public List<ItemNeed> needs()
-	{
-		return needs;
 	}
 
 	/** This member's count of one item; 0 when not held or not shared. */

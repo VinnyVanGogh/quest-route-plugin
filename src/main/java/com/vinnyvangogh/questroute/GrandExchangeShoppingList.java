@@ -4,6 +4,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 
 /**
  * The flat, ordered buy list for an account that has a Grand Exchange, built
@@ -116,6 +122,9 @@ final class GrandExchangeShoppingList
 	}
 
 	/** One line of the list: an item, how many more to buy, whether it is on offer, and whether it can be bought here at all. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@AllArgsConstructor(access = AccessLevel.PACKAGE)
 	static final class Line
 	{
 		private final String name;
@@ -123,7 +132,7 @@ final class GrandExchangeShoppingList
 		private final long outstanding;
 		private final GrandExchangeOffers.Order order;
 		private final Availability availability;
-		private final java.util.List<String> notes;
+		private final List<String> notes;
 		private final boolean recommended;
 
 		Line(String name, int itemId, long outstanding)
@@ -143,82 +152,21 @@ final class GrandExchangeShoppingList
 		}
 
 		Line(String name, int itemId, long outstanding, GrandExchangeOffers.Order order,
-			Availability availability, java.util.List<String> notes)
+			Availability availability, List<String> notes)
 		{
 			this(name, itemId, outstanding, order, availability, notes, false);
 		}
 
-		Line(String name, int itemId, long outstanding, GrandExchangeOffers.Order order,
-			Availability availability, java.util.List<String> notes, boolean recommended)
+		List<String> notes()
 		{
-			this.notes = notes;
-			this.name = name;
-			this.itemId = itemId;
-			this.outstanding = outstanding;
-			this.order = order;
-			this.availability = availability;
-			this.recommended = recommended;
+			return notes == null ? Collections.emptyList() : notes;
 		}
 
-		boolean recommended()
-		{
-			return recommended;
-		}
-
-		String name()
-		{
-			return name;
-		}
-
-		/** The game's own item id, or 0 when questpath holds none -- see {@link QuestItems.Total#itemId()}. */
-		int itemId()
-		{
-			return itemId;
-		}
-
-		/** How many more to buy. Always positive -- a satisfied total never becomes a line. */
-		long outstanding()
-		{
-			return outstanding;
-		}
-
-		/**
-		 * The live buy offer already covering this item, or null when there
-		 * is none -- see {@link GrandExchangeOffers} for what counts as live,
-		 * and why a cancelled offer stops counting immediately rather than
-		 * once its collection box is emptied.
-		 */
-		GrandExchangeOffers.Order order()
-		{
-			return order;
-		}
-
-		/**
-		 * The wiki's own caveats for this item, verbatim.
-		 *
-		 * <p>This is the surface they were missing from. The Knight's Sword
-		 * asks for "2 or 4 iron bars (4 if you want your own blurite sword)";
-		 * the list said two and the player, an ironman who wanted the second
-		 * sword, found out only after buying.
-		 */
-		java.util.List<String> notes()
-		{
-			return notes == null ? java.util.Collections.emptyList() : notes;
-		}
-
-		/** Whether one of the eight slots is already buying this. */
 		boolean queued()
 		{
 			return order != null;
 		}
 
-		/** Whether this can be bought at a Grand Exchange counter at all -- see {@link Availability}. */
-		Availability availability()
-		{
-			return availability;
-		}
-
-		/** Shorthand for the only case a buy list may suggest. */
 		boolean buyable()
 		{
 			return availability == Availability.BUYABLE;
@@ -375,121 +323,50 @@ final class GrandExchangeShoppingList
 		return left.get(0);
 	}
 
-	/** Every line that is a recommended item rather than required. */
+	private static List<Line> filter(List<Line> lines, Predicate<Line> keep)
+	{
+		if (lines == null)
+		{
+			return Collections.emptyList();
+		}
+		List<Line> out = new ArrayList<>();
+		for (Line line : lines)
+		{
+			if (keep.test(line))
+			{
+				out.add(line);
+			}
+		}
+		return out;
+	}
+
 	static List<Line> recommended(List<Line> lines)
 	{
-		if (lines == null)
-		{
-			return Collections.emptyList();
-		}
-		List<Line> out = new ArrayList<>();
-		for (Line line : lines)
-		{
-			if (line.recommended())
-			{
-				out.add(line);
-			}
-		}
-		return out;
+		return filter(lines, Line::recommended);
 	}
 
-	/** The lines whose item is, or is not, in {@code itemIds}. */
-	static List<Line> having(List<Line> lines, java.util.Set<Integer> itemIds, boolean in)
+	static List<Line> having(List<Line> lines, Set<Integer> itemIds, boolean in)
 	{
-		List<Line> out = new ArrayList<>();
-		for (Line line : lines)
-		{
-			if (itemIds.contains(line.itemId()) == in)
-			{
-				out.add(line);
-			}
-		}
-		return out;
+		return filter(lines, line -> itemIds.contains(line.itemId()) == in);
 	}
 
-	/** Every line that is required. */
 	static List<Line> required(List<Line> lines)
 	{
-		if (lines == null)
-		{
-			return Collections.emptyList();
-		}
-		List<Line> out = new ArrayList<>();
-		for (Line line : lines)
-		{
-			if (!line.recommended())
-			{
-				out.add(line);
-			}
-		}
-		return out;
+		return filter(lines, line -> !line.recommended());
 	}
 
-	/** Every line already on offer, in the list's own order. */
 	static List<Line> queued(List<Line> lines)
 	{
-		if (lines == null)
-		{
-			return Collections.emptyList();
-		}
-		List<Line> out = new ArrayList<>();
-		for (Line line : lines)
-		{
-			if (line.queued())
-			{
-				out.add(line);
-			}
-		}
-		return out;
+		return filter(lines, Line::queued);
 	}
 
-	/**
-	 * Every line still to buy here, in the list's own order -- {@link #next}
-	 * included, as its head.
-	 *
-	 * <p>Not on offer, and actually sold at a Grand Exchange. A line failing
-	 * either test is on {@link #unbuyable} instead.
-	 */
 	static List<Line> left(List<Line> lines)
 	{
-		if (lines == null)
-		{
-			return Collections.emptyList();
-		}
-		List<Line> out = new ArrayList<>();
-		for (Line line : lines)
-		{
-			if (!line.queued() && line.buyable())
-			{
-				out.add(line);
-			}
-		}
-		return out;
+		return filter(lines, line -> !line.queued() && line.buyable());
 	}
 
-	/**
-	 * Everything outstanding that a Grand Exchange cannot supply to this
-	 * account right now -- see {@link Availability} for the ways a line
-	 * lands here and why none of them is merged into another.
-	 *
-	 * <p>Listed rather than dropped. These are still things the account
-	 * needs; they just come from somewhere else, and a buy list that silently
-	 * shortened itself would leave the player believing the trip was over.
-	 */
 	static List<Line> unbuyable(List<Line> lines)
 	{
-		if (lines == null)
-		{
-			return Collections.emptyList();
-		}
-		List<Line> out = new ArrayList<>();
-		for (Line line : lines)
-		{
-			if (!line.queued() && !line.buyable())
-			{
-				out.add(line);
-			}
-		}
-		return out;
+		return filter(lines, line -> !line.queued() && !line.buyable());
 	}
 }

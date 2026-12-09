@@ -6,6 +6,10 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import net.runelite.api.coords.WorldPoint;
 
 /**
@@ -40,38 +44,17 @@ final class ShopRouteStops
 	 * the one the player is walking to right now rather than merely one of
 	 * the next few.
 	 */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@AllArgsConstructor(access = AccessLevel.PACKAGE)
 	static final class Stop
 	{
 		private final QuestItems.Total total;
 		private final boolean current;
-
-		Stop(QuestItems.Total total, boolean current)
-		{
-			this.total = total;
-			this.current = current;
-		}
-
-		/** The shortfall this stop is about. */
-		QuestItems.Total total()
-		{
-			return total;
-		}
-
-		/**
-		 * Whether this is the very next stop -- the first unsatisfied,
-		 * unskipped total in shopping-priority order -- rather than one of
-		 * the ones after it.
-		 */
-		boolean current()
-		{
-			return current;
-		}
 	}
 
-	/**
-	 * A shop this plugin can actually route to: its name, its tile, and how
-	 * many other placeable shops also sell the same item.
-	 */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static final class Destination
 	{
 		/** What happens on arrival. */
@@ -115,106 +98,27 @@ final class ShopRouteStops
 			this.makeText = makeText == null ? "" : makeText;
 		}
 
-		/** The same place, now named as the stop for one ingredient of a make. */
 		Destination forIngredient(String name)
 		{
-			// The innermost ingredient wins: for a nested make, the thing to
-			// pick up here is the deepest one, not the item it ends up in.
 			return ingredient.isEmpty()
 				? new Destination(shopName, point, alternatives, kind, candidates, name, makeText).inArea(area)
 				: this;
 		}
 
-		/** The same stop, filed under a town or area from the bundled shop data. */
 		Destination inArea(String town)
 		{
 			this.area = town == null ? "" : town;
 			return this;
 		}
 
-		/** The town or area the shop is in, or empty when the data carries none. */
-		String area()
-		{
-			return area;
-		}
-
-		/** "Shop name (Town/area)", or the bare name when no area is known. */
 		String label()
 		{
 			return kind == Kind.SHOP ? ShopPlaces.label(shopName, area) : shopName;
 		}
 
-		Kind kind()
-		{
-			return kind;
-		}
-
-		/**
-		 * Every placeable tile for this leg -- the chosen one and its
-		 * alternatives -- which is what Shortest Path is handed.
-		 */
-		List<WorldPoint> candidates()
-		{
-			return candidates;
-		}
-
-		/**
-		 * The ingredient this stop is for when the item itself is made -- the
-		 * Bucket of sand on the way to Molten glass -- or empty when the stop
-		 * is for the item itself.
-		 */
-		String ingredient()
-		{
-			return ingredient;
-		}
-
-		/** "use Bucket of sand + Soda ash" at a facility; empty elsewhere. */
-		String makeText()
-		{
-			return makeText;
-		}
-
-		/**
-		 * Whether this is somewhere to kill something rather than somewhere
-		 * to buy something.
-		 *
-		 * <p>Worth distinguishing in the label and nowhere else: the trip is
-		 * the same walk either way, but "-> General store" and "-> kill Giant
-		 * bat" want very different things once you arrive, and a player
-		 * reading the first while facing the second has been told the wrong
-		 * thing.
-		 */
 		boolean monster()
 		{
 			return kind == Kind.MONSTER;
-		}
-
-		/** The shop's name, as the wiki spells it. */
-		String shopName()
-		{
-			return shopName;
-		}
-
-		/** Where it is. */
-		WorldPoint point()
-		{
-			return point;
-		}
-
-		/**
-		 * How many other placeable shops sell this same item -- zero when
-		 * this is the only one.
-		 *
-		 * <p>Not decoration. Every one of them is handed to Shortest Path,
-		 * which picks between them by real path distance rather than the
-		 * straight line this class measures, so with alternatives on the
-		 * table the named shop is this plugin's best guess and not a
-		 * certainty. Saying how many others exist is what keeps the label
-		 * from overclaiming.
-		 */
-		int alternatives()
-		{
-			return alternatives;
 		}
 	}
 

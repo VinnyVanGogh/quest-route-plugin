@@ -6,6 +6,9 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 
 /**
  * Everything standing between the account and one quest, all the way down.
@@ -24,9 +27,13 @@ import java.util.Set;
  *
  * <p>Pure. Graph, account and classifier in; two lists out.
  */
+@Getter(AccessLevel.PACKAGE)
+@Accessors(fluent = true)
 class QuestBlockers
 {
 	/** One skill the account is short on, and by how much. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class Gap
 	{
 		private final String skill;
@@ -44,54 +51,6 @@ class QuestBlockers
 			this.boost = boost == null ? Boosts.NONE : boost;
 		}
 
-		String skill()
-		{
-			return skill;
-		}
-
-		int have()
-		{
-			return have;
-		}
-
-		int need()
-		{
-			return need;
-		}
-
-		/**
-		 * Whether the wiki permits a boost for this requirement.
-		 *
-		 * Permission only, and that is the distinction the old code missed.
-		 * Some quests refuse boosted levels outright; this is that flag, and
-		 * on its own it says nothing about whether anything reaches.
-		 */
-		boolean boostable()
-		{
-			return boostable;
-		}
-
-		/**
-		 * The best boost available for this skill at the level held, enough
-		 * or not.
-		 *
-		 * Reported even when it falls short, because "the best you can drink
-		 * is +3 and you are 9 down" is a more useful sentence than "not
-		 * boostable" -- it names the item and says how close it gets.
-		 */
-		Boosts.Best boost()
-		{
-			return boost;
-		}
-
-		/**
-		 * Whether a boost actually closes this gap at the level held.
-		 *
-		 * Both halves. The requirement has to permit a boost, and something
-		 * drinkable has to reach. Before this only the first was checked, and
-		 * a nine-level Cooking shortfall was reported as covered by a boost
-		 * that exists at no level.
-		 */
 		boolean covered()
 		{
 			return boostable && boost.levels() >= shortfall();
@@ -107,6 +66,7 @@ class QuestBlockers
 	private final List<Gap> skills = new ArrayList<>();
 
 	/** The boost table, so a gap can say what would actually close it. */
+	@Getter(AccessLevel.NONE)
 	private Boosts boosts = new Boosts(null);
 
 	private QuestBlockers()
@@ -184,23 +144,6 @@ class QuestBlockers
 						boosts.bestFor(requirement.skill(), have)));
 			}
 		}
-	}
-
-	/**
-	 * Prerequisite quests still to do, deepest first.
-	 *
-	 * Excludes the quest itself: it is the thing being asked about, not part
-	 * of its own cost.
-	 */
-	List<String> quests()
-	{
-		return quests;
-	}
-
-	/** Levels still to reach, across the quest and everything under it. */
-	List<Gap> skills()
-	{
-		return skills;
 	}
 
 	boolean isEmpty()

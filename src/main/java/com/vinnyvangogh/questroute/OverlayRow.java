@@ -39,6 +39,12 @@ abstract class OverlayRow
 		return "";
 	}
 
+	/** Accent/value colour carried by this row, if any (for tests). */
+	Color accentColor()
+	{
+		return null;
+	}
+
 	/**
 	 * The narrowest this row can be drawn without losing meaning. The panel
 	 * takes the widest of these, so a row that genuinely needs room gets it.
@@ -288,7 +294,35 @@ abstract class OverlayRow
 		}
 	}
 
-	private static final class Line extends OverlayRow
+	private abstract static class KeyValueRow extends OverlayRow
+	{
+		final String left;
+		final String right;
+		final Color leftColor;
+		final Color rightColor;
+
+		KeyValueRow(String left, String right, Color leftColor, Color rightColor)
+		{
+			this.left = left;
+			this.right = right;
+			this.leftColor = leftColor;
+			this.rightColor = rightColor;
+		}
+
+		@Override
+		String text()
+		{
+			return right == null || right.isEmpty() ? left : left + "  " + right;
+		}
+
+		@Override
+		Color accentColor()
+		{
+			return rightColor;
+		}
+	}
+
+	private static final class Line extends KeyValueRow
 	{
 		@Override
 		boolean isColumnisable()
@@ -296,17 +330,9 @@ abstract class OverlayRow
 			return true;
 		}
 
-		private final String left;
-		private final String right;
-		private final Color leftColor;
-		private final Color rightColor;
-
 		private Line(String left, String right, Color leftColor, Color rightColor)
 		{
-			this.left = left;
-			this.right = right;
-			this.leftColor = leftColor;
-			this.rightColor = rightColor;
+			super(left, right, leftColor, rightColor);
 		}
 
 		@Override
@@ -418,6 +444,18 @@ abstract class OverlayRow
 			this.caption = caption;
 			this.fraction = fraction;
 			this.color = color;
+		}
+
+		@Override
+		String text()
+		{
+			return caption == null || caption.isEmpty() ? label : label + "  " + caption;
+		}
+
+		@Override
+		Color accentColor()
+		{
+			return color;
 		}
 
 		@Override
@@ -549,21 +587,14 @@ abstract class OverlayRow
 		}
 	}
 
-	private static final class SkillLine extends OverlayRow
+	private static final class SkillLine extends KeyValueRow
 	{
 		private final Skill skill;
-		private final String left;
-		private final String right;
-		private final Color leftColor;
-		private final Color rightColor;
 
 		private SkillLine(Skill skill, String left, String right, Color leftColor, Color rightColor)
 		{
+			super(left, right, leftColor, rightColor);
 			this.skill = skill;
-			this.left = left;
-			this.right = right;
-			this.leftColor = leftColor;
-			this.rightColor = rightColor;
 		}
 
 		@Override
@@ -581,7 +612,7 @@ abstract class OverlayRow
 		{
 			int rowHeight = height(g, ctx, width);
 			int textX = x;
-			if (ctx.mode().showsIcons())
+			if (ctx.mode().showsIcons() && ctx.icons() != null)
 			{
 				BufferedImage image = ctx.icons().skill(skill);
 				if (image != null)
