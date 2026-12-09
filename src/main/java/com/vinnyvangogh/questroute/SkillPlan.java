@@ -83,6 +83,9 @@ class SkillPlan
 	private int cappedAt = -1;
 	private String lock;
 	private boolean budgeted;
+	private boolean hardCap;
+	private long safeLimit = -1L;
+	private int xpBuffer = BuildRule.DEFAULT_XP_BUFFER;
 
 	private SkillPlan(String skill, int currentLevel, long currentXp, int targetLevel)
 	{
@@ -103,13 +106,21 @@ class SkillPlan
 	static SkillPlan of(QuestGraph graph, PlayerState account, QuestClassifier classifier,
 		String skill, int targetLevel)
 	{
+		return of(graph, account, classifier, skill, targetLevel, BuildRule.DEFAULT_XP_BUFFER);
+	}
+
+	static SkillPlan of(QuestGraph graph, PlayerState account, QuestClassifier classifier,
+		String skill, int targetLevel, int xpBuffer)
+	{
 		long currentXp = account.experienceIn(skill);
 		SkillPlan plan = new SkillPlan(skill, account.levelIn(skill), currentXp, targetLevel);
 		BuildRule rule = account.ruleFor(skill);
 		plan.cappedAt = capFor(rule);
-		plan.lock = lockReasonFor(skill, plan.currentLevel, rule);
-		plan.budgeted = rule != null && rule.hasValue()
-			&& (BuildRule.HARD_CAP.equals(rule.type()) || BuildRule.GOAL.equals(rule.type()));
+		plan.hardCap = rule != null && BuildRule.HARD_CAP.equals(rule.type()) && rule.hasValue();
+		plan.xpBuffer = plan.hardCap ? rule.effectiveBuffer(xpBuffer) : Math.max(0, xpBuffer);
+		plan.safeLimit = plan.hardCap ? BuildRule.safeLimit(rule.value(), plan.xpBuffer) : -1L;
+		plan.lock = lockReasonFor(skill, plan.currentLevel, currentXp, rule, xpBuffer);
+		plan.budgeted = plan.hardCap || (rule != null && rule.hasValue() && BuildRule.GOAL.equals(rule.type()));
 
 		for (QuestGraph.Quest quest : graph.quests())
 		{
@@ -178,6 +189,11 @@ class SkillPlan
 	/** Short lock text when the build closes this skill to further XP, or null if trainable. */
 	static String lockReasonFor(String skill, int lvl, BuildRule r)
 	{
+		return lockReasonFor(skill, lvl, XpTable.xpFor(lvl), r, BuildRule.DEFAULT_XP_BUFFER);
+	}
+
+	static String lockReasonFor(String skill, int lvl, long curXp, BuildRule r, int xpBuffer)
+	{
 		if (r == null)
 		{
 			return null;
@@ -187,6 +203,7 @@ class SkillPlan
 			return skill + ": no XP ever";
 		}
 		return BuildRule.HARD_CAP.equals(r.type()) && r.hasValue() && lvl >= r.value()
+			&& curXp >= r.safeLimit(xpBuffer)
 			? skill + ": capped at " + r.value() : null;
 	}
 
@@ -219,12 +236,28 @@ class SkillPlan
 
 	long safeToTrainXp()
 	{
+		if (locked())
+		{
+			return 0L;
+		}
+		if (hardCap)
+		{
+			return safeToTrainBudget(safeLimit, currentXp, readyXp() + laterXp());
+		}
 		return reached() ? 0L : safeToTrainBudget(XpTable.xpFor(targetLevel), currentXp, readyXp() + laterXp());
 	}
 
 	BudgetState budgetState()
 	{
-		return locked() || reached() ? BudgetState.NONE
+		if (locked())
+		{
+			return BudgetState.NONE;
+		}
+		if (hardCap)
+		{
+			return BuildRule.capState(safeLimit - currentXp - readyXp() - laterXp(), xpBuffer);
+		}
+		return reached() ? BudgetState.NONE
 			: budgetState(XpTable.xpFor(targetLevel), currentXp, readyXp() + laterXp(), budgeted);
 	}
 

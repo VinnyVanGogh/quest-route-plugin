@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import net.runelite.api.Skill;
 
 /**
  * Reads, writes and edits the player's own build rules as a JSON string.
@@ -108,9 +109,14 @@ final class BuildRuleCodec
 	 */
 	static List<BuildRule> set(List<BuildRule> rules, String skill, String type, int value, String note)
 	{
+		return set(rules, skill, type, value, note, null);
+	}
+
+	static List<BuildRule> set(List<BuildRule> rules, String skill, String type, int value, String note, Integer buffer)
+	{
 		List<BuildRule> out = new ArrayList<>();
 		boolean replaced = false;
-		BuildRule fresh = BuildRule.local(skill, type, takesValue(type) ? value : 0, note);
+		BuildRule fresh = BuildRule.local(skill, type, takesValue(type) ? value : 0, note, buffer);
 
 		for (BuildRule rule : rules)
 		{
@@ -129,6 +135,149 @@ final class BuildRuleCodec
 			out.add(fresh);
 		}
 		return out;
+	}
+
+	/**
+	 * Parses Build Guard rule text (RUNELITE-506 contract), one {@code Skill: limit}
+	 * per line or comma, with optional {@code buffer N} override on caps.
+	 */
+	static List<BuildRule> parseText(String text)
+	{
+		List<BuildRule> out = new ArrayList<>();
+		scanText(text, out, null);
+		return out;
+	}
+
+	static List<String> textProblems(String text)
+	{
+		List<String> out = new ArrayList<>();
+		scanText(text, null, out);
+		return out;
+	}
+
+	private static void scanText(String text, List<BuildRule> rules, List<String> probs)
+	{
+		if (text == null)
+		{
+			return;
+		}
+		for (String piece : text.split("[,\\n\\r]"))
+		{
+			String e = piece.trim();
+			if (e.isEmpty())
+			{
+				continue;
+			}
+			int colon = e.indexOf(':');
+			if (colon < 0)
+			{
+				addProb(probs, e, "expected \"Skill: limit\"");
+				continue;
+			}
+			String sk = findSkill(e.substring(0, colon).trim());
+			if (sk == null)
+			{
+				addProb(probs, e, "unknown skill");
+				continue;
+			}
+			String lim = e.substring(colon + 1).trim().toLowerCase(Locale.ROOT);
+			String base = lim, bufText = null;
+			int bi = lim.indexOf(" buffer");
+			if (bi >= 0 && (bi + 7 == lim.length() || Character.isWhitespace(lim.charAt(bi + 7))))
+			{
+				base = lim.substring(0, bi).trim();
+				bufText = lim.substring(bi + 7).trim();
+			}
+			String type;
+			int val = 0;
+			Integer buf = null;
+			if (base.equals("none") || base.equals("no xp") || base.equals("noxp"))
+			{
+				type = BuildRule.NO_XP;
+			}
+			else
+			{
+				if (bufText != null)
+				{
+					buf = parseNonNeg(bufText);
+					if (buf == null)
+					{
+						addProb(probs, e, "expected non-negative buffer XP");
+						continue;
+					}
+				}
+				if (base.equals("soft"))
+				{
+					type = BuildRule.SOFT_CAP;
+					buf = null;
+				}
+				else if (base.startsWith("goal"))
+				{
+					type = BuildRule.GOAL;
+					val = parseLevel(base.substring(4).trim());
+					buf = null;
+				}
+				else
+				{
+					type = BuildRule.HARD_CAP;
+					val = parseLevel(base.startsWith("cap") ? base.substring(3).trim() : base);
+				}
+				if (takesValue(type) && val < 1)
+				{
+					addProb(probs, e, "expected level 1-99, \"none\", \"soft\" or \"goal N\"");
+					continue;
+				}
+			}
+			if (rules != null)
+			{
+				List<BuildRule> next = set(rules, sk, type, val, "", buf);
+				rules.clear();
+				rules.addAll(next);
+			}
+		}
+	}
+
+	private static void addProb(List<String> probs, String entry, String msg)
+	{
+		if (probs != null)
+		{
+			probs.add("\"" + entry + "\": " + msg);
+		}
+	}
+
+	private static String findSkill(String name)
+	{
+		for (Skill s : Skill.values())
+		{
+			if (s != Skill.OVERALL && s.getName().equalsIgnoreCase(name))
+			{
+				return s.getName();
+			}
+		}
+		return null;
+	}
+
+	private static int parseLevel(String s)
+	{
+		Integer v = parseNonNeg(s);
+		return v != null && v >= 1 && v <= 99 ? v : -1;
+	}
+
+	private static Integer parseNonNeg(String s)
+	{
+		if (s == null || s.isEmpty())
+		{
+			return null;
+		}
+		try
+		{
+			int v = Integer.parseInt(s);
+			return v >= 0 ? v : null;
+		}
+		catch (NumberFormatException e)
+		{
+			return null;
+		}
 	}
 
 	/** Removes the rule on one skill, if there is one. */

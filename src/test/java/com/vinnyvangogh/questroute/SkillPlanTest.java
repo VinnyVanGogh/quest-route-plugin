@@ -278,4 +278,59 @@ public class SkillPlanTest
 			Collections.singletonList(BuildRule.local("Cooking", BuildRule.GOAL, 50, "")));
 		assertEquals(SkillPlan.BudgetState.NORMAL, plan(goalAccount, "Cooking", 50).budgetState());
 	}
+
+	@Test
+	public void hardCapUsesXpBufferBeforeNextLevelForSafeToTrainAndLock() throws Exception
+	{
+		QuestGraph graph = graph();
+		// Cap 65 Attack with default buffer 2,000 -> safe limit 494,254 (66 = 496,254).
+		// Complete all Attack-rewarding quests so questXp = 0 and safeToTrainXp equals direct safe XP.
+		java.util.Set<String> done = new HashSet<>();
+		for (QuestGraph.Quest q : graph.quests())
+		{
+			for (QuestGraph.Reward r : q.rewards())
+			{
+				if ("Attack".equalsIgnoreCase(r.skill()))
+				{
+					done.add(q.name());
+				}
+			}
+		}
+
+		BuildRule cap65 = BuildRule.local("Attack", BuildRule.HARD_CAP, 65, "");
+		Map<String, Integer> lv = new HashMap<>();
+		lv.put("Attack", 65);
+		Map<String, Long> xp = new HashMap<>();
+
+		// At 481,854 XP (level 65): 12,400 XP safe -> NOT locked, NORMAL state.
+		xp.put("Attack", 481_854L);
+		PlayerState safe = new PlayerState(lv, xp, done, Collections.singletonList(cap65));
+		SkillPlan safePlan = SkillPlan.of(graph, safe, new QuestClassifier(graph, safe), "Attack", 65, 2_000);
+		assertFalse("level 65 with 12.4k safe XP left is not locked", safePlan.locked());
+		assertEquals(12_400L, safePlan.safeToTrainXp());
+		assertEquals(SkillPlan.BudgetState.NORMAL, safePlan.budgetState());
+
+		// Within buffer (492,254 XP -> 2,000 left) -> AMBER.
+		xp.put("Attack", 492_254L);
+		PlayerState amber = new PlayerState(lv, xp, done, Collections.singletonList(cap65));
+		SkillPlan amberPlan = SkillPlan.of(graph, amber, new QuestClassifier(graph, amber), "Attack", 65, 2_000);
+		assertFalse(amberPlan.locked());
+		assertEquals(2_000L, amberPlan.safeToTrainXp());
+		assertEquals(SkillPlan.BudgetState.AMBER, amberPlan.budgetState());
+
+		// At safe limit (494,254 XP -> 0 left) -> LOCKED.
+		xp.put("Attack", 494_254L);
+		PlayerState atLimit = new PlayerState(lv, xp, done, Collections.singletonList(cap65));
+		SkillPlan atLimitPlan = SkillPlan.of(graph, atLimit, new QuestClassifier(graph, atLimit), "Attack", 65, 2_000);
+		assertTrue("at safe limit at cap level is locked", atLimitPlan.locked());
+		assertEquals(0L, atLimitPlan.safeToTrainXp());
+
+		// Per-rule override buffer 1500 -> limit 494,754 -> at 494,254 still 500 XP safe (AMBER).
+		BuildRule override = BuildRule.local("Attack", BuildRule.HARD_CAP, 65, "", 1_500);
+		PlayerState ovState = new PlayerState(lv, xp, done, Collections.singletonList(override));
+		SkillPlan ovPlan = SkillPlan.of(graph, ovState, new QuestClassifier(graph, ovState), "Attack", 65, 2_000);
+		assertFalse(ovPlan.locked());
+		assertEquals(500L, ovPlan.safeToTrainXp());
+		assertEquals(SkillPlan.BudgetState.AMBER, ovPlan.budgetState());
+	}
 }

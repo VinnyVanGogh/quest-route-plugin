@@ -96,9 +96,7 @@ class BuildRulesEditor extends JPanel
 			report(now, "Saved " + skill + ": " + label(type));
 			onChange.accept(now);
 		});
-		save.setToolTipText("Store this rule for this account. Replaces any rule already on"
-			+ " the same skill -- two rules on one skill is an ambiguity, not a richer"
-			+ " statement of intent.");
+		save.setToolTipText("Store this rule for this account (replaces any existing rule on this skill).");
 		JButton clear = button("Remove", e ->
 		{
 			String skill = String.valueOf(skillBox.getSelectedItem());

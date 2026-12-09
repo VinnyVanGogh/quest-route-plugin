@@ -665,8 +665,7 @@ class QuestRoutePanel extends PluginPanel
 		}
 		combo.setSelectedItem(config.questJournalFilter());
 		populatingJournalFilter = false;
-		styled(combo, "Quests: the quest route only. Diaries: the diary task list only."
-			+ " All: both. Diaries also hides the \"Next on your route\" overlay.");
+		styled(combo, "Quests, diaries, or both. Diaries hides the Next on your route overlay.");
 		combo.addActionListener(e ->
 		{
 			if (populatingJournalFilter)
@@ -1152,10 +1151,8 @@ class QuestRoutePanel extends PluginPanel
 		else
 		{
 			body.add(muted(view.sharing()
-				? "Sharing your quests, levels, build rules, route, account type and quest-item counts with"
-					+ " your party."
-				: "Not sharing. Your party sees nothing from you; turn on \"Share with my party\" in the"
-					+ " settings tab's Party section to let them plan with you."));
+				? "Sharing quests, levels, build rules, route and quest items with your party."
+				: "Not sharing. Turn on \"Share with my party\" in View -> Party."));
 			body.add(gap(6));
 			switch (view.state())
 			{
@@ -1163,8 +1160,7 @@ class QuestRoutePanel extends PluginPanel
 					body.add(muted("No quest graph is loaded, so nothing can be planned. The Quests tab says why."));
 					break;
 				case NOT_IN_PARTY:
-					body.add(muted("Not in a party. Join one with RuneLite's Party plugin; party members"
-						+ " running Quest Route with sharing on show up here."));
+					body.add(muted("Not in a party. Join one with RuneLite's Party plugin."));
 					break;
 				case LOADING:
 					body.add(muted("Waiting for the game to load your quest states."));
@@ -1419,8 +1415,7 @@ class QuestRoutePanel extends PluginPanel
 			body.add(muted("No quest anyone counts asks for an item this list can shop for."));
 			return;
 		}
-		body.add(muted("Counts each member's route, or every quest their build allows when they have none."
-			+ " Build-blocked quests never count."));
+		body.add(muted("Counts each member's route (excluding build-blocked quests)."));
 		groupShopFilters(body, list);
 
 		List<ShoppingRunList.Line> lines = list.filtered(groupShopQuest, groupShopMember, groupShopStillNeeded);
@@ -1843,9 +1838,7 @@ class QuestRoutePanel extends PluginPanel
 			lockedGearMessage = null;
 			lockedGearActions.lockCurrentGear.accept(trimmed);
 		});
-		button.setToolTipText("<html><body style='width:200px'>Snapshots the gear you are wearing"
-			+ " right now and saves it under a name. Only your live levels move after this --"
-			+ " the gear itself stays exactly as locked until you press this again.</body></html>");
+		button.setToolTipText("Snapshots your worn gear under a name; only your live levels move after.");
 		return button;
 	}
 
@@ -2192,7 +2185,7 @@ class QuestRoutePanel extends PluginPanel
 		}
 		else
 		{
-			panel.add(buildRulesBlock(stats, shown));
+			panel.add(buildRulesBlock(stats, lastXp, shown, config.xpBuffer()));
 		}
 
 		int hidden = rules.size() - shown.size();
@@ -2258,8 +2251,7 @@ class QuestRoutePanel extends PluginPanel
 	{
 		JCheckBox box = check("Show all rules", config.buildRulesShowAll(), Color.WHITE,
 			e -> onBuildRulesShowAllToggled(((JCheckBox) e.getSource()).isSelected()));
-		box.setToolTipText("Off shows only rules that would end the build."
-			+ " On also lists goals and soft caps, which only inform.");
+		box.setToolTipText("Off: blocking rules only. On: includes goals and soft caps.");
 		return box;
 	}
 
@@ -2595,8 +2587,7 @@ class QuestRoutePanel extends PluginPanel
 						((JCheckBox) e.getSource()).isSelected() ? TeleportForm.RUNES : TeleportForm.TABLET);
 					fillItemResults(lastItems);
 				});
-			runesBox.setToolTipText("Camelot: 5 air and 1 law per cast. Offered only when your Magic"
-				+ " level can cast the spell; otherwise the tablet stays listed.");
+			runesBox.setToolTipText("Uses cast runes when your Magic level can cast the teleport; otherwise tablets.");
 			panel.add(runesBox);
 
 			if (!items.graphCarriesRecommended())
@@ -2607,8 +2598,7 @@ class QuestRoutePanel extends PluginPanel
 				// on any quest, so the toggle above can only add nothing to
 				// the list, and an empty section would read as the wiki
 				// recommending nothing for every quest on the route.
-				panel.add(muted("This quest graph carries no recommended items. Re-export it from"
-					+ " Quest Route (graph version 13 or later) to list them here."));
+				panel.add(muted("Graph carries no recommended items (needs graph v13+)."));
 			}
 		}
 		panel.add(gap(2));
@@ -2633,8 +2623,7 @@ class QuestRoutePanel extends PluginPanel
 			return panel;
 		}
 
-		panel.add(note("Click an item to search for it at the Grand Exchange."
-			+ " Only does anything while the Grand Exchange window is open.", LIGHT_GRAY_COLOR));
+		panel.add(note("Click an item to search it while the Grand Exchange is open.", LIGHT_GRAY_COLOR));
 		panel.add(gap(4));
 
 		List<GrandExchangeShoppingList.Line> required = GrandExchangeShoppingList.required(lines);
@@ -3069,8 +3058,7 @@ class QuestRoutePanel extends PluginPanel
 					+ " to Shortest Path.");
 				return;
 			case UNAVAILABLE:
-				warn("Shortest Path could not take the route -- it was no longer available"
-					+ " by the time the click landed.");
+				warn("Shortest Path is no longer available.");
 				return;
 			case NO_DESTINATIONS:
 				warn("There is nothing to send -- no known shop sells what you still need.");
@@ -3294,8 +3282,7 @@ class QuestRoutePanel extends PluginPanel
 	{
 		JPanel panel = column();
 
-		panel.add(muted("Diary progress is not tracked in this version of Quest Route;"
-			+ " the tasks are listed without completion."));
+		panel.add(muted("Diary progress is not tracked; tasks are listed without completion."));
 		panel.add(gap(6));
 
 		List<QuestGraph.DiaryTask> graphTasks = diaryGraphTasks.get();
@@ -3423,8 +3410,7 @@ class QuestRoutePanel extends PluginPanel
 		{
 			JCheckBox hide = check("Hide quests your build has closed off", hideBlocked, LIGHT_GRAY_COLOR,
 				e -> onQuestMark.accept("", LocalProfile.Mark.HIDE_BLOCKED));
-			hide.setToolTipText("Leave out the \"Breaks your build\", \"Blocked by a prerequisite\" and"
-				+ " refused groups. Right-click a quest to refuse it, pin it to the front or do it later.");
+			hide.setToolTipText("Hide blocked and refused quests. Right-click a quest to pin, defer, or refuse.");
 			panel.add(hide);
 		}
 
@@ -3816,9 +3802,11 @@ class QuestRoutePanel extends PluginPanel
 			if (r.skillName().equalsIgnoreCase(name))
 			{
 				Skill s = r.skill();
+				long curXp = s != null && lastXp != null && lastXp.known(s) ? lastXp.get(s) : -1L;
 				int lvl = s == null ? 1 : (lastStats != null && lastStats.get(s) >= 0
-					? lastStats.get(s) : (lastXp != null && lastXp.known(s) ? XpTable.levelFor(lastXp.get(s)) : 1));
-				return SkillPlan.lockReasonFor(name, lvl, r);
+					? lastStats.get(s) : (curXp >= 0L ? XpTable.levelFor(curXp) : 1));
+				long xpVal = curXp >= 0L ? curXp : XpTable.xpFor(lvl);
+				return SkillPlan.lockReasonFor(name, lvl, xpVal, r, config.xpBuffer());
 			}
 		}
 		return null;
@@ -3952,10 +3940,19 @@ class QuestRoutePanel extends PluginPanel
 			panel.add(gap(6));
 		}
 
+		SkillPlan.BudgetState b = plan.budgetState();
 		if (plan.reached())
 		{
 			panel.add(muted("You are already " + plan.currentLevel() + " "
 				+ plan.skill() + "."));
+			if (b != SkillPlan.BudgetState.NONE)
+			{
+				JPanel capGrid = grid();
+				addSafeToTrainRow(capGrid, plan, b);
+				panel.add(gap(4));
+				panel.add(capGrid);
+				addBudgetNotice(panel, plan, b);
+			}
 			return panel;
 		}
 
@@ -3968,40 +3965,22 @@ class QuestRoutePanel extends PluginPanel
 			PROGRESS_COMPLETE_COLOR);
 		addRow(summary, "From quests later", XpTable.format(plan.laterXp()),
 			BRAND_ORANGE);
-		// Two training figures, and the first is the one that decides tonight.
-		// "After everything" prices work the account has not agreed to do --
-		// for a long prerequisite chain it is months out -- so it is shown
-		// second and as the floor it is.
 		addRow(summary, "Train, ready only", XpTable.format(plan.xpToTrainFromReadyOnly()),
 			plan.readyQuestsAreEnough()
 				? PROGRESS_COMPLETE_COLOR
 				: LIGHT_GRAY_COLOR,
-			"If you only do the quests you can start right now and nothing else,"
-				+ " this is what is left to train.");
+			"Left to train using only quests you can start right now.");
 		addRow(summary, "Train, after all", XpTable.format(plan.xpToTrain()),
 			plan.questsAreEnough()
 				? PROGRESS_COMPLETE_COLOR
 				: LIGHT_GRAY_COLOR,
-			"The floor: what is left once every quest you could ever reach has"
-				+ " paid out. The gap between these two is what unblocking the"
-				+ " list below is worth.");
-		SkillPlan.BudgetState b = plan.budgetState();
+			"Floor after every reachable quest pays out.");
 		if (b != SkillPlan.BudgetState.NONE)
 		{
-			Color c = b == SkillPlan.BudgetState.RED ? PROGRESS_ERROR_COLOR
-				: b == SkillPlan.BudgetState.AMBER ? PROGRESS_INPROGRESS_COLOR : LIGHT_GRAY_COLOR;
-			addRow(summary, "Safe to train", XpTable.format(plan.safeToTrainXp()), c,
-				"XP you can train before remaining quests pass " + plan.targetLevel() + ".");
+			addSafeToTrainRow(summary, plan, b);
 		}
 		panel.add(summary);
-
-		if (b == SkillPlan.BudgetState.RED || b == SkillPlan.BudgetState.AMBER)
-		{
-			panel.add(gap(6));
-			panel.add(b == SkillPlan.BudgetState.RED
-				? note("Quests will take you past " + plan.targetLevel(), PROGRESS_ERROR_COLOR)
-				: note("Near safe-to-train limit for " + plan.targetLevel() + ".", PROGRESS_INPROGRESS_COLOR));
-		}
+		addBudgetNotice(panel, plan, b);
 
 		if (plan.readyQuestsAreEnough())
 		{
@@ -4029,6 +4008,37 @@ class QuestRoutePanel extends PluginPanel
 		band(panel, "OFF THE TABLE", plan.lost(), PROGRESS_ERROR_COLOR);
 
 		return panel;
+	}
+
+	private static void addSafeToTrainRow(JPanel summary, SkillPlan plan, SkillPlan.BudgetState b)
+	{
+		Color c = b == SkillPlan.BudgetState.RED ? PROGRESS_ERROR_COLOR
+			: b == SkillPlan.BudgetState.AMBER ? PROGRESS_INPROGRESS_COLOR : LIGHT_GRAY_COLOR;
+		String tip = plan.hardCap()
+			? "XP left before staying " + XpTable.format(plan.xpBuffer()) + " below level " + (plan.cappedAt() + 1) + "."
+			: "XP you can train before remaining quests pass " + plan.targetLevel() + ".";
+		addRow(summary, "Safe to train", XpTable.format(plan.safeToTrainXp()), c, tip);
+	}
+
+	private static void addBudgetNotice(JPanel panel, SkillPlan plan, SkillPlan.BudgetState b)
+	{
+		if (b != SkillPlan.BudgetState.RED && b != SkillPlan.BudgetState.AMBER)
+		{
+			return;
+		}
+		int lvl = plan.hardCap() ? plan.cappedAt() : plan.targetLevel();
+		panel.add(gap(6));
+		if (b == SkillPlan.BudgetState.RED)
+		{
+			String msg = plan.readyXp() + plan.laterXp() > 0L
+				? "Quests will take you past " + lvl
+				: "At safe XP limit for " + lvl + ".";
+			panel.add(note(msg, PROGRESS_ERROR_COLOR));
+		}
+		else
+		{
+			panel.add(note("Near safe-to-train limit for " + lvl + ".", PROGRESS_INPROGRESS_COLOR));
+		}
 	}
 
 	private static JPanel lockedSkillBlock(SkillPlan plan)
@@ -4401,7 +4411,7 @@ class QuestRoutePanel extends PluginPanel
 	 * "about to ruin your account", and the second warning stops meaning
 	 * anything once it fires for the first.
 	 */
-	private static JPanel buildRulesBlock(CombatStats stats, List<BuildRule> rules)
+	private static JPanel buildRulesBlock(CombatStats stats, SkillXp xp, List<BuildRule> rules, int xpBuffer)
 	{
 		JPanel panel = column();
 		JPanel grid = grid();
@@ -4409,47 +4419,35 @@ class QuestRoutePanel extends PluginPanel
 		for (BuildRule rule : rules)
 		{
 			Skill skill = rule.skill();
+			long curXp = skill != null && xp != null && xp.known(skill) ? xp.get(skill) : -1L;
+			int level = skill == null ? -1
+				: (stats != null && stats.get(skill) >= 0 ? stats.get(skill)
+				: (curXp >= 0L ? XpTable.levelFor(curXp) : -1));
 			String label = skillNameOf(rule, skill);
-			int level = skill == null ? -1 : stats.get(skill);
 			if (level >= 0)
 			{
 				label = label + " " + level;
 			}
-			addRow(grid, label, rule.describe(), ruleColor(rule, level));
+			addRow(grid, label, BuildRulesOverlay.headroom(rule, level, curXp, xpBuffer),
+				ruleColor(rule, level, curXp, xpBuffer));
 		}
 
 		panel.add(grid);
 		return panel;
 	}
 
-	/**
-	 * Amber once a blocking rule is one level away, red once it is reached.
-	 *
-	 * Only for rules that actually block, and only for the seven combat skills
-	 * this panel knows a level for — everything else is neutral rather than
-	 * guessed at.
-	 */
-	private static Color ruleColor(BuildRule rule, int level)
+	private static Color ruleColor(BuildRule rule, int level, long curXp, int xpBuffer)
 	{
-		if (!rule.blocking())
-		{
-			return LIGHT_GRAY_COLOR;
-		}
-		if (level < 0 || !rule.hasValue())
-		{
-			// NO_XP, or a skill outside the combat seven. It blocks, but there
-			// is no distance to render.
-			return PROGRESS_INPROGRESS_COLOR;
-		}
-		if (level >= rule.value())
+		Color c = BuildRulesOverlay.ruleColor(rule, level, curXp, xpBuffer);
+		if (c == OverlayTheme.BAD)
 		{
 			return PROGRESS_ERROR_COLOR;
 		}
-		if (level >= rule.value() - 1)
+		if (c == OverlayTheme.WARN)
 		{
 			return PROGRESS_INPROGRESS_COLOR;
 		}
-		return PROGRESS_COMPLETE_COLOR;
+		return c == OverlayTheme.GOOD ? PROGRESS_COMPLETE_COLOR : LIGHT_GRAY_COLOR;
 	}
 
 	/**

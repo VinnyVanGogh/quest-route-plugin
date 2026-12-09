@@ -39,6 +39,12 @@ abstract class OverlayRow
 		return "";
 	}
 
+	/** Accent/value colour carried by this row, if any (for tests). */
+	Color accentColor()
+	{
+		return null;
+	}
+
 	/**
 	 * The narrowest this row can be drawn without losing meaning. The panel
 	 * takes the widest of these, so a row that genuinely needs room gets it.
@@ -310,6 +316,18 @@ abstract class OverlayRow
 		}
 
 		@Override
+		String text()
+		{
+			return right == null || right.isEmpty() ? left : left + "  " + right;
+		}
+
+		@Override
+		Color accentColor()
+		{
+			return rightColor;
+		}
+
+		@Override
 		int height(Graphics2D g, OverlayContext ctx, int width)
 		{
 			g.setFont(ctx.font());
@@ -418,6 +436,18 @@ abstract class OverlayRow
 			this.caption = caption;
 			this.fraction = fraction;
 			this.color = color;
+		}
+
+		@Override
+		String text()
+		{
+			return caption == null || caption.isEmpty() ? label : label + "  " + caption;
+		}
+
+		@Override
+		Color accentColor()
+		{
+			return color;
 		}
 
 		@Override
@@ -567,6 +597,18 @@ abstract class OverlayRow
 		}
 
 		@Override
+		String text()
+		{
+			return right == null || right.isEmpty() ? left : left + "  " + right;
+		}
+
+		@Override
+		Color accentColor()
+		{
+			return rightColor;
+		}
+
+		@Override
 		int height(Graphics2D g, OverlayContext ctx, int width)
 		{
 			g.setFont(ctx.font());
@@ -581,7 +623,7 @@ abstract class OverlayRow
 		{
 			int rowHeight = height(g, ctx, width);
 			int textX = x;
-			if (ctx.mode().showsIcons())
+			if (ctx.mode().showsIcons() && ctx.icons() != null)
 			{
 				BufferedImage image = ctx.icons().skill(skill);
 				if (image != null)
