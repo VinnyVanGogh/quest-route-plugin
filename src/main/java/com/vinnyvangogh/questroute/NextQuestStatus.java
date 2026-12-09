@@ -3,8 +3,11 @@ package com.vinnyvangogh.questroute;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 
 /**
  * The account's saved route, and where along it the account currently is.
@@ -24,6 +27,9 @@ import java.util.Set;
  * The head stays a distinct, prominent thing, because "what now" is still the
  * question asked most often.
  */
+@Getter(AccessLevel.PACKAGE)
+@Accessors(fluent = true)
+@EqualsAndHashCode
 final class NextQuestStatus
 {
 	enum State
@@ -37,6 +43,9 @@ final class NextQuestStatus
 	}
 
 	/** One quest on the route, in saved order, and whether it is finished. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@EqualsAndHashCode
 	static final class Step
 	{
 		private final String questName;
@@ -46,37 +55,6 @@ final class NextQuestStatus
 		{
 			this.questName = questName;
 			this.done = done;
-		}
-
-		String questName()
-		{
-			return questName;
-		}
-
-		boolean done()
-		{
-			return done;
-		}
-
-		@Override
-		public boolean equals(Object other)
-		{
-			if (this == other)
-			{
-				return true;
-			}
-			if (!(other instanceof Step))
-			{
-				return false;
-			}
-			Step that = (Step) other;
-			return done == that.done && Objects.equals(questName, that.questName);
-		}
-
-		@Override
-		public int hashCode()
-		{
-			return Objects.hash(questName, done);
 		}
 
 		@Override
@@ -131,30 +109,6 @@ final class NextQuestStatus
 		return new NextQuestStatus(State.NEXT, next, steps);
 	}
 
-	State state()
-	{
-		return state;
-	}
-
-	/** The next undone quest's name. Only meaningful when state() == NEXT. */
-	String questName()
-	{
-		return questName;
-	}
-
-	/**
-	 * The whole route in saved order, finished quests included.
-	 *
-	 * Finished ones are kept rather than filtered out because they are the
-	 * progress: "4 of 21 done" means nothing without the four, and dropping
-	 * them would make a route nearly finished look identical to one nobody
-	 * has started.
-	 */
-	List<Step> route()
-	{
-		return route;
-	}
-
 	/**
 	 * The outstanding quests, in route order, next one first.
 	 *
@@ -198,35 +152,5 @@ final class NextQuestStatus
 	int remaining()
 	{
 		return size() - doneCount();
-	}
-
-	@Override
-	public boolean equals(Object other)
-	{
-		if (this == other)
-		{
-			return true;
-		}
-		if (!(other instanceof NextQuestStatus))
-		{
-			return false;
-		}
-		NextQuestStatus that = (NextQuestStatus) other;
-		return state == that.state
-			&& Objects.equals(questName, that.questName)
-			&& Objects.equals(route, that.route);
-	}
-
-	/**
-	 * Covers the whole route, not only the head.
-	 *
-	 * The panel caches on this hash, so a route re-saved in questpath -- same
-	 * next quest, different tail -- must change it. Hashing the head alone
-	 * would leave the old tail on screen with nothing to say it was stale.
-	 */
-	@Override
-	public int hashCode()
-	{
-		return Objects.hash(state, questName, route);
 	}
 }

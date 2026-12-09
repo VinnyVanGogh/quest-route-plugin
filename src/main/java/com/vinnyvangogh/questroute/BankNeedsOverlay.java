@@ -6,8 +6,6 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.Stroke;
-import java.util.HashMap;
-import java.util.Map;
 import net.runelite.api.Client;
 import net.runelite.api.Point;
 import net.runelite.api.gameval.InterfaceID;
@@ -44,19 +42,6 @@ class BankNeedsOverlay extends WidgetItemOverlay
 	private final QuestRouteConfig config;
 	private final Client client;
 	private final TooltipManager tooltips;
-
-	/**
-	 * The needed-items lookup keyed by item id, rebuilt only when the list
-	 * changes.
-	 *
-	 * renderItemOverlay runs once per visible slot every frame for as long as
-	 * the bank is open, and a bank shows far more slots than a shop. Building
-	 * a map per slot per frame for a list that rarely changes between frames
-	 * is the cost QuestItems.signature() exists to avoid.
-	 */
-	private Map<Integer, QuestItems.Total> lookup = java.util.Collections.emptyMap();
-	private int lookupSignature;
-	private boolean haveLookup;
 
 	BankNeedsOverlay(QuestRoutePlugin plugin, QuestRouteConfig config, Client client,
 		TooltipManager tooltips)
@@ -103,7 +88,7 @@ class BankNeedsOverlay extends WidgetItemOverlay
 			return;
 		}
 
-		QuestItems.Total total = lookupFor(snapshot.items()).get(itemId);
+		QuestItems.Total total = snapshot.items().totalsById().get(itemId);
 		if (total == null)
 		{
 			return;
@@ -122,7 +107,7 @@ class BankNeedsOverlay extends WidgetItemOverlay
 		// survives, because "what is this for" is still worth asking.
 		if (plugin.bankTabActive())
 		{
-			describeOnHover(bounds, total);
+			describeOnHover(client, tooltips, bounds, total);
 			return;
 		}
 
@@ -136,45 +121,40 @@ class BankNeedsOverlay extends WidgetItemOverlay
 			return;
 		}
 		Color outline = enough ? OverlayTheme.GOOD : config.bankHighlightColour();
+		paintSlot(g, client, tooltips, bounds, total, outline,
+			config.bankHighlightCounts() && !enough, OverlayTheme.GOOD);
+	}
 
+	static void paintSlot(Graphics2D g, Client client, TooltipManager tooltips, Rectangle bounds,
+		QuestItems.Total total, Color outline, boolean showCount, Color countColour)
+	{
 		OverlayTheme.prepare(g);
 		Stroke previous = g.getStroke();
 		g.setStroke(OUTLINE_STROKE);
 		g.setColor(outline);
 		g.drawRect(bounds.x, bounds.y, bounds.width - 1, bounds.height - 1);
 		g.setStroke(previous);
-
-		if (config.bankHighlightCounts() && !enough)
+		if (showCount)
 		{
-			drawCount(g, bounds, Long.toString(total.outstanding()));
+			drawCount(g, bounds, Long.toString(total.outstanding()), countColour);
 		}
-
-		describeOnHover(bounds, total);
+		describeOnHover(client, tooltips, bounds, total);
 	}
 
-	/**
-	 * How many still to find, above the slot rather than inside it.
-	 *
-	 * The corner is taken: the bank prints its own stack size there in yellow
-	 * or green, and a second unrelated number in the same place is worse than
-	 * either alone. Above the slot, in a colour the bank does not use.
-	 */
-	private static void drawCount(Graphics2D g, Rectangle bounds, String text)
+	static void drawCount(Graphics2D g, Rectangle bounds, String text, Color colour)
 	{
 		g.setFont(OverlayTheme.smallFont());
 		FontMetrics metrics = g.getFontMetrics();
-		int width = metrics.stringWidth(text);
-
-		int x = bounds.x + (bounds.width - width) / 2;
+		int x = bounds.x + (bounds.width - metrics.stringWidth(text)) / 2;
 		int baseline = bounds.y - 2;
 		if (baseline - metrics.getAscent() < 0)
 		{
 			baseline = bounds.y + metrics.getAscent();
 		}
-		OverlayTheme.shadowed(g, text, x, baseline, OverlayTheme.GOOD);
+		OverlayTheme.shadowed(g, text, x, baseline, colour);
 	}
 
-	private void describeOnHover(Rectangle bounds, QuestItems.Total total)
+	static void describeOnHover(Client client, TooltipManager tooltips, Rectangle bounds, QuestItems.Total total)
 	{
 		if (client == null || tooltips == null)
 		{
@@ -190,41 +170,6 @@ class BankNeedsOverlay extends WidgetItemOverlay
 		{
 			return;
 		}
-		tooltips.add(new Tooltip(total.name() + " " + total.describe()
-			+ "</br>For " + quests));
-	}
-
-	/**
-	 * The needed-items lookup as an id map, or the cached one.
-	 *
-	 * Duplicated from ShopItemOverlay rather than shared: the two overlays
-	 * cache against their own signatures and have independent lifetimes, and
-	 * a shared cache would be invalidated by whichever interface opened last.
-	 */
-	private Map<Integer, QuestItems.Total> lookupFor(QuestItems items)
-	{
-		int signature = items.signature();
-		if (haveLookup && signature == lookupSignature)
-		{
-			return lookup;
-		}
-
-		Map<Integer, QuestItems.Total> built = new HashMap<>();
-		for (QuestItems.Total total : items.totals())
-		{
-			if (total.itemId() <= 0)
-			{
-				// questpath never resolved a game id for this line, so there
-				// is nothing to match a slot against. Marking by name instead
-				// would undo the resolution the id exists to settle.
-				continue;
-			}
-			built.putIfAbsent(total.itemId(), total);
-		}
-
-		lookup = built;
-		lookupSignature = signature;
-		haveLookup = true;
-		return lookup;
+		tooltips.add(new Tooltip(total.name() + " " + total.describe() + "</br>For " + quests));
 	}
 }

@@ -1,6 +1,6 @@
 package com.vinnyvangogh.questroute;
 
-import java.util.Objects;
+import lombok.EqualsAndHashCode;
 import net.runelite.api.coords.WorldPoint;
 
 /**
@@ -8,6 +8,7 @@ import net.runelite.api.coords.WorldPoint;
  * per spawn" is counted by. Ownership is recorded when ItemSpawned arrives so
  * the lootable check is a field read.
  */
+@EqualsAndHashCode
 final class FloorSpawn
 {
 	final WorldPoint at;
@@ -20,22 +21,5 @@ final class FloorSpawn
 		this.at = at;
 		this.itemId = itemId;
 		this.ownership = ownership;
-	}
-
-	@Override
-	public boolean equals(Object o)
-	{
-		if (!(o instanceof FloorSpawn))
-		{
-			return false;
-		}
-		FloorSpawn other = (FloorSpawn) o;
-		return itemId == other.itemId && ownership == other.ownership && Objects.equals(at, other.at);
-	}
-
-	@Override
-	public int hashCode()
-	{
-		return Objects.hash(at, itemId, ownership);
 	}
 }

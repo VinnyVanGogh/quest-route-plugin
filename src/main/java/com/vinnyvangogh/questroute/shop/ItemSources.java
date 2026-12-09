@@ -3,6 +3,10 @@ package com.vinnyvangogh.questroute.shop;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 
 /**
  * Where the player looking at the list can get an item: the Grand Exchange
@@ -45,27 +49,13 @@ public final class ItemSources
 	}
 
 	/** One place to get an item. */
+	@Getter
+	@Accessors(fluent = true)
+	@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 	public static final class Source
 	{
 		private final Kind kind;
 		private final String name;
-
-		Source(Kind kind, String name)
-		{
-			this.kind = kind;
-			this.name = name;
-		}
-
-		public Kind kind()
-		{
-			return kind;
-		}
-
-		/** The shop or monster name; "Grand Exchange" for that kind. */
-		public String name()
-		{
-			return name;
-		}
 
 		/** "GE", "Shop: Rommik's Crafty Supplies", "Drop: Goblin". */
 		public String describe()
@@ -84,6 +74,8 @@ public final class ItemSources
 	}
 
 	/** Every usable source, best first, and how many shops were left out. */
+	@Getter
+	@Accessors(fluent = true)
 	public static final class Options
 	{
 		private final List<Source> sources;
@@ -93,17 +85,6 @@ public final class ItemSources
 		{
 			this.sources = Collections.unmodifiableList(sources);
 			this.unreachableShops = unreachableShops;
-		}
-
-		public List<Source> sources()
-		{
-			return sources;
-		}
-
-		/** Shops that sell it but would not serve the viewer. */
-		public int unreachableShops()
-		{
-			return unreachableShops;
 		}
 
 		/** Usable shop names only, for routing. */

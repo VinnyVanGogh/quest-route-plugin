@@ -50,6 +50,13 @@ final class LocalRoute
 	static List<String> of(QuestGraph graph, PlayerState account, Set<LocalProfile.QuestType> types,
 		LocalProfile profile)
 	{
+		return of(graph, account, null, types, profile);
+	}
+
+	/** Overload reusing verdicts already computed for {@code account} in the same refresh pass. */
+	static List<String> of(QuestGraph graph, PlayerState account, QuestVerdicts precomputedVerdicts,
+		Set<LocalProfile.QuestType> types, LocalProfile profile)
+	{
 		if (graph == null || account == null || types == null || types.isEmpty())
 		{
 			return new ArrayList<>();
@@ -60,7 +67,7 @@ final class LocalRoute
 		{
 			everything.put(quest.id(), quest);
 		}
-		List<QuestGraph.Quest> pending = candidates(graph, account, types, profile);
+		List<QuestGraph.Quest> pending = candidates(graph, account, precomputedVerdicts, types, profile);
 		Map<Long, Integer> pinBands = pinBands(pending, everything, account, profile);
 		Set<Long> placed = new HashSet<>();
 		List<String> route = new ArrayList<>();
@@ -77,9 +84,9 @@ final class LocalRoute
 
 	/** Routable quests of the chosen types, alphabetical so ties break the same way every time. */
 	private static List<QuestGraph.Quest> candidates(QuestGraph graph, PlayerState account,
-		Set<LocalProfile.QuestType> types, LocalProfile profile)
+		QuestVerdicts precomputedVerdicts, Set<LocalProfile.QuestType> types, LocalProfile profile)
 	{
-		QuestVerdicts verdicts = QuestVerdicts.of(graph, account);
+		QuestVerdicts verdicts = precomputedVerdicts != null ? precomputedVerdicts : QuestVerdicts.of(graph, account);
 		List<QuestGraph.Quest> found = new ArrayList<>();
 		for (QuestStatus status : QuestStatus.values())
 		{

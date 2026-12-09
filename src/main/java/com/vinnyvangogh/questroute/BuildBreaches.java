@@ -4,6 +4,10 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 
 /**
  * Every way one quest breaks one account's blocking build rules, with the
@@ -32,42 +36,15 @@ final class BuildBreaches
 	}
 
 	/** One breach: the skill, what the quest does to it, and the rule it breaks. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@RequiredArgsConstructor
 	static final class Breach
 	{
 		private final String skill;
 		private final Kind kind;
 		private final long amount;
 		private final BuildRule rule;
-
-		Breach(String skill, Kind kind, long amount, BuildRule rule)
-		{
-			this.skill = skill;
-			this.kind = kind;
-			this.amount = amount;
-			this.rule = rule;
-		}
-
-		/** The skill as the graph names it. */
-		String skill()
-		{
-			return skill;
-		}
-
-		Kind kind()
-		{
-			return kind;
-		}
-
-		/** Experience granted for a reward, the level demanded for a requirement. */
-		long amount()
-		{
-			return amount;
-		}
-
-		BuildRule rule()
-		{
-			return rule;
-		}
 
 		/** "18,650 Defence xp (capped at 1)" or "needs 30 Defence (capped at 1)". */
 		String describe()

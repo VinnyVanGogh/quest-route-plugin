@@ -5,6 +5,9 @@ import com.vinnyvangogh.questroute.shop.ItemSources;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 
 /**
  * Everything the Group tab renders, read on the client thread in one pass
@@ -15,6 +18,8 @@ import java.util.Map;
  * empty group if collapsed into one, and each needs a different thing from
  * the player.
  */
+@Getter(AccessLevel.PACKAGE)
+@Accessors(fluent = true)
 final class GroupView
 {
 	enum State
@@ -34,6 +39,7 @@ final class GroupView
 	private final GroupPlan plan;
 	private final List<String> notSharing;
 	private ShoppingRunList shopping;
+	@Getter(AccessLevel.NONE)
 	private Map<String, ItemSources.Options> sources = Collections.emptyMap();
 
 	private GroupView(State state, boolean sharing, GroupPlan plan, List<String> notSharing)
@@ -67,38 +73,9 @@ final class GroupView
 		return this;
 	}
 
-	/** Null unless {@link State#READY}. */
-	ShoppingRunList shopping()
-	{
-		return shopping;
-	}
-
 	/** Where the viewer can get an item, or null when nothing was looked up. */
 	ItemSources.Options sources(String itemName)
 	{
 		return itemName == null ? null : sources.get(itemName.toLowerCase());
-	}
-
-	State state()
-	{
-		return state;
-	}
-
-	/** Whether this player has opted in to sharing. */
-	boolean sharing()
-	{
-		return sharing;
-	}
-
-	/** Null unless {@link State#READY}. The local account is always its first member. */
-	GroupPlan plan()
-	{
-		return plan;
-	}
-
-	/** Party members who have sent nothing: Quest Route not running, or sharing off. */
-	List<String> notSharing()
-	{
-		return notSharing;
 	}
 }

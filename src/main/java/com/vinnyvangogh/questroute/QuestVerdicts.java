@@ -20,6 +20,8 @@ class QuestVerdicts
 	private final Map<QuestStatus, List<QuestGraph.Quest>> byStatus = new EnumMap<>(QuestStatus.class);
 	private final Map<Long, String> details = new java.util.HashMap<>();
 	private final boolean rulesKnown;
+	private int cachedSignature;
+	private volatile boolean signatureComputed;
 
 	private QuestVerdicts(boolean rulesKnown)
 	{
@@ -146,6 +148,10 @@ class QuestVerdicts
 	 */
 	int signature()
 	{
+		if (signatureComputed)
+		{
+			return cachedSignature;
+		}
 		int hash = rulesKnown ? 1 : 0;
 		// Levels moving changes a shortfall without moving any count.
 		hash = hash * 31 + details.hashCode();
@@ -153,6 +159,8 @@ class QuestVerdicts
 		{
 			hash = hash * 31 + count(status);
 		}
+		cachedSignature = hash;
+		signatureComputed = true;
 		return hash;
 	}
 

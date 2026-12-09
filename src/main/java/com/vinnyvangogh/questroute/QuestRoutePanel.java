@@ -933,19 +933,22 @@ class QuestRoutePanel extends PluginPanel
 		lastRules = rules;
 		lastLockedGear = lockedGear;
 
-		Object combatSignature =
-			Arrays.asList(stats, xp.signature(), rules, config.buildRulesShowAll(), lockedGear);
+		boolean changed = false;
+		Object combatSignature = combatSignature(stats, xp, rules, config.buildRulesShowAll(), lockedGear);
 		if (!Objects.equals(combatSignature, lastCombatSignature))
 		{
 			rebuildCombatTab();
 			lastCombatSignature = combatSignature;
+			changed = true;
 		}
 
-		Object skillSignature = Arrays.asList(stats, xp.signature(), rules);
+		Object chosen = skillChoice.getSelectedItem();
+		Skill chosenSkill = chosen == null ? null : skillByName(chosen.toString());
+		Object skillSignature = Arrays.asList(stats, chosen, chosenSkill == null ? -1 : xp.get(chosenSkill),
+			rules, verdicts == null ? null : verdicts.signature());
 		if (!Objects.equals(skillSignature, lastSkillSignature))
 		{
 			lastSkillSignature = skillSignature;
-			Object chosen = skillChoice.getSelectedItem();
 			Integer ruleTarget = chosen == null ? null : ruleTargetOf(ruleFor(chosen.toString()));
 			if ((!skillTargetInitialised || !Objects.equals(ruleTarget, lastSkillRuleTarget))
 				&& !skillTargetCustomized)
@@ -956,6 +959,7 @@ class QuestRoutePanel extends PluginPanel
 			lastSkillRuleTarget = ruleTarget;
 			skillChoice.repaint();
 			renderSkillPlan();
+			changed = true;
 		}
 
 		// Rebuilt only when their contents actually changed; see the
@@ -983,6 +987,7 @@ class QuestRoutePanel extends PluginPanel
 		{
 			rebuildQuestsTab(verdicts, nextQuest, routeWork);
 			lastVerdictSignature = questsSignature;
+			changed = true;
 		}
 
 		lastItems = items;
@@ -1002,9 +1007,35 @@ class QuestRoutePanel extends PluginPanel
 			renderPlannedSectionsFor(Tab.ITEMS);
 			lastItemsSignature = itemsSignature;
 			showBodies(Tab.ITEMS);
+			changed = true;
 		}
 
-		repaintAll();
+		if (changed)
+		{
+			repaintAll();
+		}
+	}
+
+	private static Object combatSignature(CombatStats stats, SkillXp xp,
+		List<BuildRule> rules, boolean showAll, LockedGear lockedGear)
+	{
+		int xpHash = 0;
+		for (Skill s : CombatStats.COMBAT_SKILLS)
+		{
+			xpHash = xpHash * 31 + xp.get(s);
+		}
+		if (rules != null)
+		{
+			for (BuildRule rule : rules)
+			{
+				Skill s = skillByName(rule.skillName());
+				if (s != null)
+				{
+					xpHash = xpHash * 31 + xp.get(s);
+				}
+			}
+		}
+		return Arrays.asList(stats, xpHash, rules, showAll, lockedGear);
 	}
 
 	/**
@@ -1155,6 +1186,13 @@ class QuestRoutePanel extends PluginPanel
 	{
 		SwingUtilities.invokeLater(() ->
 		{
+			if (lastGroupView != null && view != null
+				&& view.state() != GroupView.State.READY
+				&& lastGroupView.state() == view.state()
+				&& lastGroupView.sharing() == view.sharing())
+			{
+				return;
+			}
 			lastGroupView = view;
 			rebuildGroupTab();
 		});
@@ -2302,7 +2340,7 @@ class QuestRoutePanel extends PluginPanel
 			return;
 		}
 		rebuildCombatTab();
-		lastCombatSignature = Arrays.asList(lastStats, lastXp.signature(), lastRules, showAll);
+		lastCombatSignature = combatSignature(lastStats, lastXp, lastRules, showAll, lastLockedGear);
 	}
 
 	/**

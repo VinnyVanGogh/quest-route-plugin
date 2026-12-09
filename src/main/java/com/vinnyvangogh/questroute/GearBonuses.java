@@ -3,14 +3,17 @@ package com.vinnyvangogh.questroute;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 
 /**
  * The frozen combat-relevant numbers a saved loadout contributes, separate
  * from the caller's live levels.
- *
- * A direct-field value type, matching {@link CombatStats}'s style: no
- * Lombok, manual {@code equals}/{@code hashCode}/{@code toString}.
  */
+@Getter
+@Accessors(fluent = true)
+@EqualsAndHashCode
 public final class GearBonuses
 {
 	private final int strengthBonus;
@@ -46,69 +49,6 @@ public final class GearBonuses
 			? Collections.emptySet()
 			: Collections.unmodifiableSet(EnumSet.copyOf(effects));
 		this.poweredStaffItemId = poweredStaffItemId;
-	}
-
-	/** Equipment strength bonus (melee). */
-	public int strengthBonus()
-	{
-		return strengthBonus;
-	}
-
-	/** Equipment ranged strength bonus. */
-	public int rangedStrength()
-	{
-		return rangedStrength;
-	}
-
-	/** Equipment magic damage bonus, as a whole percentage integer. */
-	public int magicDamagePercent()
-	{
-		return magicDamagePercent;
-	}
-
-	/** Every {@link GearEffect} detected for this loadout. Never null. */
-	public Set<GearEffect> effects()
-	{
-		return effects;
-	}
-
-	/**
-	 * The worn weapon's item id when it is a powered staff, or {@code null}
-	 * when it is not.
-	 */
-	public Integer poweredStaffItemId()
-	{
-		return poweredStaffItemId;
-	}
-
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (!(o instanceof GearBonuses))
-		{
-			return false;
-		}
-		GearBonuses other = (GearBonuses) o;
-		return strengthBonus == other.strengthBonus
-			&& rangedStrength == other.rangedStrength
-			&& magicDamagePercent == other.magicDamagePercent
-			&& effects.equals(other.effects)
-			&& (poweredStaffItemId == null ? other.poweredStaffItemId == null : poweredStaffItemId.equals(other.poweredStaffItemId));
-	}
-
-	@Override
-	public int hashCode()
-	{
-		int result = strengthBonus;
-		result = 31 * result + rangedStrength;
-		result = 31 * result + magicDamagePercent;
-		result = 31 * result + effects.hashCode();
-		result = 31 * result + (poweredStaffItemId == null ? 0 : poweredStaffItemId.hashCode());
-		return result;
 	}
 
 	@Override

@@ -36,6 +36,12 @@ final class ShopItemSkips
 {
 	/** Lowercased item name -> the display-case name it was last skipped under. */
 	private final Map<String, String> skipped = new LinkedHashMap<>();
+	private int version;
+
+	int version()
+	{
+		return version;
+	}
 
 	/** Whether name (matched case-insensitively) is currently skipped. */
 	boolean isSkipped(String name)
@@ -54,15 +60,16 @@ final class ShopItemSkips
 		if (name != null && !name.isEmpty())
 		{
 			skipped.put(name.toLowerCase(), name);
+			version++;
 		}
 	}
 
 	/** Undoes {@link #skip}. Restoring a name that was never skipped is a no-op. */
 	void unskip(String name)
 	{
-		if (name != null)
+		if (name != null && skipped.remove(name.toLowerCase()) != null)
 		{
-			skipped.remove(name.toLowerCase());
+			version++;
 		}
 	}
 
@@ -85,6 +92,10 @@ final class ShopItemSkips
 	/** Forgets every skip. Called on logout -- see the class doc. */
 	void clear()
 	{
-		skipped.clear();
+		if (!skipped.isEmpty())
+		{
+			skipped.clear();
+			version++;
+		}
 	}
 }

@@ -206,4 +206,30 @@ public class QuestWarningsTest
 		assertEquals(1 + warning.lines.size(), QuestWarningOverlay.rowsFor(warning).size());
 		assertTrue(QuestWarningOverlay.rowsFor(null).isEmpty());
 	}
+
+	@Test
+	public void lazyPlayerStateSupplierIsSkippedUnlessANewQuestStarts()
+	{
+		java.util.concurrent.atomic.AtomicInteger built = new java.util.concurrent.atomic.AtomicInteger();
+		java.util.function.Supplier<PlayerState> supplier = () ->
+		{
+			built.incrementAndGet();
+			return fresh();
+		};
+
+		assertFalse(warnings.primed());
+		warnings.onQuestStates(Collections.emptySet(), graph, supplier);
+		assertTrue(warnings.primed());
+		assertEquals("priming must not build PlayerState", 0, built.get());
+
+		warnings.onQuestStates(Collections.emptySet(), graph, supplier);
+		assertEquals("unchanged in-progress set must not build PlayerState", 0, built.get());
+
+		warnings.onQuestStates(Collections.singleton(DS1), graph, supplier);
+		assertEquals("newly started quest builds PlayerState once", 1, built.get());
+		assertEquals(1, shown.size());
+
+		warnings.onQuestStates(Collections.singleton(DS1), graph, supplier);
+		assertEquals("still in progress must not rebuild PlayerState", 1, built.get());
+	}
 }

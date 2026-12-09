@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 
 /**
  * How many levels a temporary boost is actually worth to this account, right
@@ -28,34 +32,14 @@ import java.util.Map;
 class Boosts
 {
 	/** What one boost is worth at a given level, and what to drink. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@RequiredArgsConstructor
 	static class Best
 	{
 		private final int levels;
 		private final String item;
 		private final boolean random;
-
-		Best(int levels, String item, boolean random)
-		{
-			this.levels = levels;
-			this.item = item;
-			this.random = random;
-		}
-
-		int levels()
-		{
-			return levels;
-		}
-
-		String item()
-		{
-			return item;
-		}
-
-		/** Whether this one can drain instead of boosting. */
-		boolean random()
-		{
-			return random;
-		}
 	}
 
 	/** Nothing available: no boost known for the skill at all. */

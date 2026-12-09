@@ -3,9 +3,13 @@ package com.vinnyvangogh.questroute;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.function.IntFunction;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 import net.runelite.api.EquipmentInventorySlot;
 import net.runelite.api.Skill;
 
@@ -27,6 +31,8 @@ import net.runelite.api.Skill;
  * into. That keeps this class -- and therefore {@code LockedGearTest} --
  * off the client thread entirely.
  */
+@EqualsAndHashCode(doNotUseGetters = true)
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class LockedGear
 {
 	/**
@@ -86,6 +92,9 @@ public final class LockedGear
 	 * #resolve}'s class doc), or a real {@link MaxHitResult} (itself either
 	 * a known value or an honest not-modelled reason).
 	 */
+	@EqualsAndHashCode(doNotUseGetters = true)
+	@Accessors(fluent = true)
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	public static final class StyleLine
 	{
 		/** Which of the three shapes this row is in. */
@@ -99,23 +108,15 @@ public final class LockedGear
 			RESULT
 		}
 
+		@Getter
 		private final Kind kind;
 		private final List<String> unknownItemNames;
 		private final MaxHitResult result;
 		private final MaxHitStep nextStep;
+		@Getter
 		private final Integer withoutPrayerValue;
+		@Getter
 		private final Integer withoutPotionValue;
-
-		private StyleLine(Kind kind, List<String> unknownItemNames, MaxHitResult result, MaxHitStep nextStep,
-			Integer withoutPrayerValue, Integer withoutPotionValue)
-		{
-			this.kind = kind;
-			this.unknownItemNames = unknownItemNames;
-			this.result = result;
-			this.nextStep = nextStep;
-			this.withoutPrayerValue = withoutPrayerValue;
-			this.withoutPotionValue = withoutPotionValue;
-		}
 
 		static StyleLine needsSelection()
 		{
@@ -152,12 +153,6 @@ public final class LockedGear
 			Integer withoutPotionValue)
 		{
 			return new StyleLine(Kind.RESULT, null, result, nextStep, withoutPrayerValue, withoutPotionValue);
-		}
-
-		/** Which shape this row is in. */
-		public Kind kind()
-		{
-			return kind;
 		}
 
 		/**
@@ -214,111 +209,6 @@ public final class LockedGear
 			return nextStep;
 		}
 
-		/**
-		 * What this style's max hit would be with the same gear, style and
-		 * potion but no prayer active, or null when there is nothing to
-		 * compare: no prayer is currently selected (removing "none" changes
-		 * nothing), or this style does not compute the comparison at all
-		 * (only melee does, as of the potion work this accompanied).
-		 *
-		 * <p>Never negative and never throws: mathematically, if {@link
-		 * #result()} itself is known, removing a bonus that only ever adds
-		 * to effective strength cannot push the arithmetic negative where the
-		 * full bonus did not -- see {@code LockedGear#meleeLine}'s own
-		 * comment for the proof, which is why this is a bare {@code Integer}
-		 * rather than another {@link MaxHitResult}.
-		 */
-		public Integer withoutPrayerValue()
-		{
-			return withoutPrayerValue;
-		}
-
-		/**
-		 * The potion half of {@link #withoutPrayerValue()}: this style's max
-		 * hit with no potion active, or null when there is nothing to
-		 * compare (no potion selected, or this style has no potion at all --
-		 * ranged and magic never populate this).
-		 */
-		public Integer withoutPotionValue()
-		{
-			return withoutPotionValue;
-		}
-
-		@Override
-		public boolean equals(Object o)
-		{
-			if (this == o)
-			{
-				return true;
-			}
-			if (!(o instanceof StyleLine))
-			{
-				return false;
-			}
-			StyleLine that = (StyleLine) o;
-			if (kind != that.kind)
-			{
-				return false;
-			}
-			switch (kind)
-			{
-				case NEEDS_SELECTION:
-					return true;
-				case UNKNOWN_STATS:
-					return unknownItemNames.equals(that.unknownItemNames);
-				case RESULT:
-					// The breakpoint and the two comparisons are all part of
-					// what the row renders, so two rows that differ only in
-					// one of them are not the same row -- otherwise the panel
-					// keeps a stale "next at" or "without prayer" line after
-					// a level-up or a selection change moved it.
-					return resultEquals(result, that.result) && Objects.equals(nextStep, that.nextStep)
-						&& Objects.equals(withoutPrayerValue, that.withoutPrayerValue)
-						&& Objects.equals(withoutPotionValue, that.withoutPotionValue);
-				default:
-					return false;
-			}
-		}
-
-		// MaxHitResult (another task's class) has no equals()/hashCode() of
-		// its own -- it is compared here by its exposed fields instead of by
-		// reference, so two structurally identical results (e.g. across two
-		// renders of the same loadout) compare equal and do not force a tab
-		// rebuild every tick.
-		private static boolean resultEquals(MaxHitResult a, MaxHitResult b)
-		{
-			if (a.isKnown() != b.isKnown())
-			{
-				return false;
-			}
-			return a.isKnown()
-				? a.value() == b.value() && a.notApplied().equals(b.notApplied())
-				: a.reason().equals(b.reason());
-		}
-
-		private static int resultHashCode(MaxHitResult result)
-		{
-			return result.isKnown()
-				? Objects.hash(Boolean.TRUE, result.value(), result.notApplied())
-				: Objects.hash(Boolean.FALSE, result.reason());
-		}
-
-		@Override
-		public int hashCode()
-		{
-			switch (kind)
-			{
-				case NEEDS_SELECTION:
-					return kind.hashCode();
-				case UNKNOWN_STATS:
-					return Objects.hash(kind, unknownItemNames);
-				case RESULT:
-					return Objects.hash(kind, resultHashCode(result), nextStep, withoutPrayerValue, withoutPotionValue);
-				default:
-					return 0;
-			}
-		}
-
 		@Override
 		public String toString()
 		{
@@ -345,19 +235,6 @@ public final class LockedGear
 	private final StyleLine melee;
 	private final StyleLine ranged;
 	private final StyleLine magic;
-
-	private LockedGear(Shape shape, String corruptDetail, List<String> loadoutNames, Loadout selectedLoadout,
-		List<String> unknownStatsItemNames, StyleLine melee, StyleLine ranged, StyleLine magic)
-	{
-		this.shape = shape;
-		this.corruptDetail = corruptDetail;
-		this.loadoutNames = loadoutNames;
-		this.selectedLoadout = selectedLoadout;
-		this.unknownStatsItemNames = unknownStatsItemNames;
-		this.melee = melee;
-		this.ranged = ranged;
-		this.magic = magic;
-	}
 
 	private static LockedGear notLoggedIn()
 	{
@@ -761,35 +638,6 @@ public final class LockedGear
 			// down with it.
 			return StyleLine.result(MaxHitResult.notModelled("Gear magic bonus too low to model"));
 		}
-	}
-
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (!(o instanceof LockedGear))
-		{
-			return false;
-		}
-		LockedGear that = (LockedGear) o;
-		return shape == that.shape
-			&& Objects.equals(corruptDetail, that.corruptDetail)
-			&& Objects.equals(loadoutNames, that.loadoutNames)
-			&& Objects.equals(selectedLoadout, that.selectedLoadout)
-			&& Objects.equals(unknownStatsItemNames, that.unknownStatsItemNames)
-			&& Objects.equals(melee, that.melee)
-			&& Objects.equals(ranged, that.ranged)
-			&& Objects.equals(magic, that.magic);
-	}
-
-	@Override
-	public int hashCode()
-	{
-		return Objects.hash(shape, corruptDetail, loadoutNames, selectedLoadout, unknownStatsItemNames,
-			melee, ranged, magic);
 	}
 
 	@Override
