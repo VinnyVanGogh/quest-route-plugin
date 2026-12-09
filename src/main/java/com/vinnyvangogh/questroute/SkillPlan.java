@@ -175,6 +175,15 @@ class SkillPlan
 		return rule != null && rule.blocking() && rule.hasValue() ? rule.value() : -1;
 	}
 
+	static int defaultTarget(int currentLevel, BuildRule rule)
+	{
+		int target = rule != null && rule.hasValue()
+			&& (BuildRule.HARD_CAP.equals(rule.type()) || BuildRule.GOAL.equals(rule.type()))
+			? rule.value()
+			: Math.max(CombatStats.MIN_LEVEL, currentLevel) + 5;
+		return Math.max(2, Math.min(CombatStats.MAX_LEVEL, target));
+	}
+
 	/** Short lock text when the build closes this skill to further XP, or null if trainable. */
 	static String lockReasonFor(String skill, int lvl, BuildRule r)
 	{
