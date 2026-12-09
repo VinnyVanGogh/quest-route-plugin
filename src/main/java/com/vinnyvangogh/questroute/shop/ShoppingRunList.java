@@ -7,6 +7,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 
 /**
  * What a whole group still has to get, item by item: "you all need 6
@@ -45,6 +49,9 @@ public final class ShoppingRunList
 	}
 
 	/** One member's part of one line. */
+	@Getter
+	@Accessors(fluent = true)
+	@AllArgsConstructor(access = AccessLevel.PACKAGE)
 	public static final class Share
 	{
 		private final String member;
@@ -55,68 +62,11 @@ public final class ShoppingRunList
 		private final long shortBy;
 		private final boolean unknown;
 		private final boolean stale;
-
-		Share(String member, long need, long held, long received, long fromStorage, long shortBy, boolean unknown,
-			boolean stale)
-		{
-			this.member = member;
-			this.need = need;
-			this.held = held;
-			this.received = received;
-			this.fromStorage = fromStorage;
-			this.shortBy = shortBy;
-			this.unknown = unknown;
-			this.stale = stale;
-		}
-
-		public String member()
-		{
-			return member;
-		}
-
-		/** Across every quest counted for this member. */
-		public long need()
-		{
-			return need;
-		}
-
-		/** What they hold themselves; 0 when {@link #unknown()}. */
-		public long held()
-		{
-			return held;
-		}
-
-		/** Handed over by teammates. */
-		public long received()
-		{
-			return received;
-		}
-
-		/** Taken from group storage. */
-		public long fromStorage()
-		{
-			return fromStorage;
-		}
-
-		/** Still to get after every offset; 0 when {@link #unknown()}, whose need is not judged. */
-		public long shortBy()
-		{
-			return shortBy;
-		}
-
-		/** True when the member shared no item counts. */
-		public boolean unknown()
-		{
-			return unknown;
-		}
-
-		public boolean stale()
-		{
-			return stale;
-		}
 	}
 
 	/** One item, across the group. */
+	@Getter
+	@Accessors(fluent = true)
 	public static final class Line
 	{
 		private final String name;
@@ -145,67 +95,6 @@ public final class ShoppingRunList
 			this.holders = Collections.unmodifiableMap(holders);
 			this.storageHeld = storageHeld;
 			this.storageUsed = storageUsed;
-		}
-
-		public String name()
-		{
-			return name;
-		}
-
-		public int itemId()
-		{
-			return itemId;
-		}
-
-		/** Whether spares and storage could count; false means only each member's own holding did. */
-		public boolean tradeable()
-		{
-			return tradeable;
-		}
-
-		/** False when some quest named the item without a count, so totals are floors. */
-		public boolean quantityStated()
-		{
-			return quantityStated;
-		}
-
-		/** True when every quest asking for this says it can be picked up during the quest. */
-		public boolean obtainable()
-		{
-			return obtainable;
-		}
-
-		public Set<String> quests()
-		{
-			return quests;
-		}
-
-		/** One per member who needs it, in the order members were given. */
-		public List<Share> shares()
-		{
-			return shares;
-		}
-
-		public List<Transfer> transfers()
-		{
-			return transfers;
-		}
-
-		/** Everyone who holds any, needed or not, in member order. */
-		public Map<String, Long> holders()
-		{
-			return holders;
-		}
-
-		/** What group storage holds of it, by the snapshot used. */
-		public long storageHeld()
-		{
-			return storageHeld;
-		}
-
-		public long storageUsed()
-		{
-			return storageUsed;
 		}
 
 		/** Every member's need added up, unknown members included. */

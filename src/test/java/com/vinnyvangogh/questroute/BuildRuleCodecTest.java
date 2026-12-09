@@ -145,4 +145,24 @@ public class BuildRuleCodecTest
 		assertFalse(BuildRule.local("Prayer", BuildRule.SOFT_CAP, 0, "").blocking());
 		assertFalse(BuildRule.local("Cooking", BuildRule.GOAL, 60, "").blocking());
 	}
+
+	@Test
+	public void perRuleBufferRoundTripsThroughJsonAndNoXpIgnoresBuffer()
+	{
+		List<BuildRule> rules = BuildRuleCodec.set(
+			Collections.emptyList(), "Attack", BuildRule.HARD_CAP, 65, "", 1_500);
+		rules = BuildRuleCodec.set(rules, "Strength", BuildRule.HARD_CAP, 70, "", null);
+		rules = BuildRuleCodec.set(rules, "Hitpoints", BuildRule.HARD_CAP, 60, "", 0);
+		rules = BuildRuleCodec.set(rules, "Defence", BuildRule.NO_XP, 0, "", 500);
+
+		List<BuildRule> back = BuildRuleCodec.decode(GSON, BuildRuleCodec.encode(GSON, rules));
+		assertEquals(4, back.size());
+		assertEquals(Integer.valueOf(1_500), back.get(0).buffer());
+		assertEquals(1_500, back.get(0).effectiveBuffer(2_000));
+		assertFalse("null buffer falls back to global default", back.get(1).hasBuffer());
+		assertEquals(2_000, back.get(1).effectiveBuffer(2_000));
+		assertTrue("explicit 0 buffer survives round trip", back.get(2).hasBuffer());
+		assertEquals(0, back.get(2).effectiveBuffer(2_000));
+		assertFalse("NO_XP drops buffer", back.get(3).hasBuffer());
+	}
 }

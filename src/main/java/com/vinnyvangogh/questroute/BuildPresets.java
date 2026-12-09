@@ -83,6 +83,15 @@ final class BuildPresets
 		}
 	}
 
+	private static final Category F = Category.F2P, M = Category.MEMBERS;
+	private static final String ATT = "Attack", STR = "Strength", DEF = "Defence",
+		HP = "Hitpoints", RNG = "Ranged", MAG = "Magic", PRY = "Prayer";
+
+	private static Preset p(String s, String l, Category c, BuildRule... r)
+	{
+		return new Preset(s, l, c, r);
+	}
+
 	private static BuildRule no(String skill)
 	{
 		return BuildRule.local(skill, BuildRule.NO_XP, 0, "");
@@ -99,63 +108,33 @@ final class BuildPresets
 	}
 
 	static final List<Preset> ALL = Collections.unmodifiableList(Arrays.asList(
-		new Preset("f2p_one_defence_pure", "F2P 1 Defence pure", Category.F2P,
-			no("Defence"), cap("Attack", 40), cap("Prayer", 45), goal("Strength", 99), goal("Hitpoints", 99)),
-		new Preset("f2p_rune_warhammer_pure", "F2P rune warhammer pure", Category.F2P,
-			no("Attack"), no("Defence"), cap("Ranged", 67), cap("Magic", 67), cap("Prayer", 31)),
-		new Preset("f2p_20_attack_tier", "F2P 20 Attack tier", Category.F2P,
-			cap("Attack", 20), no("Defence"), cap("Ranged", 79), cap("Magic", 79), cap("Prayer", 31)),
-		new Preset("f2p_30_attack_tier", "F2P 30 Attack tier", Category.F2P,
-			cap("Attack", 30), no("Defence"), cap("Ranged", 86), cap("Magic", 86), cap("Prayer", 31)),
-		new Preset("f2p_40_attack_melee_pure", "F2P 40 Attack melee pure", Category.F2P,
-			cap("Attack", 40), no("Defence"), cap("Ranged", 40), cap("Magic", 93), cap("Prayer", 43)),
-		new Preset("f2p_adamant_pure", "F2P adamant pure", Category.F2P,
-			cap("Defence", 30), cap("Attack", 49), cap("Prayer", 44)),
-		new Preset("f2p_rune_pure", "F2P rune pure", Category.F2P,
-			cap("Defence", 40), cap("Attack", 49), cap("Prayer", 45)),
-		new Preset("members_one_defence_pure_50", "1 Defence pure (50 Attack)", Category.MEMBERS,
-			no("Defence"), cap("Attack", 50), goal("Prayer", 31)),
-		new Preset("members_one_defence_pure_60", "1 Defence pure (60 Attack)", Category.MEMBERS,
-			no("Defence"), cap("Attack", 60), goal("Prayer", 52)),
-		new Preset("members_one_defence_pure_75", "1 Defence pure (75 Attack)", Category.MEMBERS,
-			no("Defence"), cap("Attack", 75), goal("Prayer", 63)),
-		new Preset("members_13_defence_pure", "13 Defence pure", Category.MEMBERS,
-			cap("Defence", 13)),
-		new Preset("members_20_defence_initiate_pure", "20 Defence initiate pure", Category.MEMBERS,
-			cap("Defence", 20)),
-		new Preset("members_25_defence_clan_pure", "25 Defence clan pure", Category.MEMBERS,
-			cap("Defence", 25), goal("Attack", 99), goal("Prayer", 99)),
-		new Preset("members_40_defence_rune_pure", "40 Defence rune pure", Category.MEMBERS,
-			cap("Defence", 40)),
-		new Preset("members_void_pure", "Void pure", Category.MEMBERS,
-			cap("Defence", 42), cap("Hitpoints", 42), goal("Attack", 42), goal("Strength", 42),
-			goal("Ranged", 42), goal("Magic", 42), goal("Prayer", 22)),
-		new Preset("members_berserker_45_50", "Berserker pure (50 Attack)", Category.MEMBERS,
-			cap("Defence", 45), cap("Attack", 50), cap("Ranged", 90), cap("Magic", 94), goal("Hitpoints", 80)),
-		new Preset("members_berserker_45_60", "Berserker pure (60 Attack)", Category.MEMBERS,
-			cap("Defence", 45), cap("Attack", 60), cap("Magic", 94), goal("Hitpoints", 90)),
-		new Preset("members_berserker_45_75", "Berserker pure (75 Attack)", Category.MEMBERS,
-			cap("Defence", 45), cap("Attack", 75), cap("Magic", 94), goal("Hitpoints", 99)),
-		new Preset("members_obsidian_mauler_1def", "Obsidian mauler (1 Defence)", Category.MEMBERS,
-			no("Attack"), no("Defence"), no("Prayer"), cap("Magic", 50)),
-		new Preset("members_obsidian_zerker_45def", "Obsidian zerker (45 Defence)", Category.MEMBERS,
-			no("Attack"), cap("Defence", 45), cap("Magic", 50)),
-		new Preset("members_obsidian_tank_60def", "Obsidian tank (60 Defence)", Category.MEMBERS,
-			no("Attack"), cap("Defence", 60), cap("Magic", 50)),
-		new Preset("members_obsidian_tank_75def", "Obsidian tank (75 Defence)", Category.MEMBERS,
-			no("Attack"), cap("Defence", 75), cap("Magic", 50)),
-		new Preset("members_moon_pure_50def", "Moon pure (50 Defence)", Category.MEMBERS,
-			cap("Defence", 50), cap("Attack", 60)),
-		new Preset("members_defence_pure_tank", "Defence pure tank", Category.MEMBERS,
-			no("Attack"), no("Strength"), no("Ranged"), no("Magic"), no("Prayer"), goal("Defence", 75)),
-		new Preset("members_medium_level_build", "Medium level build", Category.MEMBERS,
-			cap("Defence", 70), cap("Attack", 75), goal("Strength", 99), goal("Prayer", 77)),
-		new Preset("skiller", "Skiller (no combat XP)", Category.MEMBERS,
-			no("Attack"), no("Strength"), no("Defence"), no("Hitpoints"), no("Ranged"), no("Magic"),
-			no("Prayer")),
-		new Preset("owner_pure", "Owner pure", Category.MEMBERS,
-			no("Attack"), no("Defence"), no("Prayer"), cap("Hitpoints", 28), cap("Strength", 84),
-			cap("Ranged", 55), cap("Magic", 55))));
+		p("f2p_one_defence_pure", "F2P 1 Defence pure", F, no(DEF), cap(ATT, 40), cap(PRY, 45), goal(STR, 99), goal(HP, 99)),
+		p("f2p_rune_warhammer_pure", "F2P rune warhammer pure", F, no(ATT), no(DEF), cap(RNG, 67), cap(MAG, 67), cap(PRY, 31)),
+		p("f2p_20_attack_tier", "F2P 20 Attack tier", F, cap(ATT, 20), no(DEF), cap(RNG, 79), cap(MAG, 79), cap(PRY, 31)),
+		p("f2p_30_attack_tier", "F2P 30 Attack tier", F, cap(ATT, 30), no(DEF), cap(RNG, 86), cap(MAG, 86), cap(PRY, 31)),
+		p("f2p_40_attack_melee_pure", "F2P 40 Attack melee pure", F, cap(ATT, 40), no(DEF), cap(RNG, 40), cap(MAG, 93), cap(PRY, 43)),
+		p("f2p_adamant_pure", "F2P adamant pure", F, cap(DEF, 30), cap(ATT, 49), cap(PRY, 44)),
+		p("f2p_rune_pure", "F2P rune pure", F, cap(DEF, 40), cap(ATT, 49), cap(PRY, 45)),
+		p("members_one_defence_pure_50", "1 Defence pure (50 Attack)", M, no(DEF), cap(ATT, 50), goal(PRY, 31)),
+		p("members_one_defence_pure_60", "1 Defence pure (60 Attack)", M, no(DEF), cap(ATT, 60), goal(PRY, 52)),
+		p("members_one_defence_pure_75", "1 Defence pure (75 Attack)", M, no(DEF), cap(ATT, 75), goal(PRY, 63)),
+		p("members_13_defence_pure", "13 Defence pure", M, cap(DEF, 13)),
+		p("members_20_defence_initiate_pure", "20 Defence initiate pure", M, cap(DEF, 20)),
+		p("members_25_defence_clan_pure", "25 Defence clan pure", M, cap(DEF, 25), goal(ATT, 99), goal(PRY, 99)),
+		p("members_40_defence_rune_pure", "40 Defence rune pure", M, cap(DEF, 40)),
+		p("members_void_pure", "Void pure", M, cap(DEF, 42), cap(HP, 42), goal(ATT, 42), goal(STR, 42), goal(RNG, 42), goal(MAG, 42), goal(PRY, 22)),
+		p("members_berserker_45_50", "Berserker pure (50 Attack)", M, cap(DEF, 45), cap(ATT, 50), cap(RNG, 90), cap(MAG, 94), goal(HP, 80)),
+		p("members_berserker_45_60", "Berserker pure (60 Attack)", M, cap(DEF, 45), cap(ATT, 60), cap(MAG, 94), goal(HP, 90)),
+		p("members_berserker_45_75", "Berserker pure (75 Attack)", M, cap(DEF, 45), cap(ATT, 75), cap(MAG, 94), goal(HP, 99)),
+		p("members_obsidian_mauler_1def", "Obsidian mauler (1 Defence)", M, no(ATT), no(DEF), no(PRY), cap(MAG, 50)),
+		p("members_obsidian_zerker_45def", "Obsidian zerker (45 Defence)", M, no(ATT), cap(DEF, 45), cap(MAG, 50)),
+		p("members_obsidian_tank_60def", "Obsidian tank (60 Defence)", M, no(ATT), cap(DEF, 60), cap(MAG, 50)),
+		p("members_obsidian_tank_75def", "Obsidian tank (75 Defence)", M, no(ATT), cap(DEF, 75), cap(MAG, 50)),
+		p("members_moon_pure_50def", "Moon pure (50 Defence)", M, cap(DEF, 50), cap(ATT, 60)),
+		p("members_defence_pure_tank", "Defence pure tank", M, no(ATT), no(STR), no(RNG), no(MAG), no(PRY), goal(DEF, 75)),
+		p("members_medium_level_build", "Medium level build", M, cap(DEF, 70), cap(ATT, 75), goal(STR, 99), goal(PRY, 77)),
+		p("skiller", "Skiller (no combat XP)", M, no(ATT), no(STR), no(DEF), no(HP), no(RNG), no(MAG), no(PRY)),
+		p("owner_pure", "Owner pure", M, no(ATT), no(DEF), no(PRY), cap(HP, 28), cap(STR, 84), cap(RNG, 55), cap(MAG, 55))));
 
 	private BuildPresets()
 	{

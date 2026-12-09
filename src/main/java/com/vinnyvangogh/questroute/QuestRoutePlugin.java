@@ -1236,6 +1236,11 @@ public class QuestRoutePlugin extends Plugin
 		{
 			panel.refreshQuickSettings();
 		}
+		if ("xpBuffer".equals(event.getKey()))
+		{
+			clientThread.invokeLater(this::refresh);
+			return;
+		}
 		if (!"partyShare".equals(event.getKey()))
 		{
 			return;
@@ -2898,7 +2903,7 @@ public class QuestRoutePlugin extends Plugin
 			return null;
 		}
 		return SkillPlan.of(questGraph, account,
-			new QuestClassifier(questGraph, account), skill, targetLevel);
+			new QuestClassifier(questGraph, account), skill, targetLevel, config.xpBuffer());
 	}
 
 	/**

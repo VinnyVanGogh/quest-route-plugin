@@ -62,13 +62,11 @@ class BuildRulesOverlay extends QuestRouteOverlay
 				OverlayTheme.MUTED));
 		}
 
-		// Which halves the player asked for. Read once here rather than
-		// checked at each section, so "blocking only" also drops the headline
-		// bar's counterpart rather than leaving a lone bar over an empty
-		// panel.
 		BuildRuleSections sections = config.overlayBuildRulesSections();
+		int xpBuffer = config.xpBuffer();
 
 		CombatStats stats = snapshot.stats();
+		SkillXp xp = snapshot.xp();
 		List<BuildRule> ordered = BuildRule.ordered(rules);
 
 		List<BuildRule> blocking = new ArrayList<>();
@@ -80,49 +78,51 @@ class BuildRulesOverlay extends QuestRouteOverlay
 
 		List<OverlayRow> rows = new ArrayList<>();
 
-		// Lead with whichever blocking rule is closest to firing -- the one
-		// fact worth a glance without opening the sidebar. Only possible
-		// once levels are known, and only for a rule with a level to close
-		// in on; NO_XP and non-combat-seven skills have no such distance.
-		BuildRule closest = sections.showsBlocking() ? closestToBreaking(blocking, stats) : null;
+		BuildRule closest = sections.showsBlocking() ? closestToBreaking(blocking, stats, xp, xpBuffer) : null;
 		if (closest != null)
 		{
-			rows.add(closestBar(closest, stats));
+			rows.add(closestBar(closest, stats, xp, xpBuffer));
 			rows.add(OverlayRow.spacer(2));
 		}
 
 		if (sections.showsBlocking() && !blocking.isEmpty())
 		{
 			rows.add(OverlayRow.header("Blocking"));
-			addRuleRows(rows, blocking, stats, ctx);
+			addRuleRows(rows, blocking, stats, xp, xpBuffer, ctx);
 		}
 
 		if (sections.showsInformational() && !informational.isEmpty())
 		{
 			rows.add(OverlayRow.header("Informational"));
-			addRuleRows(rows, informational, stats, ctx);
+			addRuleRows(rows, informational, stats, xp, xpBuffer, ctx);
 		}
 
 		return rows;
 	}
 
-	/**
-	 * The blocking rule nearest to being crossed, or null when none can be
-	 * judged.
-	 *
-	 * "Nearest" is signed rather than clamped at zero: a rule already
-	 * reached (a negative or zero distance) is more urgent than one a level
-	 * away, and this must surface that one first, not treat both as equally
-	 * "close".
-	 */
-	private static BuildRule closestToBreaking(List<BuildRule> blocking, CombatStats stats)
+	static long xpOf(Skill skill, SkillXp xp)
 	{
-		if (stats == null)
+		return skill != null && xp != null && xp.known(skill) ? xp.get(skill) : -1L;
+	}
+
+	static int levelOf(Skill skill, CombatStats stats, long currentXp)
+	{
+		if (skill == null)
 		{
-			return null;
+			return -1;
 		}
+		if (stats != null && stats.get(skill) >= 0)
+		{
+			return stats.get(skill);
+		}
+		return currentXp >= 0L ? XpTable.levelFor(currentXp) : -1;
+	}
+
+	private static BuildRule closestToBreaking(List<BuildRule> blocking, CombatStats stats,
+		SkillXp xp, int globalBuffer)
+	{
 		BuildRule best = null;
-		int bestDistance = Integer.MAX_VALUE;
+		long bestDistance = Long.MAX_VALUE;
 		for (BuildRule rule : blocking)
 		{
 			Skill skill = rule.skill();
@@ -130,12 +130,15 @@ class BuildRulesOverlay extends QuestRouteOverlay
 			{
 				continue;
 			}
-			int level = stats.get(skill);
-			if (level < 0)
+			long curXp = xpOf(skill, xp);
+			int level = levelOf(skill, stats, curXp);
+			if (level < 0 && curXp < 0L)
 			{
 				continue;
 			}
-			int distance = rule.value() - level;
+			long distance = curXp >= 0L
+				? rule.safeLimit(globalBuffer) - curXp
+				: (long) (rule.value() - level) * 1_000_000L;
 			if (distance < bestDistance)
 			{
 				bestDistance = distance;
@@ -145,30 +148,34 @@ class BuildRulesOverlay extends QuestRouteOverlay
 		return best;
 	}
 
-	/** The headline bar for the rule closest to breaking. */
-	private static OverlayRow closestBar(BuildRule rule, CombatStats stats)
+	private static OverlayRow closestBar(BuildRule rule, CombatStats stats, SkillXp xp, int globalBuffer)
 	{
 		Skill skill = rule.skill();
-		int level = stats.get(skill);
-		double fraction = rule.value() == 0 ? 1.0 : level / (double) rule.value();
-		Color color = ruleColor(rule, level);
-		String label = skillLabel(rule, skill, level);
-		String caption = level >= rule.value() ? rule.describe()
-			: (rule.value() - level) + " to " + rule.value();
+		long curXp = xpOf(skill, xp);
+		int level = levelOf(skill, stats, curXp);
+		double fraction;
+		if (curXp >= 0L)
+		{
+			long limit = rule.safeLimit(globalBuffer);
+			fraction = limit <= 0L ? 1.0 : curXp / (double) limit;
+		}
+		else
+		{
+			fraction = rule.value() == 0 ? 1.0 : level / (double) rule.value();
+		}
+		Color color = ruleColor(rule, level, curXp, globalBuffer);
+		String label = skillLabel(rule, skill, level, curXp);
+		String caption = headroom(rule, level, curXp, globalBuffer);
 		return OverlayRow.bar(label, caption, fraction, color);
 	}
 
-	/**
-	 * Appends one row per rule in the section, capped so a build with many
-	 * declared rules stays a readout rather than a wall of text.
-	 */
 	private static void addRuleRows(List<OverlayRow> rows, List<BuildRule> section, CombatStats stats,
-		OverlayContext ctx)
+		SkillXp xp, int globalBuffer, OverlayContext ctx)
 	{
 		int shown = Math.min(ctx.listCap(MAX_ROWS), section.size());
 		for (int i = 0; i < shown; i++)
 		{
-			rows.add(ruleRow(section.get(i), stats));
+			rows.add(ruleRow(section.get(i), stats, xp, globalBuffer));
 		}
 		int more = section.size() - shown;
 		if (more > 0)
@@ -177,19 +184,14 @@ class BuildRulesOverlay extends QuestRouteOverlay
 		}
 	}
 
-	/**
-	 * One rule as a row. Uses the skill tab icon when the client knows the
-	 * skill; falls back to a plain line under questpath's own name for it
-	 * when it does not, because a skill this client cannot resolve is a real
-	 * disagreement worth showing, not a row worth dropping.
-	 */
-	private static OverlayRow ruleRow(BuildRule rule, CombatStats stats)
+	private static OverlayRow ruleRow(BuildRule rule, CombatStats stats, SkillXp xp, int globalBuffer)
 	{
 		Skill skill = rule.skill();
-		int level = (stats == null || skill == null) ? -1 : stats.get(skill);
-		String label = skillLabel(rule, skill, level);
-		String right = headroom(rule, level);
-		Color color = ruleColor(rule, level);
+		long curXp = xpOf(skill, xp);
+		int level = levelOf(skill, stats, curXp);
+		String label = skillLabel(rule, skill, level, curXp);
+		String right = headroom(rule, level, curXp, globalBuffer);
+		Color color = ruleColor(rule, level, curXp, globalBuffer);
 
 		if (skill != null)
 		{
@@ -198,22 +200,37 @@ class BuildRulesOverlay extends QuestRouteOverlay
 		return OverlayRow.line(label, right, OverlayTheme.TEXT, color);
 	}
 
-	/** "Defence 82", or just the skill's name when there is no level to show. */
-	private static String skillLabel(BuildRule rule, Skill skill, int level)
+	private static String skillLabel(BuildRule rule, Skill skill, int level, long curXp)
 	{
 		String name = skill == null ? rule.skillName() : skillName(skill);
-		return level >= 0 ? name + " " + level : name;
+		if (level < 0)
+		{
+			return name;
+		}
+		if (BuildRule.HARD_CAP.equals(rule.type()) && rule.hasValue() && curXp >= 0L && level < rule.value())
+		{
+			return name + " " + level + "/" + rule.value();
+		}
+		return name + " " + level;
 	}
 
-	/**
-	 * The distance to the rule's value while there is room left, or
-	 * {@link BuildRule#describe()} once that distance runs out or was never
-	 * computable. Reaching for a number only while it is still good news
-	 * keeps "3 to 85" from turning into a countdown that reads as "0 to 85"
-	 * forever after the cap is already blown.
-	 */
-	private static String headroom(BuildRule rule, int level)
+	private static boolean isHardCapWithXp(BuildRule rule, long curXp)
 	{
+		return BuildRule.HARD_CAP.equals(rule.type()) && rule.hasValue() && curXp >= 0L;
+	}
+
+	static String headroom(BuildRule rule, int level, long curXp, int globalBuffer)
+	{
+		if (BuildRule.NO_XP.equals(rule.type()))
+		{
+			return "no xp";
+		}
+		if (isHardCapWithXp(rule, curXp))
+		{
+			long rem = rule.safeLimit(globalBuffer) - curXp;
+			return rem > 0L ? XpTable.format(rem) + " xp safe"
+				: (level > rule.value() ? "over " + rule.value() : "0 xp safe");
+		}
 		if (rule.hasValue() && level >= 0 && level < rule.value())
 		{
 			return (rule.value() - level) + " to " + rule.value();
@@ -221,40 +238,39 @@ class BuildRulesOverlay extends QuestRouteOverlay
 		return rule.describe();
 	}
 
-	/**
-	 * Amber once a blocking rule is one level away, red once it is reached,
-	 * green while there is room -- and never green for an informational rule
-	 * or one with no distance to render, because both would read as a
-	 * warning that never actually fires.
-	 *
-	 * <p>Carried over from {@code QuestRoutePanel.ruleColor} unchanged: that
-	 * colour reasoning is correct and there is no version of it that should
-	 * differ between the sidebar and the overlay.
-	 */
-	private static Color ruleColor(BuildRule rule, int level)
+	static Color ruleColor(BuildRule rule, int level, long curXp, int globalBuffer)
 	{
 		if (!rule.blocking())
 		{
 			return OverlayTheme.MUTED;
 		}
+		if (BuildRule.NO_XP.equals(rule.type()))
+		{
+			return OverlayTheme.BAD;
+		}
+		if (isHardCapWithXp(rule, curXp))
+		{
+			SkillPlan.BudgetState s = BuildRule.capState(rule.safeLimit(globalBuffer) - curXp,
+				rule.effectiveBuffer(globalBuffer));
+			return s == SkillPlan.BudgetState.RED ? OverlayTheme.BAD
+				: s == SkillPlan.BudgetState.AMBER ? OverlayTheme.WARN : OverlayTheme.GOOD;
+		}
+		return levelColor(rule, level);
+	}
+
+	private static Color levelColor(BuildRule rule, int level)
+	{
 		if (level < 0 || !rule.hasValue())
 		{
-			// NO_XP, or a skill outside the combat seven. It blocks, but
-			// there is no distance to render -- neutral, not green.
 			return OverlayTheme.WARN;
 		}
 		if (level >= rule.value())
 		{
 			return OverlayTheme.BAD;
 		}
-		if (level >= rule.value() - 1)
-		{
-			return OverlayTheme.WARN;
-		}
-		return OverlayTheme.GOOD;
+		return level >= rule.value() - 1 ? OverlayTheme.WARN : OverlayTheme.GOOD;
 	}
 
-	/** Title-cased skill name, matching how the rest of the plugin shows one. */
 	private static String skillName(Skill skill)
 	{
 		String name = skill.getName();

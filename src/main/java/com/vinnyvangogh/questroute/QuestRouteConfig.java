@@ -1,5 +1,6 @@
 package com.vinnyvangogh.questroute;
 
+import java.awt.Color;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
@@ -31,13 +32,8 @@ public interface QuestRouteConfig extends Config
 
 	@ConfigSection(
 		name = "In-game overlays",
-		description = "Which Quest Route panels to draw over the game, and how."
-			+ " These are easier to read on the Quest Route sidebar's View tab, which groups"
-			+ " them and does not truncate the labels.",
+		description = "Which Quest Route panels to draw over the game, and how.",
 		position = 1,
-		// Closed. There are more than twenty items in here and they are laid
-		// out better on the sidebar's own View tab; leaving this open makes
-		// the config screen a wall for something most people will set once.
 		closedByDefault = true
 	)
 	String overlaySection = "overlays";
@@ -60,7 +56,7 @@ public interface QuestRouteConfig extends Config
 
 	@ConfigSection(
 		name = "Drop sources",
-		description = "Outline the NPCs and objects that drop what your route still needs",
+		description = "Outline NPCs and objects dropping route items.",
 		position = 3,
 		closedByDefault = true
 	)
@@ -92,7 +88,7 @@ public interface QuestRouteConfig extends Config
 
 	@ConfigSection(
 		name = "Quests tab",
-		description = "Which half of the achievement-diary/quest split the Quests tab shows.",
+		description = "Quests, achievement diaries, or both.",
 		position = 5,
 		closedByDefault = false
 	)
@@ -100,7 +96,7 @@ public interface QuestRouteConfig extends Config
 
 	@ConfigSection(
 		name = "Group (party)",
-		description = "Plan quests with your RuneLite party: Group Ironman, or anyone questing together.",
+		description = "Plan quests with your RuneLite party.",
 		position = 7,
 		closedByDefault = true
 	)
@@ -108,21 +104,16 @@ public interface QuestRouteConfig extends Config
 
 	@ConfigSection(
 		name = "Voice",
-		description = "Quest Route saying what to buy as you near a shop, and naming needed items"
-			+ " on the floor. Bundled recordings, played on your computer; nothing is sent anywhere.",
+		description = "Spoken reminders for nearby shops and floor items (bundled locally).",
 		position = 8,
 		closedByDefault = true
 	)
 	String voiceSection = "voice";
 
-	// ------------------------------------------------------------------
-	// Voice. Keys freeze at the first published version: never rename.
-	// ------------------------------------------------------------------
-
 	@ConfigItem(
 		keyName = "voiceEnabled",
 		name = "Voice",
-		description = "Speak Quest Route's reminders out loud. Off silences every spoken line below.",
+		description = "Speak Quest Route reminders out loud.",
 		section = voiceSection,
 		position = 1
 	)
@@ -135,7 +126,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "voiceVolume",
 		name = "Volume",
-		description = "How loud the voice is, 0 to 100.",
+		description = "Voice volume, 0 to 100.",
 		section = voiceSection,
 		position = 2
 	)
@@ -147,8 +138,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "voiceShops",
 		name = "Say what to buy near a shop",
-		description = "As you come up on a shop, say every item your plan still needs from it:"
-			+ " \"Looking for 30 air runes and an air talisman at Aubury's Rune Shop\".",
+		description = "Speak still-needed items when approaching a shop that sells them.",
 		section = voiceSection,
 		position = 3
 	)
@@ -160,8 +150,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "voiceFloorItems",
 		name = "Say needed items on the floor",
-		description = "Say \"Bucket nearby\" once when an item your plan still needs is lying"
-			+ " within the floor-item range (Ground items section).",
+		description = "Speak when a needed item is lying within floor-item range.",
 		section = voiceSection,
 		position = 4
 	)
@@ -173,67 +162,43 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "partyShare",
 		name = "Share with my party",
-		description = "Send your finished quests, levels, build rules, route, account type and counts of quest"
-			+ " items you hold (and in group storage, for Group Ironman) to members of your RuneLite party who"
-			+ " also run Quest Route, so the sidebar's Group tab can plan with you. Travels over RuneLite's own"
-			+ " party service only, never to a Quest Route server or any other server. Nothing is sent while this is off.",
+		description = "Share quests, levels, rules, route and quest items over RuneLite's party service.",
 		section = groupSection,
 		position = 1
 	)
 	default boolean partyShare()
 	{
-		// Off by default: what an account has done and holds is the player's
-		// to share, and joining a party for some other plugin must not start
-		// broadcasting it.
 		return false;
 	}
 
 	@ConfigItem(
 		keyName = "groupShopAlert",
 		name = "Group needs in shop alerts",
-		description = "When you come up on a shop that sells something your party is still short of, say so in"
-			+ " chat with how many more the group needs. Uses what party members share; once per visit.",
+		description = "Include party shortfalls in near-shop chat call-outs.",
 		section = groupSection,
 		position = 2
 	)
 	default boolean groupShopAlert()
 	{
-		// Off by default: it writes to chat, and chat output is opt-in here.
 		return false;
 	}
 
 	@ConfigItem(
 		keyName = "questJournalFilter",
 		name = "Quests tab shows",
-		description = "Quests: the quest route only, on both the Quests tab and the \"Next on your"
-			+ " route\" overlay (still gated by that overlay's own on/off switch). Diaries: the"
-			+ " diary task list only. All: both. Same idea as the in-game quest journal's own"
-			+ " Quests/Diaries/All filter.",
+		description = "Show quests, achievement diaries, or both on the Quests tab and route overlay.",
 		section = questTabSection,
 		position = 1
 	)
 	default QuestJournalFilter questJournalFilter()
 	{
-		// QUESTS, not ALL: diaries are opt-in on a fresh install.
 		return QuestJournalFilter.QUESTS;
 	}
-
-	// ------------------------------------------------------------------
-	// Overlays.
-	//
-	// Every one is off by default. Five panels appearing over the game the
-	// moment the plugin is installed is a plugin nobody keeps, and each of
-	// these answers a question only some accounts are asking -- a main has no
-	// build rules to watch and someone with no saved route has no route to be
-	// next on. Turning one on is one click; turning four unwanted ones off is
-	// how a plugin gets uninstalled.
-	// ------------------------------------------------------------------
 
 	@ConfigItem(
 		keyName = "overlayDisplayMode",
 		name = "Show",
-		description = "Whether overlay rows carry the item pictures, the words, or both."
-			+ " Rows that have no picture to show keep their text in every mode.",
+		description = "Draw item icons, text, or both on overlays.",
 		section = overlaySection,
 		position = 1
 	)
@@ -245,9 +210,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayWidth",
 		name = "Width",
-		description = "How wide the overlay panels may be. Wider is denser in every mode,"
-			+ " and dramatically so with images: the same twenty items go from a stripe"
-			+ " down the screen to two rows of a grid.",
+		description = "Shared width for overlay panels.",
 		section = overlaySection,
 		position = 2
 	)
@@ -259,9 +222,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayListLength",
 		name = "Length",
-		description = "How much of a capped list each overlay draws. \"Everything\" really is"
-			+ " everything, however tall that gets -- a shopping list you can only see the top"
-			+ " of is one you still have to finish somewhere else.",
+		description = "How much of each capped overlay list to show.",
 		section = overlaySection,
 		position = 3
 	)
@@ -273,9 +234,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayCompactText",
 		name = "Smaller text",
-		description = "Set overlay rows in the game's small font, fitting about a third more"
-			+ " of them in the same panel. Harder to read over bright scenery, which is why"
-			+ " it is a choice rather than the default.",
+		description = "Use the game's small font in overlays.",
 		section = overlaySection,
 		position = 4
 	)
@@ -287,9 +246,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayShowOverflow",
 		name = "Say when a list is cut short",
-		description = "Show the \"...and 58 more\" line at the end of a capped list."
-			+ " Turning it off reclaims a row per section; the caps themselves do not move,"
-			+ " so the panel simply stops explaining that it is showing you the top of a list.",
+		description = "Show the \"+ N more\" line at the end of capped overlay lists.",
 		section = overlaySection,
 		position = 5
 	)
@@ -301,7 +258,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayNextQuest",
 		name = "Next on your route",
-		description = "The next quests on your saved Quest Route route, and how far through it you are.",
+		description = "Show the next quests on your route and progress.",
 		section = overlaySection,
 		position = 10
 	)
@@ -313,8 +270,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayNextQuestWidth",
 		name = "- width",
-		description = "Width for the route panel alone. Leave it matching the shared setting"
-			+ " unless you want this one narrower or wider than the rest.",
+		description = "Width for the route overlay.",
 		section = overlaySection,
 		position = 11
 	)
@@ -326,7 +282,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayNextQuestLength",
 		name = "- length",
-		description = "How much of the route preview to list. Short is usually right here -- it answers \"what now\", not \"show me the whole plan\".",
+		description = "How much of the route preview to list.",
 		section = overlaySection,
 		position = 13
 	)
@@ -338,8 +294,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayNextQuestItems",
 		name = "- list its items",
-		description = "List the next quest's own items under it, ticked against what you hold."
-			+ " Answers \"can I start this now\" without opening anything.",
+		description = "List the next quest's items, ticked against what you hold.",
 		section = overlaySection,
 		position = 12
 	)
@@ -351,7 +306,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayPickups",
 		name = "Get while you're here",
-		description = "Items you can pick up during a quest you are already on, that other quests also want.",
+		description = "Items to pick up during upcoming quests that later quests also need.",
 		section = overlaySection,
 		position = 20
 	)
@@ -388,9 +343,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "pickupsLookahead",
 		name = "- how far ahead",
-		description = "How many quests down the route count as \"here\": the one in hand plus"
-			+ " the next few. Higher catches more detours worth making; lower keeps the list"
-			+ " about where you actually are, which is what it is for.",
+		description = "How many upcoming route quests count as nearby.",
 		section = overlaySection,
 		position = 23
 	)
@@ -402,7 +355,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayItems",
 		name = "Everything you need",
-		description = "Every item your doable quests need, ticked against what the client can see you hold.",
+		description = "Items your doable quests need, ticked against what you hold.",
 		section = overlaySection,
 		position = 30
 	)
@@ -414,8 +367,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayItemsWidth",
 		name = "- width",
-		description = "Width for the shopping list alone. This is the panel that most wants"
-			+ " the wider settings -- it is the one with sixty-odd rows in it.",
+		description = "Width for the shopping list panel.",
 		section = overlaySection,
 		position = 31
 	)
@@ -427,7 +379,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayItemsLength",
 		name = "- length",
-		description = "How much of the shopping list to show. This is the panel that wants Everything: a list you can only see the top of is one you still have to finish elsewhere.",
+		description = "How much of the shopping list to show.",
 		section = overlaySection,
 		position = 33
 	)
@@ -439,9 +391,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayItemsHideHeld",
 		name = "- hide what you have",
-		description = "Drop the \"already held\" section, leaving only what you are short of."
-			+ " The running total at the top still counts them, so nothing is hidden without"
-			+ " being accounted for.",
+		description = "Hide the already-held section, showing only shortfalls.",
 		section = overlaySection,
 		position = 32
 	)
@@ -453,9 +403,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayShopRoute",
 		name = "Shop route: where and why",
-		description = "While a shop route sent to Shortest Path is active, the next few stops:"
-			+ " the item, how many short you are, the shop it sends you to, and which quest"
-			+ " wants it. Replaces \"Everything you need\" for as long as the route is active.",
+		description = "Show the next stops while a shop route is active.",
 		section = overlaySection,
 		position = 34
 	)
@@ -467,7 +415,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayShopRouteWidth",
 		name = "- width",
-		description = "Width for the shop route panel alone.",
+		description = "Width for the shop route panel.",
 		section = overlaySection,
 		position = 35
 	)
@@ -479,8 +427,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayShopRouteLength",
 		name = "- length",
-		description = "How many stops ahead to show. Three is the baseline at Normal --"
-			+ " enough to say where you are heading without turning into the whole shopping list.",
+		description = "How many shop stops ahead to show.",
 		section = overlaySection,
 		position = 36
 	)
@@ -489,23 +436,10 @@ public interface QuestRouteConfig extends Config
 		return PanelListLength.MATCH_SHARED;
 	}
 
-	/**
-	 * <b>On by default, unlike every other overlay here.</b> The others are
-	 * opt-in because they are on screen the whole time once ticked and only
-	 * some players want each. This one draws only while the Grand Exchange
-	 * window is actually open, and only for an account that has a Grand
-	 * Exchange at all -- so left off it is not a quiet default, it is a
-	 * feature nobody ever finds. The quantity to buy is on it and nowhere
-	 * else, which makes a hidden-by-default version actively misleading:
-	 * questpath's row in the search box fills in an item name and never a
-	 * number.
-	 */
 	@ConfigItem(
 		keyName = "overlayGrandExchange",
 		name = "Grand Exchange: queued, next, left",
-		description = "While the Grand Exchange is open: the one item to buy next and how many,"
-			+ " what you already have on offer and how far along it is, and what is still left"
-			+ " after that. Never shown to an ironman, who has no Grand Exchange to use.",
+		description = "Track next, queued and remaining GE buys (hidden on ironmen).",
 		section = overlaySection,
 		position = 37
 	)
@@ -517,7 +451,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayGrandExchangeWidth",
 		name = "- width",
-		description = "Width for the Grand Exchange panel alone.",
+		description = "Width for the Grand Exchange panel.",
 		section = overlaySection,
 		position = 38
 	)
@@ -529,9 +463,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayGrandExchangeLength",
 		name = "- length",
-		description = "How much of what is left to list under the next item. \"Next\" and"
-			+ " \"Queued\" are barely affected -- one item and eight slots are the whole"
-			+ " point of the panel, and both are small however this is set.",
+		description = "How many remaining GE buys to list.",
 		section = overlaySection,
 		position = 39
 	)
@@ -543,10 +475,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "recommendedItems",
 		name = "Recommended items",
-		description = "Include each quest's recommended items (teleports, potions, gear) in the"
-			+ " shopping lists and routes, after the required ones. Recommended coins are shown"
-			+ " as a balance to bring, never as something to buy. Needs a quest graph that carries"
-			+ " them (version 13 or later).",
+		description = "Include wiki-recommended quest items after required items.",
 		section = overlaySection,
 		position = 40
 	)
@@ -558,11 +487,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "recommendedTeleportForm",
 		name = "- teleports as",
-		description = "Whether a recommended teleport goes on the Grand Exchange list as the tablet"
-			+ " or as the runes to cast it (Camelot: 5 air, 1 law). Runes are only offered"
-			+ " when your Magic level can cast the spell; otherwise the tablet is listed"
-			+ " whatever this says. The walking shop route always lists runes, because no"
-			+ " shop sells tablets.",
+		description = "List recommended teleports as tablets or cast runes on the GE.",
 		section = overlaySection,
 		position = 41
 	)
@@ -598,7 +523,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayCombatXpLength",
 		name = "- length",
-		description = "How many stats to price. There are only seven, so this rarely needs changing.",
+		description = "How many combat stats to price.",
 		section = overlaySection,
 		position = 42
 	)
@@ -646,8 +571,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "overlayBuildRulesSections",
 		name = "- which rules",
-		description = "Blocking rules are walls -- cross one and the build is over."
-			+ " Informational ones are goals and soft caps: worth tracking, never urgent.",
+		description = "Blocking rules end a build; informational ones are goals and soft caps.",
 		section = overlaySection,
 		position = 52
 	)
@@ -659,15 +583,26 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "buildRulesShowAll",
 		name = "Show all rules",
-		description = "The Combat tab's own Build rules list, not the in-game overlay above:"
-			+ " off shows only the rules that would end the build (NO_XP, HARD_CAP), which is"
-			+ " what most people are checking for. On also lists goals and soft caps.",
+		description = "Combat tab list: off shows only blocking rules (NO_XP, HARD_CAP); on includes goals and soft caps.",
 		section = overlaySection,
 		position = 54
 	)
 	default boolean buildRulesShowAll()
 	{
 		return false;
+	}
+
+	@Range(min = 0, max = 1_000_000)
+	@ConfigItem(
+		keyName = "xpBuffer",
+		name = "XP buffer",
+		description = "Keep at least this much XP below the next level for capped skills.",
+		section = overlaySection,
+		position = 55
+	)
+	default int xpBuffer()
+	{
+		return BuildRule.DEFAULT_XP_BUFFER;
 	}
 
 	// ------------------------------------------------------------------
@@ -682,8 +617,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "shopHighlight",
 		name = "Mark what you need in shops",
-		description = "While a shop is open, outline the items your quests still need and show"
-			+ " how many to buy. Works whether or not the \"Everything you need\" overlay is on.",
+		description = "Outline needed quest items and buy counts in open shops.",
 		section = shopSection,
 		position = 1
 	)
@@ -695,8 +629,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "shopHighlightCounts",
 		name = "Show how many to buy",
-		description = "Print the outstanding count on the marked item, rather than only"
-			+ " outlining it.",
+		description = "Show outstanding buy count on marked shop slots.",
 		section = shopSection,
 		position = 2
 	)
@@ -708,13 +641,11 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "shopHighlightColour",
 		name = "Outline colour",
-		description = "The colour a needed item is outlined in. The buy count is drawn in green"
-			+ " above the slot regardless, because green is the one colour a shop's own"
-			+ " interface never uses.",
+		description = "Outline colour for needed shop items.",
 		section = shopSection,
 		position = 3
 	)
-	default java.awt.Color shopHighlightColour()
+	default Color shopHighlightColour()
 	{
 		return OverlayTheme.WARN;
 	}
@@ -722,10 +653,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "floatingNotes",
 		name = "Float a note where it happened",
-		description = "Show a short line in the world -- above you, where you are standing --"
-			+ " when you finish gathering something your plan needs. The chat box already says"
-			+ " this, and the chat box is exactly where nobody is looking at the moment it"
-			+ " happens. Fades after a few seconds and never shows more than three at once.",
+		description = "Float a short note in world when a needed item is completed.",
 		section = shopSection,
 		position = 5
 	)
@@ -739,10 +667,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "shopNearbyPrompt",
 		name = "Say when a shop nearby has what you need",
-		description = "As you come up on a shop stocking something your plan still needs, once,"
-			+ " in chat and over the shopkeeper. This is the reminder one -- it fires whether or"
-			+ " not that item is the next stop on your route, because a shop you are walking past"
-			+ " is worth knowing about either way.",
+		description = "Call out in chat and over the shopkeeper when passing a shop with needed items.",
 		section = shopSection,
 		position = 3
 	)
@@ -757,10 +682,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "floatingNotePlacement",
 		name = "Float notes",
-		description = "Where a floating note appears. Above the shopkeeper reads as that NPC"
-			+ " speaking, which is the point -- but items get finished by chopping trees as"
-			+ " often as by buying things, and there is no shopkeeper then, so both shopkeeper"
-			+ " options fall back to above you rather than showing nothing.",
+		description = "Where floating completion notes appear (falls back to above you).",
 		section = shopSection,
 		position = 6
 	)
@@ -774,10 +696,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "shopArrivalPrompt",
 		name = "Say when a shop sells what you need",
-		description = "One chat line the moment you open a shop selling something your plan"
-			+ " still needs. Not distance-based proximity -- this only notices a shop once its"
-			+ " interface is open, never before you walk up to it -- and it says so once per"
-			+ " visit, not every tick.",
+		description = "Post one chat line when opening a shop that stocks needed items.",
 		section = shopSection,
 		position = 4
 	)
@@ -801,8 +720,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "groundHighlight",
 		name = "Mark what you need on the ground",
-		description = "Outline items lying on the floor that your plan still needs, so you"
-			+ " pick them up in passing instead of buying them later.",
+		description = "Outline needed quest items lying on the floor.",
 		section = groundSection,
 		position = 1
 	)
@@ -814,7 +732,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "groundHighlightCounts",
 		name = "Show how many to pick up",
-		description = "Print the outstanding count beside the item name.",
+		description = "Show outstanding count beside ground items.",
 		section = groundSection,
 		position = 2
 	)
@@ -826,11 +744,11 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "groundHighlightColour",
 		name = "Marker colour",
-		description = "The colour a needed item on the floor is marked in.",
+		description = "Ground marker colour for needed items.",
 		section = groundSection,
 		position = 3
 	)
-	default java.awt.Color groundHighlightColour()
+	default Color groundHighlightColour()
 	{
 		return OverlayTheme.WARN;
 	}
@@ -838,9 +756,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "dropHighlight",
 		name = "Mark what drops what you need",
-		description = "Outline the NPCs and objects in view that are the only source of an item"
-			+ " your route still needs -- imps for a bead, say -- and stop once you have enough."
-			+ " Outline only: nothing is clicked or changed.",
+		description = "Outline NPCs and objects that drop items your route still needs.",
 		section = dropSection,
 		position = 1
 	)
@@ -852,7 +768,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "dropHighlightLabels",
 		name = "Show what it drops",
-		description = "Print \"drops White bead\" above the outlined NPC or object.",
+		description = "Show dropped item names above outlined sources.",
 		section = dropSection,
 		position = 2
 	)
@@ -864,11 +780,11 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "dropHighlightColour",
 		name = "Outline colour",
-		description = "The colour a drop source is outlined in.",
+		description = "Outline colour for drop sources.",
 		section = dropSection,
 		position = 3
 	)
-	default java.awt.Color dropHighlightColour()
+	default Color dropHighlightColour()
 	{
 		return OverlayTheme.ACCENT;
 	}
@@ -876,8 +792,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "dropHighlightWholeRoute",
 		name = "Whole route, not just this quest",
-		description = "Off: only outline sources for the quest you are on. On: every quest your"
-			+ " route covers.",
+		description = "Outline drop sources for every quest on your route.",
 		section = dropSection,
 		position = 4
 	)
@@ -889,9 +804,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "groundTakeLeftClick",
 		name = "Left-click take items you need",
-		description = "Make \"Take\" the left-click option for a ground item your plan still"
-			+ " needs, so picking it up in passing does not need a right click. Never hides or"
-			+ " reorders anything for an item you do not need.",
+		description = "Prioritise Take on ground items your plan still needs.",
 		section = groundSection,
 		position = 4
 	)
@@ -903,8 +816,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "floorItemArrow",
 		name = "Bouncing arrow over needed items",
-		description = "Draw a bouncing arrow above a needed item lying within the floor-item range,"
-			+ " on top of the outline.",
+		description = "Draw a bouncing arrow over nearby needed floor items.",
 		section = groundSection,
 		position = 5
 	)
@@ -917,8 +829,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "floorItemRadius",
 		name = "Floor-item range (tiles)",
-		description = "How close a needed item on the floor must be for the arrow and for"
-			+ " \"<item> nearby\" to be said.",
+		description = "Distance for the floor-item arrow and spoken call-out.",
 		section = groundSection,
 		position = 6
 	)
@@ -948,8 +859,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "bankHighlight",
 		name = "Mark what you need in the bank",
-		description = "Outline the items your plan needs while the bank is open. Toggle it"
-			+ " from the Quest Route button in the bank's title bar.",
+		description = "Outline needed quest items while the bank is open.",
 		section = bankSection,
 		position = 1
 	)
@@ -961,7 +871,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "bankHighlightCounts",
 		name = "Show how many more to find",
-		description = "Print the outstanding count above a marked slot.",
+		description = "Show outstanding count above marked bank slots.",
 		section = bankSection,
 		position = 2
 	)
@@ -973,8 +883,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "bankHighlightShortOnly",
 		name = "Only mark what you are short of",
-		description = "Leave items you already have enough of unmarked. Off, they are"
-			+ " outlined in green so you can see the plan is covered without counting.",
+		description = "Leave covered items unmarked instead of outlining them green.",
 		section = bankSection,
 		position = 3
 	)
@@ -986,11 +895,11 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "bankHighlightColour",
 		name = "Marker colour",
-		description = "The colour an item you still need is outlined in.",
+		description = "Outline colour for short bank items.",
 		section = bankSection,
 		position = 4
 	)
-	default java.awt.Color bankHighlightColour()
+	default Color bankHighlightColour()
 	{
 		return OverlayTheme.WARN;
 	}
@@ -998,10 +907,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "bankTab",
 		name = "Rearrange the bank itself",
-		description = "Group the bank's own grid by what your plan needs -- what you ran out"
-			+ " of, then what you are short of, then what is ready, then everything else."
-			+ " Items you own stay withdrawable; ones you own none of are shown greyed so"
-			+ " you can see they are missing at all.",
+		description = "Group the bank view into ran out, short, ready, and other items.",
 		section = bankSection,
 		position = 5
 	)
@@ -1013,8 +919,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "bankButton",
 		name = "Show the bank title-bar button",
-		description = "The button on the bank's title row that toggles the needs marks. Turn it"
-			+ " off if another plugin needs that space.",
+		description = "Show the Quest Route toggle button in the bank title bar.",
 		section = bankSection,
 		position = 6
 	)
@@ -1026,8 +931,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "bankList",
 		name = "Show the ordered list too",
-		description = "Alongside the marks, list what the plan needs beside the bank:"
-			+ " what you are short of first, then what you already have.",
+		description = "Show the needed-items list beside the bank.",
 		section = bankSection,
 		position = 6
 	)
@@ -1039,8 +943,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "chatOnItemComplete",
 		name = "Say when an item is fully collected",
-		description = "Print a line in the chat the moment you have all of something your"
-			+ " plan needs, naming the quest it is for.",
+		description = "Post a chat line when a needed item is fully gathered.",
 		section = chatSection,
 		position = 1
 	)
@@ -1052,7 +955,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "showUpdateNotes",
 		name = "Show update notes",
-		description = "After Quest Route updates, show what is new on screen once, on your next login.",
+		description = "Show release notes on screen once after an update.",
 		section = chatSection,
 		position = 2
 	)
@@ -1111,9 +1014,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "lampAdvisor",
 		name = "Mark up experience lamps",
-		description = "When a lamp asks which skill to put its experience in, grey the skills"
-			+ " your build rules close and box the ones worth choosing. The choice cannot be"
-			+ " taken back and the interface gives you no help with it.",
+		description = "Grey blocked skills and box suggested targets on lamp interfaces.",
 		section = lampSection,
 		position = 1
 	)
@@ -1125,10 +1026,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "lampGreyBlocked",
 		name = "Grey out skills a rule closes",
-		description = "Wash out any skill your build rules forbid: no experience at all, a cap"
-			+ " this lamp would cross, a cap already reached, or a level the lamp itself"
-			+ " requires. This is the part that stops a mistake, so it is on by default and"
-			+ " kept separate from the suggestions.",
+		description = "Grey out skills forbidden by build rules or lamp requirements.",
 		section = lampSection,
 		position = 2
 	)
@@ -1140,8 +1038,7 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "lampSuggestions",
 		name = "Suggest where to put it",
-		description = "How many targets to box. Turning this off leaves the greying on --"
-			+ " deciding for yourself is not the same as wanting no warnings.",
+		description = "How many lamp targets to box.",
 		section = lampSection,
 		position = 3
 	)
@@ -1153,11 +1050,11 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "lampBestColour",
 		name = "Best target colour",
-		description = "The colour the single best skill is boxed in.",
+		description = "Box colour for the top lamp skill.",
 		section = lampSection,
 		position = 4
 	)
-	default java.awt.Color lampBestColour()
+	default Color lampBestColour()
 	{
 		return OverlayTheme.GOOD;
 	}
@@ -1165,13 +1062,11 @@ public interface QuestRouteConfig extends Config
 	@ConfigItem(
 		keyName = "lampNextColour",
 		name = "Runner-up colour",
-		description = "The colour the second and third choices are boxed in. A different colour"
-			+ " from the best one, so the top pick stays identifiable with three boxes on"
-			+ " screen at once.",
+		description = "Box colour for runner-up lamp skills.",
 		section = lampSection,
 		position = 5
 	)
-	default java.awt.Color lampNextColour()
+	default Color lampNextColour()
 	{
 		return OverlayTheme.ACCENT;
 	}

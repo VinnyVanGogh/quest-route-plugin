@@ -11,6 +11,9 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 
 /**
  * Every quest, with what it needs and what it grants.
@@ -162,6 +165,8 @@ class QuestGraph
 	 * nesting is expressed by name, never by embedding, so one ingredient is
 	 * described once however many recipes use it.
 	 */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class Recipe
 	{
 		@SerializedName("product")
@@ -200,49 +205,32 @@ class QuestGraph
 
 		String product()
 		{
-			return product == null ? "" : product;
+			return nn(product);
 		}
 
-		int productItemId()
-		{
-			return productItemId;
-		}
-
-		/** How many one make produces; never below one. */
 		int outputQuantity()
 		{
 			return Math.max(1, outputQuantity);
 		}
 
-		/** "Furnace", "Anvil", "Range" -- or empty for an item made anywhere. */
 		String facility()
 		{
-			return facility == null ? "" : facility;
-		}
-
-		boolean members()
-		{
-			return members;
+			return nn(facility);
 		}
 
 		List<Requirement> skills()
 		{
-			return skills == null ? Collections.emptyList() : skills;
+			return nl(skills);
 		}
 
 		List<Material> materials()
 		{
-			return materials == null ? Collections.emptyList() : materials;
+			return nl(materials);
 		}
 	}
 
-	/**
-	 * One input to a recipe, with where it comes from.
-	 *
-	 * <p>Carries its own shops and droppers because an ingredient is usually
-	 * not a quest item itself, so no quest line would otherwise say where a
-	 * Bucket of sand is sold.
-	 */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class Material
 	{
 		@SerializedName("name")
@@ -274,15 +262,9 @@ class QuestGraph
 
 		String name()
 		{
-			return name == null ? "" : name;
+			return nn(name);
 		}
 
-		int itemId()
-		{
-			return itemId;
-		}
-
-		/** How many one make consumes; never below one. */
 		int quantity()
 		{
 			return Math.max(1, quantity);
@@ -290,22 +272,17 @@ class QuestGraph
 
 		List<String> shopNames()
 		{
-			return shopNames == null ? Collections.emptyList() : shopNames;
+			return nl(shopNames);
 		}
 
 		List<String> dropSourceNames()
 		{
-			return dropSourceNames == null ? Collections.emptyList() : dropSourceNames;
+			return nl(dropSourceNames);
 		}
 	}
 
-	/**
-	 * What it takes to kill a monster for its drop.
-	 *
-	 * <p>The answer to a route that sent a low-level Group Ironman to the
-	 * Thermonuclear smoke devil for Molten glass: a boss behind 93 Slayer is
-	 * where that item drops, and nowhere a route should go.
-	 */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class DropSource
 	{
 		@SerializedName("name")
@@ -334,36 +311,12 @@ class QuestGraph
 
 		String name()
 		{
-			return name == null ? "" : name;
-		}
-
-		/** The Slayer level needed to damage it; 0 when there is none. */
-		int slayerLevel()
-		{
-			return slayerLevel;
-		}
-
-		/** A combat level the account needs to reach it; 0 when there is none. */
-		int combatLevel()
-		{
-			return combatLevel;
-		}
-
-		boolean boss()
-		{
-			return boss;
+			return nn(name);
 		}
 	}
 
-	/**
-	 * One place to buy something, as the verdict engine's caller needs it: a
-	 * name to match against {@link Item#shopNames()} and a tile to hand a
-	 * pathfinder.
-	 *
-	 * Only shops questpath could place carry a coordinate at all -- see
-	 * {@link #shops()} -- so every {@code Shop} this class parses is a real,
-	 * walkable destination, never a placeholder.
-	 */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class Shop
 	{
 		@SerializedName("name")
@@ -384,57 +337,19 @@ class QuestGraph
 		@SerializedName("reachability")
 		private Reachability reachability;
 
-		/**
-		 * What this shop is behind, or null when it is behind nothing --
-		 * which is most of them (47 of 166 carry anything at all).
-		 */
-		Reachability reachability()
-		{
-			return reachability;
-		}
-
 		String name()
 		{
-			return name == null ? "" : name;
+			return nn(name);
 		}
 
-		int x()
-		{
-			return x;
-		}
-
-		int y()
-		{
-			return y;
-		}
-
-		/** The height level. 0 for ground floor, which is nearly every shop. */
-		int plane()
-		{
-			return plane;
-		}
-
-		/** The wiki's own name for where this is, or empty when it resolved to none. */
 		String town()
 		{
-			return town == null ? "" : town;
+			return nn(town);
 		}
 	}
 
-	/**
-	 * One achievement diary task, account-agnostic: what it says and where it
-	 * can be done. Never carries completion, which is per-account and not
-	 * tracked.
-	 *
-	 * <p><b>Identified by {@link #tierId()} and {@link #ordinal()} together,
-	 * never by a row id of its own -- this class has none.</b> The Go
-	 * ingest deletes and reinserts every tier's tasks on each re-ingest, so a
-	 * row id would change under a task that never moved, silently
-	 * disconnecting any per-account state keyed by it. {@code tierId} is
-	 * stable (the ingest upserts tiers by diary and tier name) and {@code
-	 * ordinal} is the task's fixed position within its tier, so the pair
-	 * survives a re-ingest even though no single field does.
-	 */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class DiaryTask
 	{
 		@SerializedName("tier_id")
@@ -455,56 +370,29 @@ class QuestGraph
 		@SerializedName("locations")
 		private List<Location> locations;
 
-		/** The tier this task belongs to, stable across a re-ingest -- see the class doc. */
-		long tierId()
-		{
-			return tierId;
-		}
-
-		/** This task's fixed position within its tier -- see the class doc. */
-		int ordinal()
-		{
-			return ordinal;
-		}
-
-		/** The diary's own name, e.g. "Ardougne". */
 		String diary()
 		{
-			return diary == null ? "" : diary;
+			return nn(diary);
 		}
 
-		/** The tier's own name, e.g. "Easy". */
 		String tier()
 		{
-			return tier == null ? "" : tier;
+			return nn(tier);
 		}
 
-		/** The task's own text, verbatim from the wiki. */
 		String text()
 		{
-			return text == null ? "" : text;
+			return nn(text);
 		}
 
-		/**
-		 * Every world location this task could be done at, best first as the
-		 * wiki gave them. Empty -- never null -- when questpath knows of
-		 * none for this task; that is a real, checked fact ("location
-		 * unknown"), not a gap to guess at, and callers must render it as
-		 * such rather than route to nothing.
-		 */
 		List<Location> locations()
 		{
-			return locations == null ? Collections.emptyList() : locations;
+			return nl(locations);
 		}
 	}
 
-	/**
-	 * One place a {@link DiaryTask} can be done, as a raw tile: the caller
-	 * builds a {@code WorldPoint} from {@link #x()}, {@link #y()} and {@link
-	 * #plane()} itself, the same convention {@link Shop} and {@link
-	 * DropLocation} already use, so this model class carries no dependency on
-	 * {@code net.runelite.api}.
-	 */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class Location
 	{
 		@SerializedName("page_name")
@@ -519,38 +407,14 @@ class QuestGraph
 		@SerializedName("plane")
 		private int plane;
 
-		/** The wiki page this location came from. */
 		String pageName()
 		{
-			return pageName == null ? "" : pageName;
-		}
-
-		int x()
-		{
-			return x;
-		}
-
-		int y()
-		{
-			return y;
-		}
-
-		/** The height level. 0 for ground floor. */
-		int plane()
-		{
-			return plane;
+			return nn(pageName);
 		}
 	}
 
-	/**
-	 * One temporary skill boost, with the size the requirement flag never
-	 * had.
-	 *
-	 * A requirement's {@code boostable} is a bare yes from the wiki: it says
-	 * a boost is allowed and never how large one can be. Without these, a
-	 * fifty-level shortfall and a one-level shortfall are indistinguishable,
-	 * which is the bug they exist to close.
-	 */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class Boost
 	{
 		@SerializedName("skill")
@@ -573,40 +437,18 @@ class QuestGraph
 
 		String skill()
 		{
-			return skill == null ? "" : skill;
+			return nn(skill);
 		}
 
 		String item()
 		{
-			return item == null ? "" : item;
-		}
-
-		/** The increase at level 0, or the whole increase when flat. */
-		int base()
-		{
-			return base;
-		}
-
-		/** The fraction of the account's level added on top; zero when flat. */
-		double perLevel()
-		{
-			return perLevel;
-		}
-
-		/** The wiki's stated ceiling, or zero when it states one number. */
-		int max()
-		{
-			return max;
-		}
-
-		/** Whether this one can drain instead of boosting -- the stews. */
-		boolean random()
-		{
-			return random;
+			return nn(item);
 		}
 	}
 
 	/** One quest as the verdict engine sees it. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class Quest
 	{
 		@SerializedName("id")
@@ -621,13 +463,6 @@ class QuestGraph
 		@SerializedName("members")
 		private boolean members;
 
-		/**
-		 * Boxed, not primitive: 13 of 218 quests carry neither key at all
-		 * rather than a zero, because (0, 0) is a real, walkable tile on the
-		 * game's own grid and a primitive default of 0 would be
-		 * indistinguishable from it. {@link #hasStart()} is the only safe way
-		 * to ask whether this quest has one.
-		 */
 		@SerializedName("start_x")
 		private Integer startX;
 
@@ -638,6 +473,7 @@ class QuestGraph
 		private List<Long> prerequisites;
 
 		@SerializedName("prerequisites_started_only")
+		@Getter(AccessLevel.NONE)
 		private List<Long> prerequisitesStartedOnly;
 
 		@SerializedName("requirements")
@@ -652,59 +488,26 @@ class QuestGraph
 		@SerializedName("recommended_items")
 		private List<Item> recommendedItems;
 
-		long id()
-		{
-			return id;
-		}
-
 		String slug()
 		{
-			return slug == null ? "" : slug;
+			return nn(slug);
 		}
 
 		String name()
 		{
-			return name == null ? "" : name;
+			return nn(name);
 		}
 
-		boolean members()
-		{
-			return members;
-		}
-
-		/**
-		 * Whether this quest carries a start point at all.
-		 *
-		 * 13 of 218 quests do not -- the wiki gave questpath's exporter
-		 * nothing to place -- and {@link #startX()}/{@link #startY()} are
-		 * meaningless for those; a caller must check this first, the same
-		 * way a shop lookup must check for null rather than trust a zeroed
-		 * coordinate.
-		 */
 		boolean hasStart()
 		{
 			return startX != null && startY != null;
 		}
 
-		/**
-		 * The quest's start point x tile. Meaningless unless {@link
-		 * #hasStart()} -- see that method's doc for why 0 is never a safe
-		 * default here.
-		 *
-		 * <p>This is where the quest <i>begins</i>, never a per-step location:
-		 * the wiki publishes no per-step coordinates, questpath's own attempt
-		 * to derive them placed only 16% of 7,327 steps, and Quest Helper
-		 * hand-writes every step location instead -- fifteen {@code
-		 * WorldPoint}s in Cook's Assistant alone. The honest use of this
-		 * field is getting a player to the door and handing off, never
-		 * drawing a route through the quest itself.
-		 */
 		int startX()
 		{
 			return startX == null ? 0 : startX;
 		}
 
-		/** The quest's start point y tile. See {@link #startX()}. */
 		int startY()
 		{
 			return startY == null ? 0 : startY;
@@ -712,55 +515,37 @@ class QuestGraph
 
 		List<Long> prerequisites()
 		{
-			return prerequisites == null ? Collections.emptyList() : prerequisites;
+			return nl(prerequisites);
 		}
 
-		/**
-		 * The subset of {@link #prerequisites()} satisfied by having *started*
-		 * the quest rather than finished it -- the wiki's "Started [[X]]"
-		 * phrasing. Both planners must apply this identically or their
-		 * verdicts diverge, which is what PlannerVectorsTest exists to catch.
-		 */
 		boolean requiresStartedOnly(long prerequisiteId)
 		{
-			if (prerequisitesStartedOnly == null)
-			{
-				return false;
-			}
-			return prerequisitesStartedOnly.contains(prerequisiteId);
+			return prerequisitesStartedOnly != null && prerequisitesStartedOnly.contains(prerequisiteId);
 		}
 
 		List<Requirement> requirements()
 		{
-			return requirements == null ? Collections.emptyList() : requirements;
+			return nl(requirements);
 		}
 
 		List<Reward> rewards()
 		{
-			return rewards == null ? Collections.emptyList() : rewards;
+			return nl(rewards);
 		}
 
 		List<Item> items()
 		{
-			return items == null ? Collections.emptyList() : items;
+			return nl(items);
 		}
 
 		public List<Item> recommendedItems()
 		{
-			return recommendedItems == null ? Collections.emptyList() : recommendedItems;
+			return nl(recommendedItems);
 		}
 	}
 
-	/** One thing a quest needs, already resolved to a catalogue item name. */
-	/**
-	 * What an account must have to walk into a shop and be served.
-	 *
-	 * <p>Absent on most shops, and absent means open. Present, it is the
-	 * reason a shop must be left off a trip rather than named as a
-	 * destination -- the Fishing Guild Shop sells a big fishing net behind 68
-	 * Fishing, and an account with 59 was being sent there while a shop in
-	 * Catherby selling the same net went unmentioned.
-	 */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class Reachability
 	{
 		@SerializedName("required_skills")
@@ -775,46 +560,25 @@ class QuestGraph
 		@SerializedName("unknown")
 		private boolean unknown;
 
-		/**
-		 * True when the export could not work out what gates the shop. Not a
-		 * statement that it is open: an unknown stays unknown, and
-		 * {@link ShopReachability} treats it as unreachable.
-		 */
-		boolean unknown()
-		{
-			return unknown;
-		}
-
-		/** Skill levels needed to get in. Empty when none are. */
 		List<SkillGate> requiredSkills()
 		{
-			return requiredSkills == null ? List.of() : requiredSkills;
+			return nl(requiredSkills);
 		}
 
-		/** Quests needed to get in, by graph id. */
 		List<Integer> requiredQuestIds()
 		{
-			return requiredQuestIds == null ? List.of() : requiredQuestIds;
+			return nl(requiredQuestIds);
 		}
 
-		/**
-		 * The subset of {@link #requiredQuestIds()} satisfied by merely
-		 * having started the quest.
-		 *
-		 * <p>Uglug Nar is the case this exists for: his shop opens after
-		 * being handed a Relicym's balm *during* Zogre Flesh Eaters, which is
-		 * a moment inside a quest rather than a state of one. It cannot be
-		 * checked exactly, but "you must be able to start it" is a sound
-		 * lower bound on every moment inside it -- weaker than the truth and
-		 * never wrong in the direction that wastes a trip.
-		 */
 		List<Integer> startedOnlyQuestIds()
 		{
-			return startedOnlyQuestIds == null ? List.of() : startedOnlyQuestIds;
+			return nl(startedOnlyQuestIds);
 		}
 	}
 
 	/** One skill level a place demands, and whether a boost counts. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class SkillGate
 	{
 		@SerializedName("skill")
@@ -826,39 +590,14 @@ class QuestGraph
 		@SerializedName("boostable")
 		private boolean boostable;
 
-		/** The skill's name, lowercase as the bundle spells it. */
 		String skill()
 		{
-			return skill == null ? "" : skill;
-		}
-
-		/** The level needed. */
-		int level()
-		{
-			return level;
-		}
-
-		/**
-		 * Whether a temporary boost gets you in.
-		 *
-		 * <p>Only true where the wiki says so outright, so this under-claims:
-		 * a chef's delight really does open the Cooks' Guild and the bundle
-		 * records it as not boostable. Under-claiming costs a walk; the
-		 * opposite costs a wasted trip.
-		 */
-		boolean boostable()
-		{
-			return boostable;
+			return nn(skill);
 		}
 	}
 
-	/**
-	 * Somewhere a monster that drops something can be found.
-	 *
-	 * <p>The answer to "for something like Bat bones, if there is no shop, it
-	 * should route me to the nearest bats". An item names its droppers in
-	 * {@link Item#dropSourceNames()}; this places them.
-	 */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class DropLocation
 	{
 		@SerializedName("source_name")
@@ -876,45 +615,19 @@ class QuestGraph
 		@SerializedName("region")
 		private String region;
 
-		/** The monster, spelled as item_sources spells it. */
 		String sourceName()
 		{
-			return sourceName == null ? "" : sourceName;
+			return nn(sourceName);
 		}
 
-		int x()
-		{
-			return x;
-		}
-
-		int y()
-		{
-			return y;
-		}
-
-		int plane()
-		{
-			return plane;
-		}
-
-		/**
-		 * Where this is, loosely -- "general", "wilderness", and so on.
-		 *
-		 * <p>Worth carrying rather than dropping: sending someone into the
-		 * Wilderness without saying so is its own way of wasting a trip, and
-		 * on a hardcore ironman it is considerably worse than that.
-		 */
 		String region()
 		{
-			return region == null ? "" : region;
+			return nn(region);
 		}
 	}
 
-
-	/**
-	 * One item that satisfies a category requirement -- one pickaxe out of
-	 * the set "any pickaxe" means.
-	 */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class Alternative
 	{
 		@SerializedName("name")
@@ -928,33 +641,17 @@ class QuestGraph
 
 		String name()
 		{
-			return name == null ? "" : name;
+			return nn(name);
 		}
 
-		/** The game's own item id, or 0 for "draw no icon" -- see {@link Item#itemId()}. */
-		int itemId()
-		{
-			return itemId;
-		}
-
-		/**
-		 * The levels the wiki states for this member, each with its own
-		 * skill.
-		 *
-		 * <p><b>Separate, and the separation is load-bearing.</b> A pickaxe
-		 * states Mining and Attack. Mining gates using it; Attack only gates
-		 * wielding it, and a pickaxe mines perfectly well from the
-		 * inventory. An account hard-capping Attack can therefore use a rune
-		 * pickaxe it could never wield -- and that account is the entire
-		 * reason questpath exists, so the caller decides which of these bind
-		 * rather than this collapsing them into one number.
-		 */
 		List<Requirement> requirements()
 		{
-			return requirements == null ? Collections.emptyList() : requirements;
+			return nl(requirements);
 		}
 	}
 
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class Item
 	{
 		@SerializedName("name")
@@ -993,158 +690,50 @@ class QuestGraph
 		@SerializedName("alternatives")
 		private List<Alternative> alternatives;
 
-		/**
-		 * The monsters that drop this, for an item no shop sells. Matched
-		 * against {@link DropLocation#sourceName()}.
-		 */
 		List<String> dropSourceNames()
 		{
-			return dropSourceNames == null ? List.of() : dropSourceNames;
+			return nl(dropSourceNames);
 		}
 
-		/**
-		 * The wiki's own parentheticals for this line, verbatim and in order
-		 * -- "4 if you want your own blurite sword", "can't be noted, but can
-		 * be delivered in increments", "unnoted".
-		 *
-		 * <p>Nearly half the wiki's requirement lines carry one and the bundle
-		 * used to drop every one of them. Reported from play: The Knight's
-		 * Sword asks for "2 or 4 iron bars (4 if you want your own blurite
-		 * sword)", questpath resolved it to two and said nothing about the
-		 * four, and an ironman who wanted the second sword -- genuinely worth
-		 * having in free-to-play -- bought two.
-		 *
-		 * <p><b>Show these verbatim and never parse them.</b> They say things
-		 * no schema models, which is exactly why they are text. The two
-		 * conditions that ARE modelled, {@link #optional()} and {@link
-		 * #obtainable()}, are flags because they earned it; everything else
-		 * stays prose and the player decides what it means.
-		 */
 		List<String> notes()
 		{
-			return notes == null ? Collections.emptyList() : notes;
+			return nl(notes);
 		}
 
-		/**
-		 * The category this line names, when it names one rather than an item
-		 * -- "Pickaxe", "Light sources". Empty for an ordinary item.
-		 *
-		 * <p>A grouped line has no {@link #itemId()}, because there is no one
-		 * item to have: the requirement is the set in {@link
-		 * #alternatives()}. It is nonetheless <b>not</b> {@link
-		 * #unresolved()} -- questpath knows exactly what satisfies it, which
-		 * is the whole difference. Treating the two the same is how "A light
-		 * source" reached the Grand Exchange panel labelled "can't look up",
-		 * for something the Grand Exchange plainly sells.
-		 */
 		String groupName()
 		{
-			return groupName == null ? "" : groupName;
+			return nn(groupName);
 		}
 
-		/** Whether this line names a category rather than a single item. */
 		boolean grouped()
 		{
 			return !groupName().isEmpty() && !alternatives().isEmpty();
 		}
 
-		/**
-		 * The items that satisfy this line, in the wiki's own tier order --
-		 * so the last one an account can use is the best one it can use.
-		 *
-		 * <p><b>Never re-sorted.</b> The order is the wiki's ranking, carried
-		 * through the bundle untouched; re-deriving it here would replace a
-		 * real ranking with an invented one.
-		 */
 		List<Alternative> alternatives()
 		{
-			return alternatives == null ? Collections.emptyList() : alternatives;
+			return nl(alternatives);
 		}
 
 		String name()
 		{
-			return name == null ? "" : name;
+			return nn(name);
 		}
 
-		/**
-		 * The count the wiki stated, or 0 when it stated none.
-		 *
-		 * Zero is not one. Plenty of lines name a thing without saying how
-		 * many, and defaulting to one would invent a number the wiki did not
-		 * give.
-		 */
-		int quantity()
-		{
-			return quantity;
-		}
-
-		/**
-		 * The game's own item id, or 0 when questpath holds none.
-		 *
-		 * Zero means "no id", not item 0: questpath omits the field rather
-		 * than sending a zero precisely so this stays unambiguous, because
-		 * item 0 is a real item and would render as confident, wrong art for
-		 * something the catalogue could not actually identify. Callers must
-		 * treat 0 as "draw no icon".
-		 */
-		int itemId()
-		{
-			return itemId;
-		}
-
-		/**
-		 * Whether this is a wiki line questpath could not match to a real
-		 * item.
-		 *
-		 * name() then carries the wiki's own words rather than an item name,
-		 * there is no id, and nothing can tick it against a bank. It is shown
-		 * anyway: dropping it would make the rest of the list a lie, because
-		 * the panel would present four items as everything the quest needs
-		 * when the wiki listed five.
-		 */
-		boolean unresolved()
-		{
-			return unresolved;
-		}
-
-		boolean optional()
-		{
-			return optional;
-		}
-
-		/** Whether the wiki says this can be picked up during the quest itself. */
-		boolean obtainable()
-		{
-			return obtainable;
-		}
-
-		/**
-		 * Where to get this item, best first, as short display lines ready to
-		 * show verbatim -- "Shop: Varrock General Store (5 gp)", "Drop: Goblin
-		 * (common)". Empty when questpath found no source at all, which the
-		 * panel must render as no tooltip, never an empty or invented one.
-		 */
 		List<String> sources()
 		{
-			return sources == null ? Collections.emptyList() : sources;
+			return nl(sources);
 		}
 
-		/**
-		 * The shops in {@link QuestGraph#shops()} that sell this, best first.
-		 *
-		 * Names only, matched against {@link Shop#name()} exactly -- questpath
-		 * emits both from the same lookup, so every name here is guaranteed to
-		 * resolve against the graph's own shop table. Empty when nothing
-		 * placeable sells this, which the caller must render as no route
-		 * available, never as one with a shop that goes nowhere.
-		 */
 		List<String> shopNames()
 		{
-			return shopNames == null ? Collections.emptyList() : shopNames;
+			return nl(shopNames);
 		}
 	}
 
 	/** A skill level a quest demands. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class Requirement
 	{
 		@SerializedName("skill")
@@ -1168,26 +757,13 @@ class QuestGraph
 
 		String skill()
 		{
-			return skill == null ? "" : skill;
-		}
-
-		int level()
-		{
-			return level;
-		}
-
-		/**
-		 * Boostable rescues a skill gap but never a cap violation: a boost is
-		 * relative to the base level, so an Attack capped at 1 cannot reach a
-		 * boostable requirement of 15.
-		 */
-		boolean boostable()
-		{
-			return boostable;
+			return nn(skill);
 		}
 	}
 
 	/** Unavoidable experience a quest grants. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class Reward
 	{
 		@SerializedName("skill")
@@ -1198,13 +774,18 @@ class QuestGraph
 
 		String skill()
 		{
-			return skill == null ? "" : skill;
+			return nn(skill);
 		}
+	}
 
-		double xp()
-		{
-			return xp;
-		}
+	private static String nn(String s)
+	{
+		return s == null ? "" : s;
+	}
+
+	private static <T> List<T> nl(List<T> l)
+	{
+		return l == null ? Collections.emptyList() : l;
 	}
 
 	private Map<Long, Quest> byId;

@@ -6,6 +6,10 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 
 /**
  * What a party can plan together, judged member by member with the same
@@ -31,26 +35,13 @@ import java.util.Map;
 final class GroupPlan
 {
 	/** One member's breach on a flagged quest. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@AllArgsConstructor(access = AccessLevel.PACKAGE)
 	static final class MemberBreach
 	{
 		private final String member;
 		private final BuildBreaches.Breach breach;
-
-		MemberBreach(String member, BuildBreaches.Breach breach)
-		{
-			this.member = member;
-			this.breach = breach;
-		}
-
-		String member()
-		{
-			return member;
-		}
-
-		BuildBreaches.Breach breach()
-		{
-			return breach;
-		}
 
 		/** "Bob: 18,650 Defence xp (capped at 1)". */
 		String describe()
@@ -60,6 +51,8 @@ final class GroupPlan
 	}
 
 	/** A quest the group could do except that it breaks someone's build. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static final class Flag
 	{
 		private final QuestGraph.Quest quest;
@@ -70,19 +63,11 @@ final class GroupPlan
 			this.quest = quest;
 			this.breaches = Collections.unmodifiableList(breaches);
 		}
-
-		QuestGraph.Quest quest()
-		{
-			return quest;
-		}
-
-		List<MemberBreach> breaches()
-		{
-			return breaches;
-		}
 	}
 
 	/** A quest some members have finished. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static final class Partial
 	{
 		private final QuestGraph.Quest quest;
@@ -94,21 +79,6 @@ final class GroupPlan
 			this.quest = quest;
 			this.doneBy = Collections.unmodifiableList(doneBy);
 			this.stillNeed = Collections.unmodifiableList(stillNeed);
-		}
-
-		QuestGraph.Quest quest()
-		{
-			return quest;
-		}
-
-		List<String> doneBy()
-		{
-			return doneBy;
-		}
-
-		List<String> stillNeed()
-		{
-			return stillNeed;
 		}
 	}
 

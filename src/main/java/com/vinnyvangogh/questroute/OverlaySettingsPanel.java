@@ -225,6 +225,7 @@ class OverlaySettingsPanel extends JPanel
 			addField(sub, "Which rules",
 				combo(BuildRuleSections.values(), config.overlayBuildRulesSections(), "overlayBuildRulesSections"));
 		}));
+		addField(body, "XP buffer", intField(config.xpBuffer(), 0, 1_000_000, "xpBuffer"));
 		return sectionGroup("Overlays", body);
 	}
 
