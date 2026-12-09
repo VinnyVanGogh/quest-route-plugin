@@ -1,0 +1,374 @@
+package com.vinnyvangogh.questroute;
+
+import com.google.gson.Gson;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Container;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.JSpinner;
+import javax.swing.SwingUtilities;
+import net.runelite.api.Skill;
+import net.runelite.client.ui.ColorScheme;
+import org.junit.Test;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * UI tests for the setup header row, locked-skill view, and safe-to-train warning on Skills tab.
+ */
+public class QuestRoutePanelUiTest
+{
+	private static final Gson GSON = new Gson();
+
+	private static <T extends Component> List<T> findAll(Container root, Class<T> type)
+	{
+		List<T> out = new ArrayList<>();
+		collect(root, type, out);
+		return out;
+	}
+
+	private static <T extends Component> void collect(Container root, Class<T> type, List<T> out)
+	{
+		for (Component c : root.getComponents())
+		{
+			if (type.isInstance(c))
+			{
+				out.add(type.cast(c));
+			}
+			if (c instanceof Container)
+			{
+				collect((Container) c, type, out);
+			}
+		}
+	}
+
+	private static void layoutTree(Container root)
+	{
+		root.doLayout();
+		for (Component c : root.getComponents())
+		{
+			if (c instanceof Container)
+			{
+				layoutTree((Container) c);
+			}
+		}
+	}
+
+	private static JButton findButtonContaining(Container root, String needle)
+	{
+		for (JButton b : findAll(root, JButton.class))
+		{
+			if (b.getText() != null && b.getText().contains(needle))
+			{
+				return b;
+			}
+		}
+		return null;
+	}
+
+	private static CombatStats combatStats(int attack, int defence)
+	{
+		return new CombatStats(attack, 1, defence, 10, 1, 1, 1);
+	}
+
+	private static List<String> allLabelTexts(Container root)
+	{
+		List<String> texts = new ArrayList<>();
+		for (JLabel label : findAll(root, JLabel.class))
+		{
+			if (label.getText() != null)
+			{
+				texts.add(label.getText());
+			}
+		}
+		return texts;
+	}
+
+	private static boolean anyLabelContains(Container root, String needle)
+	{
+		for (String text : allLabelTexts(root))
+		{
+			if (text.contains(needle))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	@Test
+	public void setupAndWhatsNewButtonsSitInOneRowWithoutClippingAt242Px() throws Exception
+	{
+		QuestRoutePanel panel = BuildRulesEditorTest.newTestPanel(null, null);
+		SwingUtilities.invokeAndWait(() ->
+		{
+			panel.setSize(242, 600);
+			layoutTree(panel);
+		});
+
+		JButton setup = findButtonContaining(panel, "Setup");
+		if (setup == null)
+		{
+			setup = findButtonContaining(panel, "setup");
+		}
+		JButton whatsNew = findButtonContaining(panel, "What's new");
+		assertNotNull("setup button must exist", setup);
+		assertNotNull("What's new button must exist", whatsNew);
+		assertSameParent(setup, whatsNew);
+
+		// Same row: same Y, side by side, equal width.
+		assertEquals("both buttons must sit in the same row", setup.getY(), whatsNew.getY());
+		assertTrue("What's new must sit to the right of setup", whatsNew.getX() > setup.getX());
+		assertTrue("both buttons should share width roughly equally",
+			Math.abs(setup.getWidth() - whatsNew.getWidth()) <= 2);
+
+		// Neither label clips at 242px sidebar width.
+		assertTrue("setup button preferred width (" + setup.getPreferredSize().width
+				+ ") must fit allocated width (" + setup.getWidth() + ")",
+			setup.getPreferredSize().width <= setup.getWidth());
+		assertTrue("What's new button preferred width (" + whatsNew.getPreferredSize().width
+				+ ") must fit allocated width (" + whatsNew.getWidth() + ")",
+			whatsNew.getPreferredSize().width <= whatsNew.getWidth());
+
+		assertNotNull("setup tooltip must remain", setup.getToolTipText());
+		assertNotNull("What's new tooltip must remain", whatsNew.getToolTipText());
+	}
+
+	private static void assertSameParent(Component a, Component b)
+	{
+		assertTrue("both buttons must share a header container", a.getParent() == b.getParent());
+	}
+
+	@Test
+	public void lockedSkillsRenderLockedWithRuleAndNeverListSpendableCostRows() throws Exception
+	{
+		QuestGraph graph = QuestGraph.load(GSON);
+		List<BuildRule> rules = Arrays.asList(
+			BuildRule.local("Attack", BuildRule.NO_XP, 0, ""),
+			BuildRule.local("Defence", BuildRule.HARD_CAP, 20, ""));
+		Map<String, Integer> levels = new HashMap<>();
+		levels.put("Attack", 1);
+		levels.put("Defence", 20);
+		levels.put("Cooking", 1);
+		Map<String, Long> xpMap = new HashMap<>();
+		xpMap.put("Attack", 0L);
+		xpMap.put("Defence", XpTable.xpFor(20));
+		xpMap.put("Cooking", 0L);
+		PlayerState account = new PlayerState(levels, xpMap, new HashSet<>(), rules);
+
+		QuestRoutePanel panel = BuildRulesEditorTest.newTestPanel(null,
+			(skill, target) -> SkillPlan.of(graph, account, new QuestClassifier(graph, account), skill, target));
+
+		CombatStats stats = combatStats(1, 20);
+		Map<Skill, Integer> skillLevels = new EnumMap<>(Skill.class);
+		Map<Skill, Integer> skillXp = new EnumMap<>(Skill.class);
+		skillLevels.put(Skill.ATTACK, 1);
+		skillXp.put(Skill.ATTACK, 0);
+		skillLevels.put(Skill.DEFENCE, 20);
+		skillXp.put(Skill.DEFENCE, (int) XpTable.xpFor(20));
+		panel.update(stats, SkillXp.of(skillLevels, skillXp), rules, null, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+
+		// Locate the Skills tab's skill picker and results panel via skillChoice combo.
+		JComboBox<String> skillChoice = findSkillChoice(panel);
+		assertNotNull("Skills tab must have skillChoice combo", skillChoice);
+
+		// Picker still lists locked skills.
+		List<String> pickerItems = new ArrayList<>();
+		for (int i = 0; i < skillChoice.getItemCount(); i++)
+		{
+			pickerItems.add(skillChoice.getItemAt(i));
+		}
+		assertTrue("picker must still list Attack", pickerItems.contains("Attack"));
+		assertTrue("picker must still list Defence", pickerItems.contains("Defence"));
+
+		// Renderer shows lock icon + rule text for locked skills, no lock icon for Cooking.
+		Component attackCell = skillChoice.getRenderer().getListCellRendererComponent(
+			new JList<>(), "Attack", 0, false, false);
+		assertTrue(attackCell instanceof JLabel);
+		assertNotNull("locked Attack row in picker must have a lock icon", ((JLabel) attackCell).getIcon());
+		assertTrue("locked Attack row must state the rule",
+			((JLabel) attackCell).getText().contains("no XP ever"));
+
+		Component cookingCell = skillChoice.getRenderer().getListCellRendererComponent(
+			new JList<>(), "Cooking", 1, false, false);
+		assertTrue(cookingCell instanceof JLabel);
+		assertEquals("unrestricted Cooking row must not have a lock icon", null, ((JLabel) cookingCell).getIcon());
+
+		JPanel skillsTabBody = (JPanel) skillChoice.getParent();
+
+		// 1. NO_XP skill (Attack): locked with rule text, NO spendable cost rows.
+		SwingUtilities.invokeAndWait(() -> skillChoice.setSelectedItem("Attack"));
+		assertTrue("Attack must show lock rule text",
+			anyLabelContains(skillsTabBody, "Attack: no XP ever"));
+		assertFalse("locked Attack must never list Train, ready only",
+			anyLabelContains(skillsTabBody, "Train, ready only"));
+		assertFalse("locked Attack must never list Train, after all",
+			anyLabelContains(skillsTabBody, "Train, after all"));
+		assertFalse("locked Attack must never list Safe to train",
+			anyLabelContains(skillsTabBody, "Safe to train"));
+		assertTrue("locked view must display a lock icon", hasLabelWithIcon(skillsTabBody));
+
+		// 2. HARD_CAP already reached (Defence at 20, cap 20): locked with rule text, NO spendable cost rows.
+		SwingUtilities.invokeAndWait(() -> skillChoice.setSelectedItem("Defence"));
+		assertTrue("Defence must show lock rule text",
+			anyLabelContains(skillsTabBody, "Defence: capped at 20"));
+		assertFalse("locked Defence must never list Train, ready only",
+			anyLabelContains(skillsTabBody, "Train, ready only"));
+		assertFalse("locked Defence must never list Safe to train",
+			anyLabelContains(skillsTabBody, "Safe to train"));
+
+		// 3. Unrestricted skill (Cooking): normal cost rows, NO lock rule.
+		SwingUtilities.invokeAndWait(() -> skillChoice.setSelectedItem("Cooking"));
+		assertTrue("unrestricted Cooking must list Train, ready only",
+			anyLabelContains(skillsTabBody, "Train, ready only"));
+		assertFalse("unrestricted Cooking must not show lock icon", hasLabelWithIcon(skillsTabBody));
+		assertFalse("unrestricted Cooking must not show safe-to-train warning",
+			anyLabelContains(skillsTabBody, "Quests will take you past"));
+	}
+
+	@Test
+	public void safeToTrainWarningUpdatesLiveAsXpChangesAndShowsRedWhenNegative() throws Exception
+	{
+		QuestGraph graph = QuestGraph.load(GSON);
+		List<BuildRule> rules = Collections.singletonList(
+			BuildRule.local("Attack", BuildRule.HARD_CAP, 65, ""));
+
+		// Compute Attack quest XP on a fresh account with this cap so we can position XP precisely.
+		Map<String, Integer> baseLevels = new HashMap<>();
+		baseLevels.put("Attack", 60);
+		Map<String, Long> baseXp = new HashMap<>();
+		baseXp.put("Attack", XpTable.xpFor(60));
+		PlayerState probe = new PlayerState(baseLevels, baseXp, new HashSet<>(), rules);
+		SkillPlan probePlan = SkillPlan.of(graph, probe, new QuestClassifier(graph, probe), "Attack", 65);
+		long questXp = probePlan.readyXp() + probePlan.laterXp();
+		assertTrue("Attack should have reachable quest XP for this test", questXp > 0);
+		long targetXp = XpTable.xpFor(65);
+		long safeCeiling = targetXp - questXp;
+
+		// Start well under budget, then move to amber (within 10%), then over budget via live XP updates.
+		AtomicReference<Long> liveAttackXp = new AtomicReference<>(XpTable.xpFor(60));
+		QuestRoutePanel panel = BuildRulesEditorTest.newTestPanel(null, (skill, target) ->
+		{
+			Map<String, Integer> lvls = new HashMap<>();
+			Map<String, Long> xps = new HashMap<>();
+			long cur = liveAttackXp.get();
+			lvls.put("Attack", XpTable.levelFor(cur));
+			xps.put("Attack", cur);
+			PlayerState state = new PlayerState(lvls, xps, new HashSet<>(), rules);
+			return SkillPlan.of(graph, state, new QuestClassifier(graph, state), skill, target);
+		});
+		// Wait for constructor's showLoggedOut() on EDT before inspecting controls.
+		SwingUtilities.invokeAndWait(() -> {});
+
+		JComboBox<String> skillChoice = findSkillChoice(panel);
+		assertNotNull("Skills tab must have skillChoice combo", skillChoice);
+		JPanel skillsTabBody = (JPanel) skillChoice.getParent();
+		JSpinner targetSpinner = findAll(skillsTabBody, JSpinner.class).get(0);
+
+		SwingUtilities.invokeAndWait(() ->
+		{
+			skillChoice.setSelectedItem("Attack");
+			targetSpinner.setValue(65);
+		});
+
+		// Push initial XP (well under budget -> NORMAL).
+		CombatStats stats = combatStats(60, 1);
+		Map<Skill, Integer> lv1 = new EnumMap<>(Skill.class);
+		Map<Skill, Integer> x1 = new EnumMap<>(Skill.class);
+		lv1.put(Skill.ATTACK, 60);
+		x1.put(Skill.ATTACK, (int) liveAttackXp.get().longValue());
+		panel.update(stats, SkillXp.of(lv1, x1), rules, null, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+
+		assertTrue("capped skill should show Safe to train row",
+			anyLabelContains(skillsTabBody, "Safe to train"));
+		assertFalse("well under budget must not show past-65 warning",
+			anyLabelContains(skillsTabBody, "Quests will take you past 65"));
+		assertFalse("well under budget must not show amber near-limit warning",
+			anyLabelContains(skillsTabBody, "Near safe-to-train limit"));
+
+		// Push live XP into amber zone (92% of safe ceiling).
+		long amberXp = Math.round(safeCeiling * 0.92);
+		int amberLevel = XpTable.levelFor(amberXp);
+		liveAttackXp.set(amberXp);
+		Map<Skill, Integer> lvAmber = new EnumMap<>(Skill.class);
+		Map<Skill, Integer> xAmber = new EnumMap<>(Skill.class);
+		lvAmber.put(Skill.ATTACK, amberLevel);
+		xAmber.put(Skill.ATTACK, (int) amberXp);
+		panel.update(combatStats(amberLevel, 1), SkillXp.of(lvAmber, xAmber), rules, null, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+		assertTrue("92% of budget must show amber near-limit warning",
+			anyLabelContains(skillsTabBody, "Near safe-to-train limit for 65."));
+
+		// Now push live XP past the safe ceiling (but still below level 65 so not yet locked -> RED).
+		long overXp = Math.min(targetXp - 100, safeCeiling + 2_000);
+		int overLevel = XpTable.levelFor(overXp);
+		liveAttackXp.set(overXp);
+		CombatStats stats2 = combatStats(overLevel, 1);
+		Map<Skill, Integer> lv2 = new EnumMap<>(Skill.class);
+		Map<Skill, Integer> x2 = new EnumMap<>(Skill.class);
+		lv2.put(Skill.ATTACK, overLevel);
+		x2.put(Skill.ATTACK, (int) overXp);
+		panel.update(stats2, SkillXp.of(lv2, x2), rules, null, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+
+		assertTrue("spent/negative budget must show red warning 'Quests will take you past 65'",
+			anyLabelContains(skillsTabBody, "Quests will take you past 65"));
+		for (String text : allLabelTexts(skillsTabBody))
+		{
+			assertFalse("negative budget must never display a negative number: " + text,
+				text.startsWith("-") && text.length() > 1 && Character.isDigit(text.charAt(1)));
+		}
+		boolean hasRedWarning = false;
+		for (JLabel label : findAll(skillsTabBody, JLabel.class))
+		{
+			if (label.getText() != null && label.getText().contains("Quests will take you past 65")
+				&& ColorScheme.PROGRESS_ERROR_COLOR.equals(label.getForeground()))
+			{
+				hasRedWarning = true;
+			}
+		}
+		assertTrue("past-target warning must be coloured red (PROGRESS_ERROR_COLOR)", hasRedWarning);
+	}
+
+	@SuppressWarnings("unchecked")
+	private static JComboBox<String> findSkillChoice(Container root)
+	{
+		for (JComboBox<?> combo : findAll(root, JComboBox.class))
+		{
+			if (combo.getItemCount() >= 20 && "Attack".equals(combo.getItemAt(0)))
+			{
+				return (JComboBox<String>) combo;
+			}
+		}
+		return null;
+	}
+
+	private static boolean hasLabelWithIcon(Container root)
+	{
+		for (JLabel label : findAll(root, JLabel.class))
+		{
+			if (label.getIcon() != null)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+}

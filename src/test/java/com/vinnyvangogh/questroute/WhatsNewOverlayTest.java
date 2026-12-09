@@ -18,7 +18,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Tests for the What's New overlay: two-minute lifetime, right-click dismiss,
+ * Tests for the What's New overlay: two-minute lifetime, Shift + right-click dismiss,
  * showing once per version and on first enable, staying off when the switch
  * is off, on-demand replay, and rendering through the shared overlay rows.
  */
@@ -250,5 +250,49 @@ public class WhatsNewOverlayTest
 		assertFalse("update notes should no longer use postNoteLines", source.contains("postNoteLines"));
 		assertFalse("update notes should no longer post CONSOLE chat messages",
 			source.contains("ChatMessageType.CONSOLE"));
+	}
+
+	@Test
+	public void overlayDismissHintRequiresShiftRightClick() throws IOException
+	{
+		List<OverlayRow> welcomeRows = WhatsNewOverlay.rowsFor(Collections.singletonList(UpdateNotes.WELCOME));
+		String lastWelcome = welcomeRows.get(welcomeRows.size() - 1).text();
+		assertTrue("rowsFor last row must contain Shift: " + lastWelcome, lastWelcome.contains("Shift"));
+		assertEquals("Shift + right-click to dismiss.", lastWelcome);
+
+		List<OverlayRow> fullRows = WhatsNewOverlay.rowsFor(UpdateNotes.replay());
+		String lastFull = fullRows.get(fullRows.size() - 1).text();
+		assertTrue("rowsFor last row must contain Shift: " + lastFull, lastFull.contains("Shift"));
+		assertEquals("Shift + right-click to dismiss.", lastFull);
+
+		// No overlay source or doc may tell the player plain "Right-click to dismiss" without Shift.
+		for (Path root : new Path[] { Path.of("src/main/java"), Path.of("README.md"), Path.of("docs") })
+		{
+			if (!Files.exists(root))
+			{
+				continue;
+			}
+			try (java.util.stream.Stream<Path> walk = Files.walk(root))
+			{
+				for (Path file : walk.filter(Files::isRegularFile).collect(java.util.stream.Collectors.toList()))
+				{
+					String name = file.getFileName().toString();
+					if (!name.endsWith(".java") && !name.endsWith(".md"))
+					{
+						continue;
+					}
+					String content = Files.readString(file);
+					String lower = content.toLowerCase(java.util.Locale.ROOT);
+					int idx = 0;
+					while ((idx = lower.indexOf("right-click to dismiss", idx)) >= 0)
+					{
+						String before = lower.substring(Math.max(0, idx - 10), idx);
+						assertTrue(file + " says plain right-click to dismiss without Shift",
+							before.contains("shift"));
+						idx += "right-click to dismiss".length();
+					}
+				}
+			}
+		}
 	}
 }

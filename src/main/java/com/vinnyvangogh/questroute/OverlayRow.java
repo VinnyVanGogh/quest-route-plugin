@@ -33,6 +33,12 @@ abstract class OverlayRow
 	/** Draws the row with its top-left at (x, y). */
 	abstract void draw(Graphics2D g, OverlayContext ctx, int x, int y, int width);
 
+	/** Plain text carried by this row, if any (for tests). */
+	String text()
+	{
+		return "";
+	}
+
 	/**
 	 * The narrowest this row can be drawn without losing meaning. The panel
 	 * takes the widest of these, so a row that genuinely needs room gets it.
@@ -336,6 +342,12 @@ abstract class OverlayRow
 		{
 			this.text = text;
 			this.color = color;
+		}
+
+		@Override
+		String text()
+		{
+			return text;
 		}
 
 		@Override
