@@ -34,8 +34,8 @@ $JdkUrl    = 'https://github.com/adoptium/temurin11-binaries/releases/download/j
 $JdkSha256 = 'd5008f02174c1ad21c10407cbf104815cb390ec4c263d53946e8d0507d7a77f9'
 # The tagged commit of this repo the launcher builds when it is run on its own.
 # GitHub's tag archive needs no login only while the repo is public.
-$SourceRef = 'qr-test-2'
-$SourceUrl = "https://github.com/VinnyVanGogh/questpath-plugin/archive/refs/tags/$SourceRef.zip"
+$SourceRef = 'qr-test-3'
+$SourceUrl = "https://github.com/VinnyVanGogh/quest-route-plugin/archive/refs/tags/$SourceRef.zip"
 
 $QrHome = Join-Path $env:LOCALAPPDATA 'QuestRoute'
 
@@ -154,7 +154,7 @@ function Install-Jdk {
 
 function Test-Checkout([string]$dir) {
     return ($dir -and (Test-Path -LiteralPath (Join-Path $dir 'gradlew.bat')) -and
-        (Test-Path -LiteralPath (Join-Path $dir 'src\main\java\com\vinnyvangogh\questpath')))
+        (Test-Path -LiteralPath (Join-Path $dir 'src\main\java\com\vinnyvangogh\questroute')))
 }
 
 function Find-Source {
