@@ -92,8 +92,9 @@ class BuildRulesEditor extends JPanel
 			}
 			String skill = String.valueOf(skillBox.getSelectedItem());
 			String type = String.valueOf(typeBox.getSelectedItem());
-			List<BuildRule> now = store.set(skill, type, (Integer) levelField.getValue(), "");
-			report(now, "Saved " + skill + ": " + label(type));
+			int level = (Integer) levelField.getValue();
+			List<BuildRule> now = store.set(skill, type, level, "");
+			report(now, savedText(skill, type, level));
 			onChange.accept(now);
 		});
 		save.setToolTipText("Store this rule for this account (replaces any existing rule on this skill).");
@@ -101,7 +102,7 @@ class BuildRulesEditor extends JPanel
 		{
 			String skill = String.valueOf(skillBox.getSelectedItem());
 			List<BuildRule> now = store.clear(skill);
-			report(now, "Removed " + skill);
+			report(now, "Removed: " + skill);
 			onChange.accept(now);
 		});
 		clear.setToolTipText("Remove this account's rule on the selected skill.");
@@ -149,7 +150,28 @@ class BuildRulesEditor extends JPanel
 		String summary = count == 0
 			? "No rules of your own yet"
 			: count + (count == 1 ? " rule of your own" : " rules of your own");
-		status.setText(action.isEmpty() ? summary : action + " -- " + summary);
+		String msg = action.isEmpty() ? summary : action;
+		status.setText(wrap(msg));
+		status.setToolTipText(msg);
+		revalidate();
+		repaint();
+	}
+
+	static String savedText(String skill, String type, int level)
+	{
+		switch (type)
+		{
+			case BuildRule.NO_XP:
+				return "Saved: " + skill + " never trains";
+			case BuildRule.HARD_CAP:
+				return "Saved: " + skill + " stops at " + level;
+			case BuildRule.SOFT_CAP:
+				return "Saved: " + skill + " warns only";
+			case BuildRule.GOAL:
+				return "Saved: " + skill + " goal " + level;
+			default:
+				return "Saved: " + skill + " " + label(type);
+		}
 	}
 
 	private static JPanel field(String label, Component control)

@@ -21,6 +21,7 @@ import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.SwingUtilities;
 import net.runelite.api.Skill;
+import net.runelite.client.events.PluginMessage;
 import net.runelite.client.ui.ColorScheme;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
@@ -396,6 +397,150 @@ public class QuestRoutePanelUiTest
 			anyLabelContains(skillsTabBody, "Safe to train"));
 		assertTrue("level 65 Attack at 481,854 XP should display 12.4k safe XP",
 			anyLabelContains(skillsTabBody, "12.4k"));
+	}
+
+	private static class FakeVitalsPlugin
+	{
+	}
+
+	@Test
+	public void skillsTargetStartsAtRuleLevelOrCurrentPlusFiveAndUpdatesOnSkillChange() throws Exception
+	{
+		QuestGraph graph = QuestGraph.load(GSON);
+		List<BuildRule> rules = Arrays.asList(
+			BuildRule.local("Attack", BuildRule.HARD_CAP, 65, ""),
+			BuildRule.local("Strength", BuildRule.GOAL, 80, ""));
+
+		Map<String, Integer> levels = new HashMap<>();
+		levels.put("Attack", 61);
+		levels.put("Strength", 70);
+		levels.put("Cooking", 42);
+		levels.put("Woodcutting", 97);
+		Map<String, Long> xpMap = new HashMap<>();
+		xpMap.put("Attack", XpTable.xpFor(61));
+		xpMap.put("Strength", XpTable.xpFor(70));
+		xpMap.put("Cooking", XpTable.xpFor(42));
+		xpMap.put("Woodcutting", XpTable.xpFor(97));
+		PlayerState account = new PlayerState(levels, xpMap, new HashSet<>(), rules);
+
+		QuestRoutePanel panel = BuildRulesEditorTest.newTestPanel(null,
+			(skill, target) -> SkillPlan.of(graph, account, new QuestClassifier(graph, account), skill, target));
+
+		CombatStats stats = new CombatStats(61, 70, 1, 10, 1, 1, 1);
+		Map<Skill, Integer> skillLevels = new EnumMap<>(Skill.class);
+		Map<Skill, Integer> skillXp = new EnumMap<>(Skill.class);
+		skillLevels.put(Skill.ATTACK, 61);
+		skillXp.put(Skill.ATTACK, (int) XpTable.xpFor(61));
+		skillLevels.put(Skill.STRENGTH, 70);
+		skillXp.put(Skill.STRENGTH, (int) XpTable.xpFor(70));
+		skillLevels.put(Skill.COOKING, 42);
+		skillXp.put(Skill.COOKING, (int) XpTable.xpFor(42));
+		skillLevels.put(Skill.WOODCUTTING, 97);
+		skillXp.put(Skill.WOODCUTTING, (int) XpTable.xpFor(97));
+
+		panel.update(stats, SkillXp.of(skillLevels, skillXp), rules, null, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+
+		JComboBox<String> skillChoice = findSkillChoice(panel);
+		assertNotNull("Skills tab must have skillChoice combo", skillChoice);
+		JPanel skillsTabBody = (JPanel) skillChoice.getParent();
+		JSpinner targetSpinner = findAll(skillsTabBody, JSpinner.class).get(0);
+
+		// Attack starts at its HARD_CAP rule (65), not 50, so Safe to train shows immediately.
+		assertEquals("Attack", skillChoice.getSelectedItem());
+		assertEquals(65, targetSpinner.getValue());
+		assertTrue("Safe to train row must show for Attack 61 -> 65",
+			anyLabelContains(skillsTabBody, "Safe to train"));
+		assertFalse("must not say already 61 Attack when cap is 65",
+			anyLabelContains(skillsTabBody, "You are already 61 Attack"));
+
+		// Switching to Strength updates target to its GOAL rule (80).
+		SwingUtilities.invokeAndWait(() -> skillChoice.setSelectedItem("Strength"));
+		assertEquals(80, targetSpinner.getValue());
+
+		// Switching to Cooking (no rule, level 42) updates target to 42 + 5 = 47.
+		SwingUtilities.invokeAndWait(() -> skillChoice.setSelectedItem("Cooking"));
+		assertEquals(47, targetSpinner.getValue());
+
+		// Switching to Woodcutting (no rule, level 97) updates target to 99 (capped).
+		SwingUtilities.invokeAndWait(() -> skillChoice.setSelectedItem("Woodcutting"));
+		assertEquals(99, targetSpinner.getValue());
+
+		// Player can still type any level and live XP drops do not reset it.
+		SwingUtilities.invokeAndWait(() -> targetSpinner.setValue(98));
+		skillXp.put(Skill.WOODCUTTING, (int) XpTable.xpFor(97) + 100);
+		panel.update(stats, SkillXp.of(skillLevels, skillXp), rules, null, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+		assertEquals("manually chosen target must survive XP updates", 98, targetSpinner.getValue());
+	}
+
+	@Test
+	public void vitalsGoalButtonHiddenWithoutVitalsAndSendsMessageOnlyOnClick() throws Exception
+	{
+		QuestGraph graph = QuestGraph.load(GSON);
+		List<BuildRule> rules = Collections.singletonList(
+			BuildRule.local("Attack", BuildRule.HARD_CAP, 65, ""));
+		Map<String, Integer> levels = new HashMap<>();
+		levels.put("Attack", 61);
+		Map<String, Long> xpMap = new HashMap<>();
+		xpMap.put("Attack", XpTable.xpFor(61));
+		PlayerState account = new PlayerState(levels, xpMap, new HashSet<>(), rules);
+
+		CombatStats stats = combatStats(61, 1);
+		Map<Skill, Integer> skillLevels = new EnumMap<>(Skill.class);
+		Map<Skill, Integer> skillXp = new EnumMap<>(Skill.class);
+		skillLevels.put(Skill.ATTACK, 61);
+		skillXp.put(Skill.ATTACK, (int) XpTable.xpFor(61));
+
+		// 1. Without Combat & Skilling Vitals installed: button is hidden.
+		List<Object> postedAbsent = new ArrayList<>();
+		QuestRoutePanel panelAbsent = BuildRulesEditorTest.newTestPanel(null,
+			(skill, target) -> SkillPlan.of(graph, account, new QuestClassifier(graph, account), skill, target));
+		panelAbsent.setVitalsGoalBridge(new VitalsGoalBridge(
+			Collections::emptyList, p -> true, FakeVitalsPlugin.class.getName(), postedAbsent::add));
+		panelAbsent.update(stats, SkillXp.of(skillLevels, skillXp), rules, null, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+
+		JPanel skillsBodyAbsent = (JPanel) findSkillChoice(panelAbsent).getParent();
+		assertEquals("Set as Vitals goal button must be hidden when Vitals is not installed",
+			null, findButtonContaining(skillsBodyAbsent, "Set as Vitals goal"));
+		assertTrue("nothing may be sent without Vitals", postedAbsent.isEmpty());
+
+		// 2. With Combat & Skilling Vitals installed: button is shown, nothing sent until click.
+		List<Object> posted = new ArrayList<>();
+		QuestRoutePanel panelPresent = BuildRulesEditorTest.newTestPanel(null,
+			(skill, target) -> SkillPlan.of(graph, account, new QuestClassifier(graph, account), skill, target));
+		panelPresent.setVitalsGoalBridge(new VitalsGoalBridge(
+			() -> List.of(new FakeVitalsPlugin()), p -> true, FakeVitalsPlugin.class.getName(), posted::add));
+		panelPresent.update(stats, SkillXp.of(skillLevels, skillXp), rules, null, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+
+		JPanel skillsBody = (JPanel) findSkillChoice(panelPresent).getParent();
+		JButton vitalsBtn = findButtonContaining(skillsBody, "Set as Vitals goal");
+		assertNotNull("Set as Vitals goal button must appear when Vitals is installed", vitalsBtn);
+		assertTrue("nothing may be posted before the button is clicked", posted.isEmpty());
+
+		SwingUtilities.invokeAndWait(vitalsBtn::doClick);
+		assertEquals("clicking must post exactly one PluginMessage", 1, posted.size());
+		PluginMessage msg = (PluginMessage) posted.get(0);
+		assertEquals("combat-vitals", msg.getNamespace());
+		assertEquals("goal", msg.getName());
+		assertEquals("Attack", msg.getData().get("skill"));
+		assertEquals(Integer.valueOf(65), msg.getData().get("level"));
+
+		// Player types another level and clicks again -> sends the new level.
+		JSpinner targetSpinner = findAll(skillsBody, JSpinner.class).get(0);
+		SwingUtilities.invokeAndWait(() ->
+		{
+			targetSpinner.setValue(68);
+			JButton btn = findButtonContaining(skillsBody, "Set as Vitals goal");
+			assertNotNull(btn);
+			btn.doClick();
+		});
+		assertEquals(2, posted.size());
+		PluginMessage second = (PluginMessage) posted.get(1);
+		assertEquals("Attack", second.getData().get("skill"));
+		assertEquals(Integer.valueOf(68), second.getData().get("level"));
 	}
 
 	@SuppressWarnings("unchecked")

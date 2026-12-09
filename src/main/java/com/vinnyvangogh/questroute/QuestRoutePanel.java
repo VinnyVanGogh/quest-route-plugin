@@ -227,6 +227,11 @@ class QuestRoutePanel extends PluginPanel
 	private final JComboBox<String> skillChoice = new JComboBox<>();
 	private final JSpinner skillTarget = new JSpinner(new SpinnerNumberModel(50, 2, 99, 1));
 	private final JPanel skillResults = new JPanel();
+	private boolean syncingSkillTarget;
+	private boolean skillTargetCustomized;
+	private boolean skillTargetInitialised;
+	private Integer lastSkillRuleTarget;
+	private volatile VitalsGoalBridge vitalsGoalBridge;
 
 	/**
 	 * Answers "what would this level cost", or null when nothing is known yet.
@@ -459,6 +464,11 @@ class QuestRoutePanel extends PluginPanel
 	void setSayShopAgain(Consumer<String> sayShopAgain)
 	{
 		this.sayShopAgain = sayShopAgain;
+	}
+
+	void setVitalsGoalBridge(VitalsGoalBridge vitalsGoalBridge)
+	{
+		this.vitalsGoalBridge = vitalsGoalBridge;
 	}
 
 	QuestRoutePanel(SpriteManager sprites, QuestRouteConfig config, ConfigManager configManager,
@@ -904,6 +914,9 @@ class QuestRoutePanel extends PluginPanel
 			// chosen is still chosen.
 			addSkillFurniture();
 			lastSkillSignature = null;
+			skillTargetInitialised = false;
+			skillTargetCustomized = false;
+			lastSkillRuleTarget = null;
 			renderSkillPlan();
 			renderPlannedSectionsFor(Tab.values());
 			repaintAll();
@@ -931,6 +944,15 @@ class QuestRoutePanel extends PluginPanel
 		if (!Objects.equals(skillSignature, lastSkillSignature))
 		{
 			lastSkillSignature = skillSignature;
+			Object chosen = skillChoice.getSelectedItem();
+			Integer ruleTarget = chosen == null ? null : ruleTargetOf(ruleFor(chosen.toString()));
+			if ((!skillTargetInitialised || !Objects.equals(ruleTarget, lastSkillRuleTarget))
+				&& !skillTargetCustomized)
+			{
+				applyDefaultSkillTarget();
+			}
+			skillTargetInitialised = true;
+			lastSkillRuleTarget = ruleTarget;
 			skillChoice.repaint();
 			renderSkillPlan();
 		}
@@ -3791,7 +3813,7 @@ class QuestRoutePanel extends PluginPanel
 		public int getIconHeight() { return 12; }
 	};
 
-	private String lockReasonFor(String name)
+	private BuildRule ruleFor(String name)
 	{
 		if (name == null || lastRules == null)
 		{
@@ -3801,15 +3823,86 @@ class QuestRoutePanel extends PluginPanel
 		{
 			if (r.skillName().equalsIgnoreCase(name))
 			{
-				Skill s = r.skill();
-				long curXp = s != null && lastXp != null && lastXp.known(s) ? lastXp.get(s) : -1L;
-				int lvl = s == null ? 1 : (lastStats != null && lastStats.get(s) >= 0
-					? lastStats.get(s) : (curXp >= 0L ? XpTable.levelFor(curXp) : 1));
-				long xpVal = curXp >= 0L ? curXp : XpTable.xpFor(lvl);
-				return SkillPlan.lockReasonFor(name, lvl, xpVal, r, config.xpBuffer());
+				return r;
 			}
 		}
 		return null;
+	}
+
+	private int currentLevelFor(String name)
+	{
+		Skill s = skillByName(name);
+		if (s == null)
+		{
+			return 1;
+		}
+		if (lastStats != null && lastStats.get(s) >= 0)
+		{
+			return lastStats.get(s);
+		}
+		if (lastXp != null && lastXp.known(s))
+		{
+			return Math.min(CombatStats.MAX_LEVEL, XpTable.levelFor(lastXp.get(s)));
+		}
+		return 1;
+	}
+
+	private static Skill skillByName(String name)
+	{
+		if (name == null)
+		{
+			return null;
+		}
+		for (Skill s : Skill.values())
+		{
+			if (s.getName().equalsIgnoreCase(name))
+			{
+				return s;
+			}
+		}
+		return null;
+	}
+
+	private static Integer ruleTargetOf(BuildRule r)
+	{
+		return r != null && r.hasValue()
+			&& (BuildRule.HARD_CAP.equals(r.type()) || BuildRule.GOAL.equals(r.type()))
+			? r.value() : null;
+	}
+
+	private void applyDefaultSkillTarget()
+	{
+		Object chosen = skillChoice.getSelectedItem();
+		if (chosen == null || (lastStats == null && lastXp == null && lastRules == null))
+		{
+			return;
+		}
+		String name = chosen.toString();
+		BuildRule rule = ruleFor(name);
+		int target = SkillPlan.defaultTarget(currentLevelFor(name), rule);
+		lastSkillRuleTarget = ruleTargetOf(rule);
+		syncingSkillTarget = true;
+		try
+		{
+			skillTarget.setValue(target);
+		}
+		finally
+		{
+			syncingSkillTarget = false;
+		}
+	}
+
+	private String lockReasonFor(String name)
+	{
+		BuildRule r = ruleFor(name);
+		if (r == null)
+		{
+			return null;
+		}
+		Skill s = r.skill();
+		int lvl = currentLevelFor(name);
+		long curXp = s != null && lastXp != null && lastXp.known(s) ? lastXp.get(s) : XpTable.xpFor(lvl);
+		return SkillPlan.lockReasonFor(name, lvl, curXp, r, config.xpBuffer());
 	}
 
 	private void buildSkillTab()
@@ -3845,11 +3938,24 @@ class QuestRoutePanel extends PluginPanel
 		skillChoice.setFocusable(false);
 		skillChoice.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
 		skillChoice.setAlignmentX(LEFT_ALIGNMENT);
-		skillChoice.addActionListener(event -> renderSkillPlan());
+		skillChoice.addActionListener(event ->
+		{
+			skillTargetCustomized = false;
+			applyDefaultSkillTarget();
+			renderSkillPlan();
+		});
 
 		skillTarget.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
 		skillTarget.setAlignmentX(LEFT_ALIGNMENT);
-		skillTarget.addChangeListener(event -> renderSkillPlan());
+		skillTarget.addChangeListener(event ->
+		{
+			if (syncingSkillTarget)
+			{
+				return;
+			}
+			skillTargetCustomized = true;
+			renderSkillPlan();
+		});
 
 		skillResults.setLayout(new BoxLayout(skillResults, BoxLayout.Y_AXIS));
 		skillResults.setAlignmentX(LEFT_ALIGNMENT);
@@ -3981,6 +4087,34 @@ class QuestRoutePanel extends PluginPanel
 		}
 		panel.add(summary);
 		addBudgetNotice(panel, plan, b);
+
+		VitalsGoalBridge vitals = vitalsGoalBridge;
+		if (vitals != null && vitals.available())
+		{
+			panel.add(gap(6));
+			JLabel vitalsNote = note("", PROGRESS_COMPLETE_COLOR);
+			vitalsNote.setVisible(false);
+			JButton setGoal = button("Set as Vitals goal", e ->
+			{
+				try
+				{
+					skillTarget.commitEdit();
+				}
+				catch (java.text.ParseException ignored)
+				{
+				}
+				int target = (Integer) skillTarget.getValue();
+				if (vitals.setGoal(plan.skill(), target))
+				{
+					vitalsNote.setText(wrap("Sent to Vitals: " + plan.skill() + " " + target));
+					vitalsNote.setVisible(true);
+				}
+			});
+			setGoal.setToolTipText("Send " + plan.skill() + " " + plan.targetLevel()
+				+ " as a skill goal in Combat & Skilling Vitals.");
+			panel.add(setGoal);
+			panel.add(vitalsNote);
+		}
 
 		if (plan.readyQuestsAreEnough())
 		{
