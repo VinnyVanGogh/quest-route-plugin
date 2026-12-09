@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JLabel;
 import javax.swing.JSpinner;
 import javax.swing.SwingUtilities;
 import net.runelite.api.Skill;
@@ -266,5 +267,77 @@ public class BuildRulesEditorTest
 			levelField.isEnabled());
 		assertEquals("editor must stay attached and visible during rebuild so open popups are not killed",
 			0, hierarchyDetaches.get());
+	}
+
+	@Test
+	public void savedStatusTextIsPlainCompleteNoDoubleDashAndWrapsWithinSidebar()
+	{
+		MemoryBuildRules store = new MemoryBuildRules();
+		BuildRulesEditor editor = new BuildRulesEditor(store, r -> {});
+		editor.setSize(209, 200);
+		editor.doLayout();
+
+		List<JComboBox> combos = findAll(editor, JComboBox.class);
+		JComboBox<?> skillBox = combos.get(0);
+		JComboBox<?> typeBox = combos.get(1);
+		JSpinner levelField = findAll(editor, JSpinner.class).get(0);
+		JButton save = findButton(editor, "Save rule");
+		JButton remove = findButton(editor, "Remove");
+		assertNotNull(save);
+		assertNotNull(remove);
+
+		// Last JLabel in editor is the status label.
+		List<JLabel> labels = findAll(editor, JLabel.class);
+		JLabel status = labels.get(labels.size() - 1);
+
+		// HARD_CAP: Saved: Attack stops at 65
+		skillBox.setSelectedItem("Attack");
+		typeBox.setSelectedItem(BuildRule.HARD_CAP);
+		levelField.setValue(65);
+		save.doClick();
+		String text = status.getText();
+		assertTrue("status must say 'Saved: Attack stops at 65', got: " + text,
+			text.contains("Saved: Attack stops at 65"));
+		assertFalse("status must not contain '--': " + text, text.contains("--"));
+		assertTrue("status preferred width (" + status.getPreferredSize().width
+				+ ") must fit inside 209px sidebar width",
+			status.getPreferredSize().width <= 209);
+
+		// NO_XP: Saved: Attack never trains
+		typeBox.setSelectedItem(BuildRule.NO_XP);
+		save.doClick();
+		text = status.getText();
+		assertTrue("status must say 'Saved: Attack never trains', got: " + text,
+			text.contains("Saved: Attack never trains"));
+		assertFalse("status must not contain '--': " + text, text.contains("--"));
+
+		// GOAL: Saved: Construction goal 83 (long skill name must still fit/wrap within sidebar)
+		skillBox.setSelectedItem("Construction");
+		typeBox.setSelectedItem(BuildRule.GOAL);
+		levelField.setValue(83);
+		save.doClick();
+		text = status.getText();
+		assertTrue("status must say 'Saved: Construction goal 83', got: " + text,
+			text.contains("Saved: Construction goal 83"));
+		assertFalse("status must not contain '--': " + text, text.contains("--"));
+		assertTrue("long skill status preferred width (" + status.getPreferredSize().width
+				+ ") must fit inside 209px sidebar width",
+			status.getPreferredSize().width <= 209);
+
+		// SOFT_CAP: Saved: Prayer warns only
+		skillBox.setSelectedItem("Prayer");
+		typeBox.setSelectedItem(BuildRule.SOFT_CAP);
+		save.doClick();
+		text = status.getText();
+		assertTrue("status must say 'Saved: Prayer warns only', got: " + text,
+			text.contains("Saved: Prayer warns only"));
+		assertFalse("status must not contain '--': " + text, text.contains("--"));
+
+		// Remove: Removed: Prayer (no '--')
+		remove.doClick();
+		text = status.getText();
+		assertTrue("status must say 'Removed: Prayer', got: " + text,
+			text.contains("Removed: Prayer"));
+		assertFalse("status must not contain '--': " + text, text.contains("--"));
 	}
 }

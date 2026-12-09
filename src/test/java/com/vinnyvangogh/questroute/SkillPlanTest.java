@@ -278,4 +278,23 @@ public class SkillPlanTest
 			Collections.singletonList(BuildRule.local("Cooking", BuildRule.GOAL, 50, "")));
 		assertEquals(SkillPlan.BudgetState.NORMAL, plan(goalAccount, "Cooking", 50).budgetState());
 	}
+
+	@Test
+	public void defaultTargetUsesRuleLevelOrCurrentPlusFiveCappedAt99()
+	{
+		BuildRule hardCap = BuildRule.local("Attack", BuildRule.HARD_CAP, 65, "");
+		BuildRule goal = BuildRule.local("Strength", BuildRule.GOAL, 80, "");
+		BuildRule noXp = BuildRule.local("Defence", BuildRule.NO_XP, 0, "");
+		BuildRule softCap = BuildRule.local("Prayer", BuildRule.SOFT_CAP, 0, "");
+		BuildRule lowCap = BuildRule.local("Defence", BuildRule.HARD_CAP, 1, "");
+
+		assertEquals(65, SkillPlan.defaultTarget(61, hardCap));
+		assertEquals(80, SkillPlan.defaultTarget(70, goal));
+		assertEquals(6, SkillPlan.defaultTarget(1, noXp));
+		assertEquals(45, SkillPlan.defaultTarget(40, softCap));
+		assertEquals(66, SkillPlan.defaultTarget(61, null));
+		assertEquals(99, SkillPlan.defaultTarget(96, null));
+		assertEquals(99, SkillPlan.defaultTarget(99, null));
+		assertEquals(2, SkillPlan.defaultTarget(1, lowCap));
+	}
 }

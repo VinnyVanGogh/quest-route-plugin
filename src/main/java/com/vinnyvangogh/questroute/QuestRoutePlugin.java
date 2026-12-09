@@ -500,6 +500,7 @@ public class QuestRoutePlugin extends Plugin
 	 * RuneLite instance of its own. See its class doc.
 	 */
 	private ShortestPathBridge shortestPathBridge;
+	private VitalsGoalBridge vitalsGoalBridge;
 
 	/**
 	 * Built once in {@link #startUp}, same shape as {@link
@@ -628,6 +629,9 @@ public class QuestRoutePlugin extends Plugin
 			// clientThreadEventPoster's doc for the fix and why it works
 			// from either thread.
 			ShortestPathBridge.clientThreadEventPoster(clientThread::invoke, eventBus::post));
+		vitalsGoalBridge = new VitalsGoalBridge(pluginManager::getPlugins,
+			plugin -> pluginManager.isPluginEnabled((Plugin) plugin),
+			ShortestPathBridge.clientThreadEventPoster(clientThread::invoke, eventBus::post));
 		geSearchBridge = new GrandExchangeSearchBridge(
 			// InterfaceID.GeOffers.UNIVERSE (30474240) is the packed id of
 			// the Grand Exchange window's own root widget -- group 465,
@@ -672,6 +676,7 @@ public class QuestRoutePlugin extends Plugin
 			shopItemSkips, this::diaryGraphTasks, lockedGearActions(),
 			localBuildRules, this::onLocalRulesEdited);
 		panel.setSayShopAgain(this::sayShopAgain);
+		panel.setVitalsGoalBridge(vitalsGoalBridge);
 		panel.setOnOpenSetup(this::openSetup);
 		panel.setOnWhatsNew(this::showWhatsNew);
 		panel.setQuestMarks(() -> localProfile, this::markQuest);
