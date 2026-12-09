@@ -294,20 +294,14 @@ abstract class OverlayRow
 		}
 	}
 
-	private static final class Line extends OverlayRow
+	private abstract static class KeyValueRow extends OverlayRow
 	{
-		@Override
-		boolean isColumnisable()
-		{
-			return true;
-		}
+		final String left;
+		final String right;
+		final Color leftColor;
+		final Color rightColor;
 
-		private final String left;
-		private final String right;
-		private final Color leftColor;
-		private final Color rightColor;
-
-		private Line(String left, String right, Color leftColor, Color rightColor)
+		KeyValueRow(String left, String right, Color leftColor, Color rightColor)
 		{
 			this.left = left;
 			this.right = right;
@@ -325,6 +319,20 @@ abstract class OverlayRow
 		Color accentColor()
 		{
 			return rightColor;
+		}
+	}
+
+	private static final class Line extends KeyValueRow
+	{
+		@Override
+		boolean isColumnisable()
+		{
+			return true;
+		}
+
+		private Line(String left, String right, Color leftColor, Color rightColor)
+		{
+			super(left, right, leftColor, rightColor);
 		}
 
 		@Override
@@ -579,33 +587,14 @@ abstract class OverlayRow
 		}
 	}
 
-	private static final class SkillLine extends OverlayRow
+	private static final class SkillLine extends KeyValueRow
 	{
 		private final Skill skill;
-		private final String left;
-		private final String right;
-		private final Color leftColor;
-		private final Color rightColor;
 
 		private SkillLine(Skill skill, String left, String right, Color leftColor, Color rightColor)
 		{
+			super(left, right, leftColor, rightColor);
 			this.skill = skill;
-			this.left = left;
-			this.right = right;
-			this.leftColor = leftColor;
-			this.rightColor = rightColor;
-		}
-
-		@Override
-		String text()
-		{
-			return right == null || right.isEmpty() ? left : left + "  " + right;
-		}
-
-		@Override
-		Color accentColor()
-		{
-			return rightColor;
 		}
 
 		@Override

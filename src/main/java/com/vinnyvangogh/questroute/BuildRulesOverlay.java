@@ -100,12 +100,12 @@ class BuildRulesOverlay extends QuestRouteOverlay
 		return rows;
 	}
 
-	private static long xpOf(Skill skill, SkillXp xp)
+	static long xpOf(Skill skill, SkillXp xp)
 	{
 		return skill != null && xp != null && xp.known(skill) ? xp.get(skill) : -1L;
 	}
 
-	private static int levelOf(Skill skill, CombatStats stats, long currentXp)
+	static int levelOf(Skill skill, CombatStats stats, long currentXp)
 	{
 		if (skill == null)
 		{
@@ -214,20 +214,22 @@ class BuildRulesOverlay extends QuestRouteOverlay
 		return name + " " + level;
 	}
 
+	private static boolean isHardCapWithXp(BuildRule rule, long curXp)
+	{
+		return BuildRule.HARD_CAP.equals(rule.type()) && rule.hasValue() && curXp >= 0L;
+	}
+
 	static String headroom(BuildRule rule, int level, long curXp, int globalBuffer)
 	{
 		if (BuildRule.NO_XP.equals(rule.type()))
 		{
 			return "no xp";
 		}
-		if (BuildRule.HARD_CAP.equals(rule.type()) && rule.hasValue() && curXp >= 0L)
+		if (isHardCapWithXp(rule, curXp))
 		{
 			long rem = rule.safeLimit(globalBuffer) - curXp;
-			if (rem > 0L)
-			{
-				return XpTable.format(rem) + " xp safe";
-			}
-			return level > rule.value() ? "over " + rule.value() : "0 xp safe";
+			return rem > 0L ? XpTable.format(rem) + " xp safe"
+				: (level > rule.value() ? "over " + rule.value() : "0 xp safe");
 		}
 		if (rule.hasValue() && level >= 0 && level < rule.value())
 		{
@@ -246,13 +248,18 @@ class BuildRulesOverlay extends QuestRouteOverlay
 		{
 			return OverlayTheme.BAD;
 		}
-		if (BuildRule.HARD_CAP.equals(rule.type()) && rule.hasValue() && curXp >= 0L)
+		if (isHardCapWithXp(rule, curXp))
 		{
-			int buf = rule.effectiveBuffer(globalBuffer);
-			SkillPlan.BudgetState s = BuildRule.capState(rule.safeLimit(globalBuffer) - curXp, buf);
+			SkillPlan.BudgetState s = BuildRule.capState(rule.safeLimit(globalBuffer) - curXp,
+				rule.effectiveBuffer(globalBuffer));
 			return s == SkillPlan.BudgetState.RED ? OverlayTheme.BAD
 				: s == SkillPlan.BudgetState.AMBER ? OverlayTheme.WARN : OverlayTheme.GOOD;
 		}
+		return levelColor(rule, level);
+	}
+
+	private static Color levelColor(BuildRule rule, int level)
+	{
 		if (level < 0 || !rule.hasValue())
 		{
 			return OverlayTheme.WARN;
@@ -261,11 +268,7 @@ class BuildRulesOverlay extends QuestRouteOverlay
 		{
 			return OverlayTheme.BAD;
 		}
-		if (level >= rule.value() - 1)
-		{
-			return OverlayTheme.WARN;
-		}
-		return OverlayTheme.GOOD;
+		return level >= rule.value() - 1 ? OverlayTheme.WARN : OverlayTheme.GOOD;
 	}
 
 	private static String skillName(Skill skill)

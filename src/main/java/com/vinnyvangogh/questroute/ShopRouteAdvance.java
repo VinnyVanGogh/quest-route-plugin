@@ -3,6 +3,10 @@ package com.vinnyvangogh.questroute;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import net.runelite.api.coords.WorldPoint;
 
 /**
@@ -55,6 +59,9 @@ final class ShopRouteAdvance
 	}
 
 	/** The answer, plus everything the caller needs to act on it. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@AllArgsConstructor(access = AccessLevel.PACKAGE)
 	static final class Decision
 	{
 		private final Action action;
@@ -63,54 +70,9 @@ final class ShopRouteAdvance
 		private final String nextShop;
 		private final int remaining;
 
-		Decision(Action action, Set<WorldPoint> destinations, String nextItem, String nextShop,
-			int remaining)
-		{
-			this.action = action;
-			this.destinations = destinations;
-			this.nextItem = nextItem;
-			this.nextShop = nextShop;
-			this.remaining = remaining;
-		}
-
 		static Decision nothing()
 		{
 			return new Decision(Action.NOTHING, Set.of(), "", "", 0);
-		}
-
-		/** What to do. */
-		Action action()
-		{
-			return action;
-		}
-
-		/** The shorter destination set, for {@link Action#REROUTE}. */
-		Set<WorldPoint> destinations()
-		{
-			return destinations;
-		}
-
-		/** The item the trip now heads for, or empty when there is none. */
-		String nextItem()
-		{
-			return nextItem;
-		}
-
-		/**
-		 * The shop the next item is expected at, or empty when this plugin
-		 * cannot place one -- which is not the same as there being no next
-		 * stop, and is never filled in with a guess. See {@link
-		 * ShopRouteStops#destinationOf}.
-		 */
-		String nextShop()
-		{
-			return nextShop;
-		}
-
-		/** How many stops are left, including the next one. */
-		int remaining()
-		{
-			return remaining;
 		}
 	}
 

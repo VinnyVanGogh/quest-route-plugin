@@ -7,6 +7,9 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 
 /**
  * One quest's item list split across a party: who already has what, who
@@ -35,9 +38,13 @@ import java.util.Map;
  * shop.ShoppingRunList}) counts the last snapshot and says whose and
  * how old it is, which a per-quest split has no room to say.
  */
+@Getter(AccessLevel.PACKAGE)
+@Accessors(fluent = true)
 final class ItemSplit
 {
 	/** One item line, split. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static final class Line
 	{
 		private final String name;
@@ -62,60 +69,6 @@ final class ItemSplit
 			this.transfers = Collections.unmodifiableList(transfers);
 			this.toGet = Collections.unmodifiableMap(toGet);
 			this.unknown = Collections.unmodifiableList(unknown);
-		}
-
-		String name()
-		{
-			return name;
-		}
-
-		int itemId()
-		{
-			return itemId;
-		}
-
-		/** What each member doing the quest needs. */
-		long perMember()
-		{
-			return perMember;
-		}
-
-		/**
-		 * False when the wiki named the item without a count. The split then
-		 * assumes one each, and the panel must say "at least".
-		 */
-		boolean quantityStated()
-		{
-			return quantityStated;
-		}
-
-		/** Whether the wiki says it can be picked up during the quest. */
-		boolean obtainable()
-		{
-			return obtainable;
-		}
-
-		/** Across every member doing the quest. */
-		long totalNeeded()
-		{
-			return totalNeeded;
-		}
-
-		List<Transfer> transfers()
-		{
-			return transfers;
-		}
-
-		/** Still short after every hand-over, by member, in party order. */
-		Map<String, Long> toGet()
-		{
-			return toGet;
-		}
-
-		/** Members doing the quest whose holdings this client was not told. */
-		List<String> unknown()
-		{
-			return unknown;
 		}
 	}
 
@@ -229,34 +182,5 @@ final class ItemSplit
 		}
 		return new Line(item.name(), item.itemId(), need, stated, item.obtainable(), need * doing.size(),
 			transfers, toGet, unknown);
-	}
-
-	/** Members still doing the quest, in party order. */
-	List<String> doers()
-	{
-		return doers;
-	}
-
-	List<Line> lines()
-	{
-		return lines;
-	}
-
-	/** Item lines not split: optional, unmatched, or a category rather than one item. */
-	int unsplit()
-	{
-		return unsplit;
-	}
-
-	/** Members doing the quest who shared no item counts. */
-	List<String> membersWithoutItems()
-	{
-		return membersWithoutItems;
-	}
-
-	/** Members doing the quest whose counts cover only what they carry -- a lower bound. */
-	List<String> membersWithoutBank()
-	{
-		return membersWithoutBank;
 	}
 }

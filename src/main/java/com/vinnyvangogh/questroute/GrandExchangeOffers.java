@@ -6,6 +6,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import net.runelite.api.GrandExchangeOfferState;
 
 /**
@@ -62,6 +66,9 @@ import net.runelite.api.GrandExchangeOfferState;
 final class GrandExchangeOffers
 {
 	/** One slot's live buy offer. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@AllArgsConstructor(access = AccessLevel.PACKAGE)
 	static final class Order
 	{
 		private final int slot;
@@ -71,61 +78,6 @@ final class GrandExchangeOffers
 		private final int bought;
 		private final boolean complete;
 
-		Order(int slot, int itemId, String name, int quantity, int bought, boolean complete)
-		{
-			this.slot = slot;
-			this.itemId = itemId;
-			this.name = name;
-			this.quantity = quantity;
-			this.bought = bought;
-			this.complete = complete;
-		}
-
-		/** Which of the eight slots this is in. */
-		int slot()
-		{
-			return slot;
-		}
-
-		/** The game's own item id for what is on offer. */
-		int itemId()
-		{
-			return itemId;
-		}
-
-		/** The game's own name for it, or null when the caller could not resolve one. */
-		String name()
-		{
-			return name;
-		}
-
-		/** How many the offer asks for. */
-		int quantity()
-		{
-			return quantity;
-		}
-
-		/** How many have arrived so far. */
-		int bought()
-		{
-			return bought;
-		}
-
-		/** Whether the offer has finished buying and is only waiting to be collected. */
-		boolean complete()
-		{
-			return complete;
-		}
-
-		/**
-		 * Whether enough has arrived to satisfy a need of this size.
-		 *
-		 * <p>Partial fills reach the collection box as they arrive, so an
-		 * offer for ten can already cover a need for one long before it
-		 * finishes. Waiting for {@link #complete} to say so would leave the
-		 * panel telling the player to keep waiting for something they could
-		 * collect right now.
-		 */
 		boolean covers(long needed)
 		{
 			return bought > 0 && bought >= needed;

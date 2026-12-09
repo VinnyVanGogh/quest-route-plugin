@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import net.runelite.api.gameval.ItemID;
 
 /**
@@ -20,35 +23,18 @@ public final class TeleportEquivalence
 	{
 	}
 
+	@Getter
+	@Accessors(fluent = true)
+	@AllArgsConstructor
 	public static final class RuneIngredient
 	{
 		private final int itemId;
 		private final String name;
 		private final int quantity;
-
-		public RuneIngredient(int itemId, String name, int quantity)
-		{
-			this.itemId = itemId;
-			this.name = name;
-			this.quantity = quantity;
-		}
-
-		public int itemId()
-		{
-			return itemId;
-		}
-
-		public String name()
-		{
-			return name;
-		}
-
-		public int quantity()
-		{
-			return quantity;
-		}
 	}
 
+	@Getter
+	@Accessors(fluent = true)
 	public static final class Recipe
 	{
 		private final String name;
@@ -64,31 +50,6 @@ public final class TeleportEquivalence
 			this.tabletName = tabletName;
 			this.magicLevel = magicLevel;
 			this.runes = runes == null ? Collections.emptyList() : Collections.unmodifiableList(runes);
-		}
-
-		public String name()
-		{
-			return name;
-		}
-
-		public int tabletItemId()
-		{
-			return tabletItemId;
-		}
-
-		public String tabletName()
-		{
-			return tabletName;
-		}
-
-		public int magicLevel()
-		{
-			return magicLevel;
-		}
-
-		public List<RuneIngredient> runes()
-		{
-			return runes;
 		}
 	}
 

@@ -10,6 +10,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import net.runelite.api.gameval.ItemID;
 
 /**
@@ -20,6 +24,8 @@ import net.runelite.api.gameval.ItemID;
  * your quests. None of them can see a bank. The client can, so this is the one
  * answer no external tool can give.
  */
+@Getter(AccessLevel.PACKAGE)
+@Accessors(fluent = true)
 class QuestItems
 {
 	/**
@@ -43,6 +49,7 @@ class QuestItems
 	private final List<Total> recommendedTotals = new ArrayList<>();
 	private final List<Pickup> pickups = new ArrayList<>();
 	private boolean bankSeen;
+	@Getter(AccessLevel.NONE)
 	private GroupStorageView storage = GroupStorageView.NONE;
 	private Freshness freshness = Freshness.CARRIED_ONLY;
 	private boolean graphCarriesRecommended;
@@ -52,6 +59,8 @@ class QuestItems
 	private Set<Integer> membersOnly = Collections.emptySet();
 
 	/** One quest's item list, each line ticked against what is held. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class QuestNeeds
 	{
 		private final String questName;
@@ -60,16 +69,6 @@ class QuestItems
 		QuestNeeds(String questName)
 		{
 			this.questName = questName;
-		}
-
-		String questName()
-		{
-			return questName;
-		}
-
-		List<Line> lines()
-		{
-			return lines;
 		}
 
 		/** How many required lines are satisfied. Optional ones and recommended ones do not count. */
@@ -129,6 +128,8 @@ class QuestItems
 	}
 
 	/** One item line, and whether the account holds it. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class Line
 	{
 		private final String name;
@@ -146,19 +147,6 @@ class QuestItems
 		private long equivalentOwned;
 		private long inGroupStorage;
 		private List<String> members = Collections.emptyList();
-
-		/**
-		 * Every tier of the category this line came from, in the wiki's order
-		 * -- empty for a line that named one item outright.
-		 *
-		 * <p>{@link #owned()} already counts all of them; this is what lets a
-		 * surface say so, and lets {@link #totalsOf} count them too instead of
-		 * only the one tier {@link #name()} happens to be.
-		 */
-		List<String> members()
-		{
-			return members;
-		}
 
 		/** Records every tier of the category. Returns this line, for chaining. */
 		Line withMembers(List<String> names)
@@ -278,91 +266,25 @@ class QuestItems
 			return groupName == null ? "" : groupName;
 		}
 
-		boolean unresolved()
-		{
-			return unresolved;
-		}
-
 		/** Convenience for callers that do not care about obtain sources -- mainly tests. */
 		Line(String name, int wanted, long owned, boolean optional)
 		{
 			this(name, 0, wanted, owned, optional, null);
 		}
 
-		String name()
-		{
-			return name;
-		}
-
-		/**
-		 * The game's own item id, or 0 when questpath holds none.
-		 *
-		 * What the overlays draw the sprite from. Zero means "draw nothing",
-		 * never item 0 -- see QuestGraph.Item.itemId().
-		 */
-		int itemId()
-		{
-			return itemId;
-		}
-
-		/**
-		 * Where to get this item, best first, as short display lines carried
-		 * verbatim from the bundle. Empty when questpath knows no source --
-		 * the panel must render that as no tooltip, never an invented one.
-		 */
 		List<String> sources()
 		{
 			return sources == null ? Collections.emptyList() : sources;
 		}
 
-		/**
-		 * The shops -- by name, matched against {@link QuestGraph#shop} -- that
-		 * sell this. Empty when questpath knows no placeable shop for it, which
-		 * a shortest-path caller must render as no route, never as an empty one.
-		 */
 		List<String> shopNames()
 		{
 			return shopNames == null ? Collections.emptyList() : shopNames;
 		}
 
-		long owned()
-		{
-			return owned;
-		}
-
-		/** The count the wiki stated, or 0 when it stated none. */
-		int wanted()
-		{
-			return wanted;
-		}
-
-		boolean optional()
-		{
-			return optional;
-		}
-
-		boolean recommended()
-		{
-			return recommended;
-		}
-
-		long equivalentOwned()
-		{
-			return equivalentOwned;
-		}
-
 		void setEquivalentOwned(long equivalentOwned)
 		{
 			this.equivalentOwned = equivalentOwned;
-		}
-
-		/**
-		 * How much of {@link #owned()} is in group storage rather than on the
-		 * account. Zero for anyone who is not a group ironman.
-		 */
-		long inGroupStorage()
-		{
-			return inGroupStorage;
 		}
 
 		/** Whether the account needs to fetch from group storage to have enough. */
@@ -426,6 +348,9 @@ class QuestItems
 	 *     bank, inventory and equipment
 	 */
 	/** One thing to grab while you are already inside a quest. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	@AllArgsConstructor(access = AccessLevel.PACKAGE)
 	static class Pickup
 	{
 		private final String questName;
@@ -435,64 +360,9 @@ class QuestItems
 		private final long outstanding;
 		private final List<String> sources;
 
-		Pickup(String questName, String itemName, int itemId, int alsoWantedBy, long outstanding,
-			List<String> sources)
-		{
-			this.questName = questName;
-			this.itemName = itemName;
-			this.itemId = itemId;
-			this.alsoWantedBy = alsoWantedBy;
-			this.outstanding = outstanding;
-			this.sources = sources;
-		}
-
-		/**
-		 * How many are still needed across everything on the plan.
-		 *
-		 * The row used to say only how many quests wanted it, which answers
-		 * "is this worth carrying" and not "how many do I grab" -- and the
-		 * second is the one you act on while standing over the thing.
-		 */
-		long outstanding()
-		{
-			return outstanding;
-		}
-
-		/**
-		 * Where else this item comes from -- see Line.sources().
-		 *
-		 * Carried because "get this while you are here" is useless without it.
-		 * A player told to pick up a banana during Recipe for Disaster has no
-		 * way to know whether that means it drops in the quest, is sold in a
-		 * shop three squares away, or has to be farmed -- and the flag that
-		 * put the row on screen says only that the wiki marked it obtainable
-		 * during the quest, which is not the same as saying where.
-		 */
 		List<String> sources()
 		{
 			return sources == null ? Collections.emptyList() : sources;
-		}
-
-		/** The game's own item id, or 0 when questpath holds none. */
-		int itemId()
-		{
-			return itemId;
-		}
-
-		String questName()
-		{
-			return questName;
-		}
-
-		String itemName()
-		{
-			return itemName;
-		}
-
-		/** How many other quests on the list want it. */
-		int alsoWantedBy()
-		{
-			return alsoWantedBy;
 		}
 	}
 
@@ -628,11 +498,6 @@ class QuestItems
 		}
 		membersOnly = out;
 		return this;
-	}
-
-	Set<Integer> membersOnly()
-	{
-		return membersOnly;
 	}
 
 	/** Group storage as these counts include it. */
@@ -1137,25 +1002,33 @@ class QuestItems
 	}
 
 	/** One item summed across every doable quest that needs it. */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
 	static class Total
 	{
 		private final String name;
 		private final int itemId;
 		private final long owned;
 		private final long carried;
+		@Getter(AccessLevel.NONE)
 		private final boolean placeholder;
 		private final List<String> sources;
 		private List<String> shopNames;
 		/** Shops kept as sources whose stock of this item is unconfirmed -- see {@link ShopStock.State#MAY_BE_OUT}. */
+		@Getter(AccessLevel.NONE)
 		private Set<String> mayBeOutShops = Collections.emptySet();
 		private final List<String> dropSourceNames;
 		private final List<String> questNames = new ArrayList<>();
+		@Getter(AccessLevel.NONE)
 		private int wanted;
 		private int quests;
+		@Getter(AccessLevel.NONE)
 		private boolean anyUnstated;
 		private boolean recommended = true;
 		private long equivalentOwned;
 		private long inGroupStorage;
+		private final List<String> notes = new ArrayList<>();
+		private final Map<String, Long> memberCounts = new LinkedHashMap<>();
 
 		Total(String name, int itemId, long owned, long carried, boolean placeholder,
 			List<String> sources)
@@ -1171,23 +1044,6 @@ class QuestItems
 		}
 
 		/**
-		 * The wiki's own caveats for this item, verbatim, merged across every
-		 * quest line that asked for it.
-		 *
-		 * <p>Accumulated by {@link #add} rather than fixed at construction,
-		 * because two quests can want the same item for different reasons and
-		 * only one of them may carry the caveat that matters.
-		 */
-		List<String> notes()
-		{
-			return notes;
-		}
-
-		private final List<String> notes = new ArrayList<>();
-
-		private final Map<String, Long> memberCounts = new LinkedHashMap<>();
-
-		/**
 		 * Records every tier of an "any tier" requirement and how many of each
 		 * the account holds, in the wiki's order. Returns this, for chaining.
 		 */
@@ -1198,12 +1054,6 @@ class QuestItems
 				memberCounts.put(member, held == null ? 0L : held.getOrDefault(member.toLowerCase(), 0L));
 			}
 			return this;
-		}
-
-		/** Every tier that satisfies this, with how many are held; empty for a single named item. */
-		Map<String, Long> memberCounts()
-		{
-			return memberCounts;
 		}
 
 		/**
@@ -1267,21 +1117,6 @@ class QuestItems
 			this(name, 0, owned, null);
 		}
 
-		/**
-		 * The game's own item id, or 0 when questpath holds none. Every Line
-		 * folded into a Total shares one item name and therefore one id; this
-		 * is the first one seen.
-		 */
-		int itemId()
-		{
-			return itemId;
-		}
-
-		/**
-		 * Where to get this item -- see Line.sources(). Every Line folded
-		 * into a Total shares one item name, so they all carry the same
-		 * source list; this is simply the first one seen.
-		 */
 		List<String> sources()
 		{
 			return sources == null ? Collections.emptyList() : sources;
@@ -1436,126 +1271,36 @@ class QuestItems
 			}
 		}
 
-		String name()
-		{
-			return name;
-		}
-
-		long owned()
-		{
-			return owned;
-		}
-
-		boolean recommended()
-		{
-			return recommended;
-		}
-
-		long equivalentOwned()
-		{
-			return equivalentOwned;
-		}
-
 		void setEquivalentOwned(long equivalentOwned)
 		{
 			this.equivalentOwned = equivalentOwned;
 		}
 
-		/**
-		 * How many are in your bags or worn right now, bank excluded.
-		 *
-		 * Zero is a real answer here and not an absence: it means none of what
-		 * you own is on you, which is exactly what distinguishes a banked pile
-		 * from a trip in progress.
-		 */
-		long carried()
-		{
-			return carried;
-		}
-
-		/**
-		 * Whether this is a gathering trip already under way: some on you,
-		 * still not enough.
-		 *
-		 * The condition is carried rather than owned on purpose. Oak logs
-		 * banked from last week say nothing about what you are doing now;
-		 * one in your inventory says you are chopping, and that is the moment
-		 * to mention that you need eleven.
-		 */
 		boolean inProgress()
 		{
 			return carried > 0 && !satisfied();
 		}
 
-		/**
-		 * Whether the bank is keeping an empty slot for this and you own none.
-		 *
-		 * A placeholder is the game's own record that you have had something
-		 * and spent all of it -- which is a different situation from never
-		 * having had it, and a more urgent one at a bank counter. It is not
-		 * ownership and is never counted as any, so this only ever describes
-		 * a shortfall.
-		 */
 		boolean ranOut()
 		{
 			return placeholder && (owned + equivalentOwned) <= 0;
 		}
 
-		/** How many more to get: required less what is held, never negative. */
 		long outstanding()
 		{
 			return Math.max(0L, required() - (owned + equivalentOwned));
 		}
 
-		/**
-		 * Whether nothing needs fetching. Every surface that sends the player
-		 * somewhere -- the shop route, shop and ground highlights, the Grand
-		 * Exchange list -- asks this.
-		 */
 		boolean covered()
 		{
 			return satisfied();
 		}
 
-		int quests()
-		{
-			return quests;
-		}
-
-		/**
-		 * Which quests want this, in the order they appear on the plan.
-		 *
-		 * The count on its own answers "why do I need three of these" and
-		 * nothing else. Standing in a shop the question is different and
-		 * better: what am I buying this *for* -- which is the difference
-		 * between a shopping list and a reason to follow it.
-		 */
-		List<String> questNames()
-		{
-			return questNames;
-		}
-
-		/**
-		 * The quests wanting this, phrased for one line of a tooltip.
-		 *
-		 * Capped at three named, because the point is to answer "what is this
-		 * for" and a tooltip listing eleven quest names answers it worse than
-		 * one listing three. The remainder is counted rather than dropped, so
-		 * the line never claims a shorter list than the truth.
-		 */
 		String questSummary()
 		{
 			return phrase(questNames, 3);
 		}
 
-		/**
-		 * How many to bring: every stated count added up, plus one if any
-		 * quest wants it without saying how many.
-		 *
-		 * The unstated part contributes one no matter how many quests want it,
-		 * because what the wiki leaves uncounted is almost always a tool you
-		 * keep rather than something you spend.
-		 */
 		int required()
 		{
 			return wanted + (anyUnstated ? 1 : 0);
@@ -1572,46 +1317,15 @@ class QuestItems
 				+ (needsGroupStorage() ? STORAGE_SUFFIX : "");
 		}
 
-		/** How much of {@link #owned()} is in group storage; see {@link Line#inGroupStorage}. */
-		long inGroupStorage()
-		{
-			return inGroupStorage;
-		}
-
-		/** Whether the account needs to fetch from group storage to have enough. */
 		boolean needsGroupStorage()
 		{
 			return storageNeeded(inGroupStorage, owned, equivalentOwned, required());
 		}
 
-		/** Whether more than one quest wants this, for the row's tooltip. */
 		boolean sharedAcrossQuests()
 		{
 			return quests > 1;
 		}
-	}
-
-	List<QuestNeeds> quests()
-	{
-		return quests;
-	}
-
-	/**
-	 * Whether the counts can be trusted as "you do not have this".
-	 *
-	 * False means the bank has not been opened this session, so every count
-	 * here is inventory and equipment only -- and a row reading "none" means
-	 * "not on you", which is a different claim from "not owned".
-	 */
-	boolean bankSeen()
-	{
-		return bankSeen;
-	}
-
-	/** How much the counts can be trusted. See {@link Freshness}. */
-	Freshness freshness()
-	{
-		return freshness;
 	}
 
 	/** Every needed item, summed across every doable quest (required items only). */
@@ -1625,17 +1339,6 @@ class QuestItems
 		return includeRecommended ? allTotals : totals;
 	}
 
-	/**
-	 * The totals as the Grand Exchange list wants them: recommended extras
-	 * in or out, and each uncovered recommended teleport either left as its
-	 * tablet or swapped for the runes to cast it, per {@code form}.
-	 *
-	 * <p>Required teleports are never rewritten here, whatever the form --
-	 * the player's choice is about the extras this toggle added, not about
-	 * the list that was there before it. An account whose Magic level
-	 * cannot cast the spell keeps the tablet in either form; see {@link
-	 * TeleportEquivalence#decompose}.
-	 */
 	List<Total> grandExchangeTotals(boolean includeRecommended, TeleportForm form)
 	{
 		List<Total> base = totals(includeRecommended);
@@ -1646,54 +1349,10 @@ class QuestItems
 		return TeleportEquivalence.decompose(base, true, magicLevel);
 	}
 
-	/**
-	 * Whether the quest graph this was built from carries recommended items
-	 * for any quest at all. False for a version-12 bundle, where "include
-	 * recommended items" can only ever add nothing -- and the panel must
-	 * say that, rather than let an empty section pass for "nothing is
-	 * recommended".
-	 */
-	boolean graphCarriesRecommended()
-	{
-		return graphCarriesRecommended;
-	}
-
-	/**
-	 * Coins the plan's quests recommend bringing, summed. Zero when none
-	 * do. Never on a shopping list: coins are not bought, so this is shown
-	 * as a balance to have rather than a row to buy.
-	 */
-	long recommendedCoins()
-	{
-		return recommendedCoins;
-	}
-
-	/** The account's Magic level the totals were priced at; 99 with no account. */
-	int magicLevel()
-	{
-		return magicLevel;
-	}
-
 	/** Whether an item row is coins -- by id when the bundle has one, by name when it does not. */
 	static boolean isCoins(int itemId, String name)
 	{
 		return itemId == ItemID.COINS || (name != null && name.trim().equalsIgnoreCase("coins"));
-	}
-
-	List<Total> allTotals()
-	{
-		return allTotals;
-	}
-
-	List<Total> recommendedTotals()
-	{
-		return recommendedTotals;
-	}
-
-	/** Things worth grabbing inside a quest already under way. */
-	List<Pickup> pickups()
-	{
-		return pickups;
 	}
 
 	/**

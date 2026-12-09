@@ -164,76 +164,78 @@ final class BuildRuleCodec
 		for (String piece : text.split("[,\\n\\r]"))
 		{
 			String e = piece.trim();
-			if (e.isEmpty())
+			if (!e.isEmpty())
 			{
-				continue;
+				parseEntry(e, rules, probs);
 			}
-			int colon = e.indexOf(':');
-			if (colon < 0)
-			{
-				addProb(probs, e, "expected \"Skill: limit\"");
-				continue;
-			}
-			String sk = findSkill(e.substring(0, colon).trim());
-			if (sk == null)
-			{
-				addProb(probs, e, "unknown skill");
-				continue;
-			}
-			String lim = e.substring(colon + 1).trim().toLowerCase(Locale.ROOT);
-			String base = lim, bufText = null;
-			int bi = lim.indexOf(" buffer");
-			if (bi >= 0 && (bi + 7 == lim.length() || Character.isWhitespace(lim.charAt(bi + 7))))
-			{
-				base = lim.substring(0, bi).trim();
-				bufText = lim.substring(bi + 7).trim();
-			}
-			String type;
-			int val = 0;
-			Integer buf = null;
-			if (base.equals("none") || base.equals("no xp") || base.equals("noxp"))
-			{
-				type = BuildRule.NO_XP;
-			}
-			else
-			{
-				if (bufText != null)
-				{
-					buf = parseNonNeg(bufText);
-					if (buf == null)
-					{
-						addProb(probs, e, "expected non-negative buffer XP");
-						continue;
-					}
-				}
-				if (base.equals("soft"))
-				{
-					type = BuildRule.SOFT_CAP;
-					buf = null;
-				}
-				else if (base.startsWith("goal"))
-				{
-					type = BuildRule.GOAL;
-					val = parseLevel(base.substring(4).trim());
-					buf = null;
-				}
-				else
-				{
-					type = BuildRule.HARD_CAP;
-					val = parseLevel(base.startsWith("cap") ? base.substring(3).trim() : base);
-				}
-				if (takesValue(type) && val < 1)
-				{
-					addProb(probs, e, "expected level 1-99, \"none\", \"soft\" or \"goal N\"");
-					continue;
-				}
-			}
-			if (rules != null)
-			{
-				List<BuildRule> next = set(rules, sk, type, val, "", buf);
-				rules.clear();
-				rules.addAll(next);
-			}
+		}
+	}
+
+	private static void parseEntry(String e, List<BuildRule> rules, List<String> probs)
+	{
+		int colon = e.indexOf(':');
+		if (colon < 0)
+		{
+			addProb(probs, e, "expected \"Skill: limit\"");
+			return;
+		}
+		String sk = findSkill(e.substring(0, colon).trim());
+		if (sk == null)
+		{
+			addProb(probs, e, "unknown skill");
+			return;
+		}
+		String lim = e.substring(colon + 1).trim().toLowerCase(Locale.ROOT);
+		int bi = bufferSplit(lim);
+		String base = bi >= 0 ? lim.substring(0, bi).trim() : lim;
+		String bufText = bi >= 0 ? lim.substring(bi + 7).trim() : null;
+		parseLimit(e, sk, base, bufText, rules, probs);
+	}
+
+	private static int bufferSplit(String lim)
+	{
+		int bi = lim.indexOf(" buffer");
+		return bi >= 0 && (bi + 7 == lim.length() || Character.isWhitespace(lim.charAt(bi + 7))) ? bi : -1;
+	}
+
+	private static void parseLimit(String e, String sk, String base, String bufText,
+		List<BuildRule> rules, List<String> probs)
+	{
+		if (base.equals("none") || base.equals("no xp") || base.equals("noxp"))
+		{
+			putRule(rules, sk, BuildRule.NO_XP, 0, null);
+			return;
+		}
+		Integer buf = bufText == null ? null : parseNonNeg(bufText);
+		if (bufText != null && buf == null)
+		{
+			addProb(probs, e, "expected non-negative buffer XP");
+			return;
+		}
+		if (base.equals("soft"))
+		{
+			putRule(rules, sk, BuildRule.SOFT_CAP, 0, null);
+			return;
+		}
+		boolean goal = base.startsWith("goal");
+		String type = goal ? BuildRule.GOAL : BuildRule.HARD_CAP;
+		String lvlText = goal ? base.substring(4).trim() : (base.startsWith("cap") ? base.substring(3).trim() : base);
+		int val = parseLevel(lvlText);
+		if (val < 1)
+		{
+			addProb(probs, e, "expected level 1-99, \"none\", \"soft\" or \"goal N\"");
+			return;
+		}
+		putRule(rules, sk, type, val, goal ? null : buf);
+	}
+
+	private static void putRule(List<BuildRule> rules, String sk, String type, int val, Integer buf)
+	{
+		if (rules != null)
+		{
+			List<BuildRule> next = set(rules, sk, type, val, "", buf);
+			rules.clear();
+			rules.addAll(next);
 		}
 	}
 

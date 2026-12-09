@@ -4553,10 +4553,8 @@ class QuestRoutePanel extends PluginPanel
 		for (BuildRule rule : rules)
 		{
 			Skill skill = rule.skill();
-			long curXp = skill != null && xp != null && xp.known(skill) ? xp.get(skill) : -1L;
-			int level = skill == null ? -1
-				: (stats != null && stats.get(skill) >= 0 ? stats.get(skill)
-				: (curXp >= 0L ? XpTable.levelFor(curXp) : -1));
+			long curXp = BuildRulesOverlay.xpOf(skill, xp);
+			int level = BuildRulesOverlay.levelOf(skill, stats, curXp);
 			String label = skillNameOf(rule, skill);
 			if (level >= 0)
 			{
