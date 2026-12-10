@@ -99,6 +99,10 @@ final class LocalProfile
 	private List<String> pinned = new ArrayList<>();
 	@SerializedName("deferred_quests")
 	private List<String> deferred = new ArrayList<>();
+	@SerializedName("planned_quests")
+	private List<String> planned = new ArrayList<>();
+	@SerializedName("removed_quests")
+	private List<String> removed = new ArrayList<>();
 	@SerializedName("hide_blocked")
 	private boolean hideBlocked;
 
@@ -108,7 +112,9 @@ final class LocalProfile
 		REFUSED,
 		PINNED,
 		DEFERRED,
-		HIDE_BLOCKED
+		HIDE_BLOCKED,
+		PLAN_ADD,
+		PLAN_REMOVE
 	}
 
 	/** For Gson. */
@@ -131,6 +137,16 @@ final class LocalProfile
 		return names(deferred);
 	}
 
+	List<String> planned()
+	{
+		return names(planned);
+	}
+
+	List<String> removed()
+	{
+		return names(removed);
+	}
+
 	boolean hideBlocked()
 	{
 		return hideBlocked;
@@ -138,7 +154,8 @@ final class LocalProfile
 
 	boolean has(Mark mark, String quest)
 	{
-		return mark != Mark.HIDE_BLOCKED && names(list(mark)).contains(quest);
+		List<String> l = list(mark);
+		return l != null && names(l).contains(quest);
 	}
 
 	/**
@@ -153,15 +170,41 @@ final class LocalProfile
 			copy.hideBlocked = !hideBlocked;
 			return copy;
 		}
+		if (mark == Mark.PLAN_ADD)
+		{
+			copy.removed.remove(quest);
+			copy.refused.remove(quest);
+			if (!copy.planned.contains(quest))
+			{
+				copy.planned.add(quest);
+			}
+			return copy;
+		}
+		if (mark == Mark.PLAN_REMOVE)
+		{
+			copy.planned.remove(quest);
+			copy.pinned.remove(quest);
+			copy.deferred.remove(quest);
+			if (!copy.removed.contains(quest))
+			{
+				copy.removed.add(quest);
+			}
+			return copy;
+		}
 		List<String> list = copy.list(mark);
 		if (!list.remove(quest))
 		{
-			for (Mark other : Mark.values())
+			copy.refused.remove(quest);
+			copy.pinned.remove(quest);
+			copy.deferred.remove(quest);
+			if (mark == Mark.REFUSED)
 			{
-				if (other != mark && other != Mark.HIDE_BLOCKED)
-				{
-					copy.list(other).remove(quest);
-				}
+				copy.planned.remove(quest);
+				copy.removed.remove(quest);
+			}
+			else
+			{
+				copy.removed.remove(quest);
 			}
 			list.add(quest);
 		}
@@ -170,7 +213,21 @@ final class LocalProfile
 
 	private List<String> list(Mark mark)
 	{
-		return mark == Mark.REFUSED ? refused : mark == Mark.PINNED ? pinned : deferred;
+		switch (mark)
+		{
+			case REFUSED:
+				return refused;
+			case PINNED:
+				return pinned;
+			case DEFERRED:
+				return deferred;
+			case PLAN_ADD:
+				return planned;
+			case PLAN_REMOVE:
+				return removed;
+			default:
+				return null;
+		}
 	}
 
 	private static List<String> names(List<String> list)
@@ -302,6 +359,8 @@ final class LocalProfile
 		copy.refused = new ArrayList<>(refused());
 		copy.pinned = new ArrayList<>(pinned());
 		copy.deferred = new ArrayList<>(deferred());
+		copy.planned = new ArrayList<>(planned());
+		copy.removed = new ArrayList<>(removed());
 		copy.hideBlocked = hideBlocked;
 		return copy;
 	}

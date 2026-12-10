@@ -106,14 +106,8 @@ class RouteWork
 				// not what it shows, which a test cannot tell you.
 				continue;
 			}
-			if (status == QuestStatus.COMPLETE)
+			if (status == QuestStatus.COMPLETE || status.permanent())
 			{
-				// This one is a real guard rather than a shortcut. The done
-				// flag on a route step and the account's own completed set
-				// arrive here as two separate arguments, and nothing makes a
-				// caller pass a matching pair. When they disagree, the
-				// account is the one to believe -- it is what every other
-				// verdict in the panel is judged against.
 				continue;
 			}
 			QuestBlockers blockers = QuestBlockers.of(graph, account, quest);

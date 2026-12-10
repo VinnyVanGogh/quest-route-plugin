@@ -469,6 +469,9 @@ class QuestGraph
 		@SerializedName("start_y")
 		private Integer startY;
 
+		@SerializedName("quest_points")
+		private int questPoints;
+
 		@SerializedName("prerequisites")
 		private List<Long> prerequisites;
 

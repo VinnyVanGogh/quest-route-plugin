@@ -803,6 +803,7 @@
       "members": false,
       "start_x": 2959,
       "start_y": 3336,
+      "quest_points": 12,
       "items": [
         {
           "name": "Bronze med helm",
@@ -1447,6 +1448,7 @@
       "members": false,
       "start_x": 3190,
       "start_y": 3360,
+      "quest_points": 32,
       "rewards": [
         {
           "skill": "defence",
@@ -2266,6 +2268,7 @@
       "members": true,
       "start_x": 2904,
       "start_y": 3511,
+      "quest_points": 55,
       "prerequisites": [
         4,
         17,
@@ -5418,6 +5421,7 @@
       "members": true,
       "start_x": 2728,
       "start_y": 3349,
+      "quest_points": 107,
       "prerequisites": [
         22,
         24,
@@ -6106,7 +6110,7 @@
       "id": 49,
       "slug": "rogue_trader",
       "name": "Rogue Trader",
-      "members": false,
+      "members": true,
       "prerequisites": [
         50,
         74,
@@ -8230,6 +8234,23 @@
       "members": true,
       "start_x": 2658,
       "start_y": 3668,
+      "requirements": [
+        {
+          "skill": "crafting",
+          "level": 40,
+          "boostable": true
+        },
+        {
+          "skill": "fletching",
+          "level": 25,
+          "boostable": true
+        },
+        {
+          "skill": "woodcutting",
+          "level": 40,
+          "boostable": true
+        }
+      ],
       "rewards": [
         {
           "skill": "agility",
@@ -8327,14 +8348,6 @@
           "drop_source_names": [
             "Borrokar",
             "Freidir"
-          ]
-        },
-        {
-          "name": "Fletching, 40 Woodcutting, and 40 Crafting",
-          "quantity": 25,
-          "unresolved": true,
-          "notes": [
-            "all boostable"
           ]
         },
         {
@@ -9102,15 +9115,15 @@
       ],
       "items": [
         {
-          "name": "A pickaxe and 35 Mining to mine coal",
+          "name": "A pickaxe (optional, to mine coal for favour)",
           "unresolved": true
         },
         {
-          "name": "A rake and 10 Farming to rake flax",
+          "name": "A rake (optional, to rake flax for favour)",
           "unresolved": true
         },
         {
-          "name": "An axe and 45 Woodcutting to cut maple trees",
+          "name": "An axe (optional, to cut maple trees for favour)",
           "unresolved": true,
           "notes": [
             "slower, but more AFK than buying flowers manually, since one click yields multiple logs and therefore multiple instances of favour"
@@ -12704,6 +12717,7 @@
       "members": true,
       "start_x": 3252,
       "start_y": 9516,
+      "quest_points": 43,
       "requirements": [
         {
           "skill": "crafting",
@@ -14752,6 +14766,7 @@
       "members": true,
       "start_x": 2997,
       "start_y": 3373,
+      "quest_points": 32,
       "prerequisites": [
         56,
         79,
@@ -15227,11 +15242,6 @@
           "notes": [
             "obtainable during the quest"
           ]
-        },
-        {
-          "name": "prayer points for the Rum Deal#Evil spirits part of the quest",
-          "quantity": 47,
-          "unresolved": true
         }
       ]
     },
@@ -17035,6 +17045,7 @@
       "members": true,
       "start_x": 3208,
       "start_y": 3214,
+      "quest_points": 175,
       "prerequisites": [
         1,
         15,
@@ -17057,11 +17068,6 @@
         {
           "skill": "agility",
           "level": 48
-        },
-        {
-          "skill": "cooking",
-          "level": 10,
-          "boostable": true
         },
         {
           "skill": "cooking",
@@ -19543,6 +19549,7 @@
       "members": true,
       "start_x": 2353,
       "start_y": 3680,
+      "quest_points": 100,
       "prerequisites": [
         71,
         84
@@ -22314,6 +22321,7 @@
       "members": true,
       "start_x": 2810,
       "start_y": 3356,
+      "quest_points": 20,
       "requirements": [
         {
           "skill": "crafting",
@@ -27042,6 +27050,7 @@
       "members": true,
       "start_x": 2907,
       "start_y": 3449,
+      "quest_points": 180,
       "prerequisites": [
         32,
         55,
@@ -27058,10 +27067,6 @@
         {
           "skill": "agility",
           "level": 66
-        },
-        {
-          "skill": "attack",
-          "level": 99
         },
         {
           "skill": "farming",
@@ -27082,10 +27087,6 @@
         {
           "skill": "magic",
           "level": 67
-        },
-        {
-          "skill": "strength",
-          "level": 99
         },
         {
           "skill": "thieving",
@@ -28485,6 +28486,7 @@
       "members": true,
       "start_x": 2457,
       "start_y": 2868,
+      "quest_points": 200,
       "prerequisites": [
         48,
         70,
@@ -32487,6 +32489,7 @@
       "slug": "recipe_for_disaster_defeating_the_culinaromancer",
       "name": "Recipe for Disaster/Defeating the Culinaromancer",
       "members": true,
+      "quest_points": 175,
       "prerequisites": [
         62,
         76,
@@ -33854,10 +33857,6 @@
         {
           "name": "Pet rock",
           "item_id": 3695
-        },
-        {
-          "name": "Recommended: Rune thrownaxes or 85 Agility to get to Bardur in the Waterbirth Island Dungeon",
-          "unresolved": true
         },
         {
           "name": "Seal of passage",
@@ -35721,6 +35720,7 @@
       "members": false,
       "start_x": 3002,
       "start_y": 3436,
+      "quest_points": 16,
       "items": [
         {
           "name": "Beer",

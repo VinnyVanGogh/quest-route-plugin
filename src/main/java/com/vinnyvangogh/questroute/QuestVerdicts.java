@@ -19,6 +19,7 @@ class QuestVerdicts
 {
 	private final Map<QuestStatus, List<QuestGraph.Quest>> byStatus = new EnumMap<>(QuestStatus.class);
 	private final Map<Long, String> details = new java.util.HashMap<>();
+	private final Map<Long, QuestBlockers> blockers = new java.util.HashMap<>();
 	private final boolean rulesKnown;
 	private int cachedSignature;
 	private volatile boolean signatureComputed;
@@ -53,6 +54,7 @@ class QuestVerdicts
 					verdicts.details.put(quest.id(), detail);
 				}
 			}
+			verdicts.recordBlockers(graph, account, classifier, quest, status);
 		}
 		// Closest quests first: smallest total level gap at the top.
 		List<QuestGraph.Quest> blocked = verdicts.byStatus.get(QuestStatus.SKILL_BLOCKED);
@@ -64,6 +66,19 @@ class QuestVerdicts
 	}
 
 	/** Sum of levels short across a quest's own skill requirements. */
+	private void recordBlockers(QuestGraph graph, PlayerState account,
+		QuestClassifier classifier, QuestGraph.Quest quest, QuestStatus status)
+	{
+		if (status == QuestStatus.SKILL_BLOCKED || status == QuestStatus.QUEST_BLOCKED || status.permanent())
+		{
+			QuestBlockers b = QuestBlockers.of(graph, account, quest, classifier);
+			if (!b.isEmpty())
+			{
+				blockers.put(quest.id(), b);
+			}
+		}
+	}
+
 	static int totalGap(QuestGraph.Quest quest, PlayerState account)
 	{
 		int gap = 0;
@@ -114,6 +129,12 @@ class QuestVerdicts
 	{
 		String found = details.get(quest.id());
 		return found == null ? "" : found;
+	}
+
+	/** Transitive unlock path and blockers for a blocked quest, or null. */
+	QuestBlockers blockers(QuestGraph.Quest quest)
+	{
+		return blockers.get(quest.id());
 	}
 
 	/**

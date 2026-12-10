@@ -2915,7 +2915,8 @@ public class QuestRoutePlugin extends Plugin
 			return null;
 		}
 		return SkillPlan.of(questGraph, account,
-			new QuestClassifier(questGraph, account), skill, targetLevel, config.xpBuffer());
+			new QuestClassifier(questGraph, account), skill, targetLevel, config.xpBuffer(),
+			new HashSet<>(routeOrder));
 	}
 
 	/**

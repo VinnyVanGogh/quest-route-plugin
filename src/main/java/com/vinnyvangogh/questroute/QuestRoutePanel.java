@@ -943,8 +943,11 @@ class QuestRoutePanel extends PluginPanel
 
 		Object chosen = skillChoice.getSelectedItem();
 		Skill chosenSkill = chosen == null ? null : skillByName(chosen.toString());
+		LocalProfile curProfile = profile();
 		Object skillSignature = Arrays.asList(stats, chosen, chosenSkill == null ? -1 : xp.get(chosenSkill),
-			rules, verdicts == null ? null : verdicts.signature());
+			rules, verdicts == null ? null : verdicts.signature(),
+			nextQuest == null ? null : nextQuest.route(), curProfile == null ? null : curProfile.route());
+		lastNextQuest = nextQuest;
 		if (!Objects.equals(skillSignature, lastSkillSignature))
 		{
 			lastSkillSignature = skillSignature;
@@ -1307,7 +1310,8 @@ class QuestRoutePanel extends PluginPanel
 					body.add(muted("... and " + (flagged.size() - GROUP_LIST_LIMIT) + " more."));
 					break;
 				}
-				body.add(row(flag.quest().name(), PROGRESS_ERROR_COLOR));
+				JLabel r = questRowLabel(flag.quest().name(), flag.quest().name(), PROGRESS_ERROR_COLOR, true);
+				body.add(r);
 				for (GroupPlan.MemberBreach breach : flag.breaches())
 				{
 					body.add(row("  " + breach.describe(), LIGHT_GRAY_COLOR));
@@ -1341,7 +1345,8 @@ class QuestRoutePanel extends PluginPanel
 					body.add(muted("... and " + (partial.size() - GROUP_LIST_LIMIT) + " more."));
 					break;
 				}
-				JLabel quest = row(entry.quest().name() + " — needs " + String.join(", ", entry.stillNeed()));
+				JLabel quest = questRowLabel(entry.quest().name(),
+					entry.quest().name() + " - needs " + String.join(", ", entry.stillNeed()), LIGHT_GRAY_COLOR, true);
 				quest.setToolTipText("Done by " + String.join(", ", entry.doneBy())
 					+ "; still needed by " + String.join(", ", entry.stillNeed()));
 				body.add(quest);
@@ -1359,7 +1364,7 @@ class QuestRoutePanel extends PluginPanel
 				body.add(muted("... and " + (quests.size() - GROUP_LIST_LIMIT) + " more."));
 				break;
 			}
-			body.add(row(quest.name()));
+			body.add(questRowLabel(quest.name(), quest.name(), LIGHT_GRAY_COLOR, true));
 		}
 	}
 
@@ -2451,7 +2456,8 @@ class QuestRoutePanel extends PluginPanel
 
 			for (QuestItems.Pickup pickup : items.pickups())
 			{
-				JLabel row = small(pickup.itemName() + " — in " + pickup.questName(), LIGHT_GRAY_COLOR);
+				JLabel row = small(pickup.itemName() + " - in " + pickup.questName(), LIGHT_GRAY_COLOR);
+				attachQuestMenu(row, pickup.questName());
 				row.setToolTipText("You are partway through " + pickup.questName()
 					+ ", the wiki says this can be picked up during it, and "
 					+ pickup.alsoWantedBy() + " quest(s) on your list want it.");
@@ -2565,8 +2571,10 @@ class QuestRoutePanel extends PluginPanel
 			}
 			first = false;
 
-			panel.add(bold(needs.questName() + "  ·  " + needs.have() + "/" + needs.needed(),
-				needs.ready() ? PROGRESS_COMPLETE_COLOR : BRAND_ORANGE));
+			JLabel questHdr = bold(needs.questName() + "  |  " + needs.have() + "/" + needs.needed(),
+				needs.ready() ? PROGRESS_COMPLETE_COLOR : BRAND_ORANGE);
+			attachQuestMenu(questHdr, needs.questName());
+			panel.add(questHdr);
 
 			JPanel grid = grid();
 			for (QuestItems.Line line : shownLines)
@@ -3171,6 +3179,7 @@ class QuestRoutePanel extends PluginPanel
 			case NEXT:
 				JLabel value = tinted(wrap(next.questName()), Color.WHITE);
 				value.setFont(BOLD);
+				attachQuestMenu(value, next.questName());
 				panel.add(value);
 				break;
 			default:
@@ -3258,7 +3267,9 @@ class QuestRoutePanel extends PluginPanel
 				color = LIGHT_GRAY_COLOR;
 			}
 
-			panel.add(small(prefix + step.questName(), color));
+			JLabel stepRow = small(prefix + step.questName(), color);
+			attachQuestMenu(stepRow, step.questName());
+			panel.add(stepRow);
 		}
 
 		return panel;
@@ -3296,10 +3307,10 @@ class QuestRoutePanel extends PluginPanel
 		for (RouteWork.Outstanding entry : outstanding)
 		{
 			JLabel row = small(outstandingPrefix(entry) + entry.questName(), LIGHT_GRAY_COLOR);
-			// Null when there is nothing to say, so a row never trails an
-			// empty tooltip around -- see blockerTooltip.
+			attachQuestMenu(row, entry.questName());
 			row.setToolTipText(blockerTooltip(entry.questName(), entry.blockers()));
 			panel.add(row);
+			addUnlockPath(panel, entry.questName(), entry.blockers(), false, false);
 		}
 
 		return panel;
@@ -3463,6 +3474,7 @@ class QuestRoutePanel extends PluginPanel
 
 		String needle = filter == null ? "" : filter.trim().toLowerCase();
 		boolean filtering = !needle.isEmpty();
+		panel.add(note("Covers all quests, not just your plan.", MEDIUM_GRAY_COLOR));
 		panel.add(note(verdicts.count(QuestStatus.COMPLETE) + " done", LIGHT_GRAY_COLOR));
 		LocalProfile marks = profile();
 		boolean hideBlocked = marks != null && marks.hideBlocked();
@@ -3521,13 +3533,13 @@ class QuestRoutePanel extends PluginPanel
 			String count = filtering
 				? shown.size() + " of " + verdicts.count(status)
 				: String.valueOf(verdicts.count(status));
-			questGroup(panel, QuestVerdicts.label(status) + "  ·  " + count, statusColor(status), shown, marks, verdicts);
+			questGroup(panel, QuestVerdicts.label(status) + "  |  " + count, statusColor(status), shown, marks, verdicts, status);
 		}
 		if (!refused.isEmpty() && !hideBlocked)
 		{
 			matched += refused.size();
-			questGroup(panel, QuestVerdicts.label(QuestStatus.REFUSED) + "  ·  " + refused.size(),
-				PROGRESS_ERROR_COLOR, refused, marks, verdicts);
+			questGroup(panel, QuestVerdicts.label(QuestStatus.REFUSED) + "  |  " + refused.size(),
+				PROGRESS_ERROR_COLOR, refused, marks, verdicts, QuestStatus.REFUSED);
 		}
 
 		if ((filtering || statusFilter != null) && matched == 0)
@@ -3545,62 +3557,155 @@ class QuestRoutePanel extends PluginPanel
 	 * not read. A pinned or deferred quest says so on its row.
 	 */
 	private void questGroup(JPanel panel, String heading, Color colour, List<QuestGraph.Quest> quests,
-		LocalProfile marks, QuestVerdicts verdicts)
+		LocalProfile marks, QuestVerdicts verdicts, QuestStatus status)
 	{
 		panel.add(gap(8));
 		panel.add(bold(heading, colour));
+		boolean tagPlan = status != QuestStatus.COMPLETE;
 		for (QuestGraph.Quest quest : quests)
 		{
 			String suffix = marks == null ? ""
 				: marks.has(LocalProfile.Mark.PINNED, quest.name()) ? "  (pinned first)"
 				: marks.has(LocalProfile.Mark.DEFERRED, quest.name()) ? "  (later)" : "";
-			JLabel row = small(quest.name() + suffix, LIGHT_GRAY_COLOR);
-			if (marks != null)
-			{
-				row.addMouseListener(new MouseAdapter()
-				{
-					@Override
-					public void mousePressed(MouseEvent e)
-					{
-						mouseReleased(e);
-					}
-
-					@Override
-					public void mouseReleased(MouseEvent e)
-					{
-						if (e.isPopupTrigger())
-						{
-							questMenu(quest.name()).show(row, e.getX(), e.getY());
-						}
-					}
-				});
-			}
+			JLabel row = questRowLabel(quest.name(), quest.name() + suffix, LIGHT_GRAY_COLOR, tagPlan);
 			panel.add(row);
-			// Which skills are short, by how much, and what boosts them.
-			String detail = verdicts.detail(quest);
-			if (!detail.isEmpty())
+			QuestBlockers qb = verdicts.blockers(quest);
+			if (qb != null && !qb.isEmpty())
 			{
-				panel.add(note("Short: " + detail, LIGHT_GRAY_COLOR));
-				row.setToolTipText("<html>" + quest.name() + "<br>" + detail.replace(", ", "<br>") + "</html>");
+				row.setToolTipText(blockerTooltip(quest.name(), qb));
+				addUnlockPath(panel, quest.name(), qb, false, status.permanent());
+			}
+			else
+			{
+				String detail = verdicts.detail(quest);
+				if (!detail.isEmpty())
+				{
+					panel.add(note("Short: " + detail, LIGHT_GRAY_COLOR));
+					row.setToolTipText("<html>" + escape(quest.name()) + "<br>" + escape(detail).replace(", ", "<br>") + "</html>");
+				}
 			}
 		}
 	}
 
-	/** Right-click on a quest: the web app's own per-quest choices, each a toggle. */
-	private JPopupMenu questMenu(String quest)
+	private boolean hasPlan()
+	{
+		if (lastNextQuest != null && !lastNextQuest.route().isEmpty())
+		{
+			return true;
+		}
+		LocalProfile p = profile();
+		return p != null && !p.route().isEmpty();
+	}
+
+	private boolean isInPlan(String quest)
+	{
+		if (quest == null)
+		{
+			return false;
+		}
+		if (lastNextQuest != null && !lastNextQuest.route().isEmpty())
+		{
+			for (NextQuestStatus.Step step : lastNextQuest.route())
+			{
+				if (quest.equals(step.questName()))
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+		LocalProfile p = profile();
+		return p != null && p.route().contains(quest);
+	}
+
+	private JLabel questRowLabel(String quest, String displayText, Color color, boolean tagNotInPlan)
+	{
+		boolean outside = tagNotInPlan && hasPlan() && !isInPlan(quest);
+		JLabel row;
+		if (outside)
+		{
+			row = tinted("<html><body style='width:190px'>" + escape(displayText)
+				+ " <span style='color:#777777'>not in plan</span></body></html>", color);
+			row.setFont(SMALL);
+			row.setToolTipText(displayText + " (not in plan)");
+		}
+		else
+		{
+			row = small(displayText, color);
+		}
+		attachQuestMenu(row, quest);
+		return row;
+	}
+
+	/** Attaches the standard right-click quest menu to any row naming a quest. */
+	void attachQuestMenu(JComponent row, String quest)
+	{
+		if (row == null || quest == null || quest.isEmpty())
+		{
+			return;
+		}
+		row.putClientProperty("questMenu.quest", quest);
+		row.addMouseListener(new MouseAdapter()
+		{
+			@Override
+			public void mousePressed(MouseEvent e)
+			{
+				mouseReleased(e);
+			}
+
+			@Override
+			public void mouseReleased(MouseEvent e)
+			{
+				if (e.isPopupTrigger() && onQuestMark != null && profile() != null)
+				{
+					questMenu(quest).show(row, e.getX(), e.getY());
+				}
+			}
+		});
+	}
+
+	JPopupMenu questMenu(String quest)
 	{
 		JPopupMenu menu = new JPopupMenu();
 		markItem(menu, quest, LocalProfile.Mark.PINNED, "Pin to the front of the route", "Unpin");
 		markItem(menu, quest, LocalProfile.Mark.DEFERRED, "Do it later", "Do it in order again");
 		markItem(menu, quest, LocalProfile.Mark.REFUSED, "Refuse: never do this quest", "Stop refusing it");
+		boolean in = isInPlan(quest);
+		JMenuItem planItem = new JMenuItem(in ? "Remove from plan" : "Add to plan");
+		planItem.addActionListener(e ->
+		{
+			if (onQuestMark != null)
+			{
+				onQuestMark.accept(quest, in ? LocalProfile.Mark.PLAN_REMOVE : LocalProfile.Mark.PLAN_ADD);
+			}
+		});
+		menu.add(planItem);
 		return menu;
+	}
+
+	private void pickRoute(List<String> quests)
+	{
+		if (onQuestMark == null || quests == null)
+		{
+			return;
+		}
+		for (String q : quests)
+		{
+			onQuestMark.accept(q, LocalProfile.Mark.PLAN_ADD);
+		}
 	}
 
 	private void markItem(JPopupMenu menu, String quest, LocalProfile.Mark mark, String on, String off)
 	{
 		LocalProfile marks = profile();
 		JMenuItem item = new JMenuItem(marks != null && marks.has(mark, quest) ? off : on);
-		item.addActionListener(e -> onQuestMark.accept(quest, mark));
+		item.addActionListener(e ->
+		{
+			if (onQuestMark != null)
+			{
+				onQuestMark.accept(quest, mark);
+			}
+		});
 		menu.add(item);
 	}
 
@@ -4168,18 +4273,84 @@ class QuestRoutePanel extends PluginPanel
 
 		if (plan.lostXp() > 0)
 		{
-			// The one number only this plugin can produce, and the reason the
-			// training figure above is bigger than a skill guide would say.
 			panel.add(gap(6));
 			panel.add(note(XpTable.format(plan.lostXp()) + " is off the table for this build, across "
 				+ plan.lost().size() + " quest(s).", PROGRESS_ERROR_COLOR));
 		}
 
-		band(panel, "READY NOW", plan.ready(), PROGRESS_COMPLETE_COLOR);
-		band(panel, "AFTER MORE WORK", plan.later(), BRAND_ORANGE);
-		band(panel, "OFF THE TABLE", plan.lost(), PROGRESS_ERROR_COLOR);
+		addRoutesBlock(panel, plan);
+
+		panel.add(gap(10));
+		panel.add(heading("Best quests for " + plan.targetLevel() + " " + plan.skill()));
+		addPlanGroup(panel, "IN YOUR PLAN", Color.WHITE, plan, true);
+		addPlanGroup(panel, "OTHER QUESTS THAT GIVE " + plan.skill().toUpperCase(Locale.ROOT) + " XP",
+			LIGHT_GRAY_COLOR, plan, false);
 
 		return panel;
+	}
+
+	private void addPlanGroup(JPanel panel, String title, Color color, SkillPlan plan, boolean inPlan)
+	{
+		List<SkillPlan.Entry> r = SkillPlan.filterByPlan(plan.ready(), inPlan);
+		List<SkillPlan.Entry> l = SkillPlan.filterByPlan(plan.later(), inPlan);
+		List<SkillPlan.Entry> o = SkillPlan.filterByPlan(plan.lost(), inPlan);
+		if (!inPlan && r.isEmpty() && l.isEmpty() && o.isEmpty())
+		{
+			return;
+		}
+		panel.add(gap(inPlan ? 6 : 10));
+		panel.add(bold(title, color));
+		if (r.isEmpty() && l.isEmpty() && o.isEmpty())
+		{
+			panel.add(muted("None on your plan yet."));
+			return;
+		}
+		band(panel, "READY NOW", r, PROGRESS_COMPLETE_COLOR, false, false, !inPlan);
+		band(panel, "AFTER MORE WORK", l, BRAND_ORANGE, true, false, !inPlan);
+		band(panel, "OFF THE TABLE", o, PROGRESS_ERROR_COLOR, true, true, !inPlan);
+	}
+
+	private void addRoutesBlock(JPanel panel, SkillPlan plan)
+	{
+		List<SkillPlan.RouteOption> routes = plan.routes();
+		if (routes.isEmpty())
+		{
+			return;
+		}
+		panel.add(gap(10));
+		panel.add(heading("Routes to " + plan.targetLevel() + " " + plan.skill()));
+		for (int i = 0; i < routes.size(); i++)
+		{
+			SkillPlan.RouteOption route = routes.get(i);
+			String label = "Route " + (char) ('A' + i);
+			JPanel card = column();
+			card.setBorder(BorderFactory.createCompoundBorder(
+				BorderFactory.createMatteBorder(0, 2, 0, 0,
+					route.withinCaps() ? BRAND_ORANGE : PROGRESS_ERROR_COLOR),
+				BorderFactory.createEmptyBorder(3, 6, 3, 2)));
+			card.add(note(route.summary(label), Color.WHITE));
+			List<Chip> chips = new ArrayList<>();
+			for (int q = 0; q < route.quests().size(); q++)
+			{
+				if (q > 0)
+				{
+					chips.add(new Chip(" -> ", null, MEDIUM_GRAY_COLOR, null));
+				}
+				String name = route.quests().get(q);
+				chips.add(new Chip(name, name, LIGHT_GRAY_COLOR, name));
+			}
+			chips.add(new Chip(" (+" + XpTable.format(route.xp()) + " XP)", null, PROGRESS_COMPLETE_COLOR, null));
+			addChipRows(card, chips, 0);
+			card.add(note(route.withinCaps() ? "Within build caps" : "Off the table: " + route.capReason(),
+				route.withinCaps() ? PROGRESS_COMPLETE_COLOR : PROGRESS_ERROR_COLOR));
+			JButton pick = button("Pick route", e -> pickRoute(route.quests()));
+			pick.setEnabled(route.withinCaps());
+			pick.setToolTipText("Add these quests to your plan in order.");
+			card.add(gap(2));
+			card.add(pick);
+			panel.add(gap(6));
+			panel.add(card);
+		}
 	}
 
 	private static void addSafeToTrainRow(JPanel summary, SkillPlan plan, SkillPlan.BudgetState b)
@@ -4233,74 +4404,217 @@ class QuestRoutePanel extends PluginPanel
 	/** How many quests one band lists before it says how many more there are. */
 	private static final int MAX_PLAN_ROWS = 8;
 
-	private void band(JPanel panel, String title, List<SkillPlan.Entry> entries, Color colour)
+	private void band(JPanel panel, String title, List<SkillPlan.Entry> entries, Color colour,
+		boolean showUnlock, boolean offTable, boolean tagNotInPlan)
 	{
 		if (entries.isEmpty())
 		{
 			return;
 		}
-		panel.add(gap(10));
-		panel.add(bold(title + "  ·  " + entries.size(), colour));
+		panel.add(gap(8));
+		panel.add(bold(title + "  |  " + entries.size(), colour));
 
-		JPanel rows = grid();
 		int shown = Math.min(entries.size(), MAX_PLAN_ROWS);
 		for (int i = 0; i < shown; i++)
 		{
 			SkillPlan.Entry entry = entries.get(i);
-			addRow(rows, entry.questName(), XpTable.format(Math.round(entry.xp())),
-				LIGHT_GRAY_COLOR, blockerTooltip(entry));
+			JPanel rowPanel = grid();
+			String tip = blockerTooltip(entry);
+			String label = tagNotInPlan && hasPlan()
+				? entry.questName() + " (not in plan)"
+				: entry.questName();
+			JLabel left = addRow(rowPanel, label, XpTable.format(Math.round(entry.xp())),
+				LIGHT_GRAY_COLOR, tip);
+			if (tagNotInPlan && hasPlan())
+			{
+				left.setText("<html><body style='width:120px'>" + escape(entry.questName())
+					+ " <span style='color:#777777'>not in plan</span></body></html>");
+			}
+			for (Component c : rowPanel.getComponents())
+			{
+				if (c instanceof JComponent)
+				{
+					attachQuestMenu((JComponent) c, entry.questName());
+				}
+			}
+			panel.add(rowPanel);
+			if (showUnlock)
+			{
+				addUnlockPath(panel, entry.questName(), entry.blockers(), true, offTable);
+			}
 		}
-		panel.add(rows);
 
 		int remaining = entries.size() - shown;
 		if (remaining > 0)
 		{
-			// The biggest payouts are listed; the tail is counted rather than
-			// dropped, so the totals above never look unaccounted for.
 			panel.add(muted("...and " + remaining + " more, worth "
 				+ XpTable.format(tail(entries, shown)) + "."));
 		}
 	}
 
-	/**
-	 * How much of a blocker chain one tooltip shows before counting the rest.
-	 *
-	 * While Guthix Sleeps on a fresh account is forty-one quests and eighteen
-	 * skills, which is a fifty-nine line tooltip -- taller than the client and
-	 * unreadable at any height. Both lists lead with what matters (deepest
-	 * prerequisite first, biggest shortfall first), so a cut tail is the least
-	 * useful part, and it is counted rather than dropped so the tooltip never
-	 * understates the work.
-	 */
-	private static final int MAX_TOOLTIP_QUESTS = 12;
+	private static final class Chip
+	{
+		final String text;
+		final String quest;
+		final Color color;
+		final String tip;
+
+		Chip(String text, String quest, Color color, String tip)
+		{
+			this.text = text;
+			this.quest = quest;
+			this.color = color;
+			this.tip = tip;
+		}
+	}
+
+	private void addUnlockPath(JPanel into, String questName, QuestBlockers blockers,
+		boolean showWorkCount, boolean offTable)
+	{
+		if (blockers == null || blockers.isEmpty())
+		{
+			return;
+		}
+		String tip = blockerTooltip(questName, blockers);
+		if (offTable && !blockers.offTableReason().isEmpty())
+		{
+			JLabel why = note("  Off the table: " + blockers.offTableReason(), PROGRESS_ERROR_COLOR);
+			why.setToolTipText(tip);
+			into.add(why);
+		}
+		if (showWorkCount && (!blockers.quests().isEmpty() || !blockers.skills().isEmpty()))
+		{
+			JLabel work = note("  <- " + blockers.workSummary(), MEDIUM_GRAY_COLOR);
+			work.setToolTipText(tip);
+			into.add(work);
+		}
+		List<Chip> chips = new ArrayList<>();
+		if (!blockers.quests().isEmpty())
+		{
+			chips.add(new Chip("<- ", null, MEDIUM_GRAY_COLOR, tip));
+			int undoneShown = 0;
+			int undoneTotal = 0;
+			int doneCount = 0;
+			for (QuestBlockers.Prereq p : blockers.directPrereqs())
+			{
+				if (p.done())
+				{
+					doneCount++;
+					continue;
+				}
+				undoneTotal++;
+				if (undoneShown < 3)
+				{
+					if (undoneShown > 0)
+					{
+						chips.add(new Chip(" | ", null, MEDIUM_GRAY_COLOR, tip));
+					}
+					String txt = p.blocker().isEmpty() ? p.name() : p.name() + " (" + p.blocker() + ")";
+					chips.add(new Chip(txt, p.name(),
+						p.offTable() ? PROGRESS_ERROR_COLOR : LIGHT_GRAY_COLOR, tip));
+					undoneShown++;
+				}
+			}
+			if (undoneTotal > undoneShown)
+			{
+				chips.add(new Chip(" +" + (undoneTotal - undoneShown) + " more", null, MEDIUM_GRAY_COLOR, tip));
+			}
+			if (doneCount == 1)
+			{
+				for (QuestBlockers.Prereq p : blockers.directPrereqs())
+				{
+					if (p.done())
+					{
+						chips.add(new Chip(" | ", null, MEDIUM_GRAY_COLOR, tip));
+						chips.add(new Chip(p.name() + " [done]", p.name(), PROGRESS_COMPLETE_COLOR.darker(), tip));
+					}
+				}
+			}
+			else if (doneCount > 1)
+			{
+				chips.add(new Chip(" +" + doneCount + " done", null, PROGRESS_COMPLETE_COLOR.darker(), tip));
+			}
+		}
+		List<String> tailParts = new ArrayList<>();
+		for (QuestBlockers.Gap g : blockers.skills())
+		{
+			tailParts.add(g.need() + " " + QuestBlockers.titleCase(g.skill()) + " (" + g.have() + ")");
+		}
+		if (blockers.hasQpGap())
+		{
+			tailParts.add(blockers.qpText());
+		}
+		if (!tailParts.isEmpty())
+		{
+			String prefix = chips.isEmpty() ? "<- " : " + ";
+			chips.add(new Chip(prefix + String.join(", ", tailParts), null, MEDIUM_GRAY_COLOR, tip));
+		}
+		if (!chips.isEmpty())
+		{
+			addChipRows(into, chips, 8);
+		}
+	}
+
+	/** Packs chips into left-aligned rows that wrap cleanly within a 225px sidebar. */
+	private void addChipRows(JPanel into, List<Chip> chips, int leftIndent)
+	{
+		final int maxChars = 30;
+		JPanel line = null;
+		int chars = 0;
+		for (Chip chip : chips)
+		{
+			int len = chip.text.length();
+			if (line == null || (chars > 0 && chars + len > maxChars))
+			{
+				line = chipLine(into, leftIndent);
+				chars = 0;
+			}
+			JLabel lbl = chipLabel(chip, len > maxChars, leftIndent);
+			line.add(lbl);
+			chars = len > maxChars ? 0 : chars + len;
+			if (len > maxChars)
+			{
+				line = null;
+			}
+		}
+	}
+
+	private static JPanel chipLine(JPanel into, int leftIndent)
+	{
+		JPanel line = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+		line.setOpaque(false);
+		line.setAlignmentX(LEFT_ALIGNMENT);
+		if (leftIndent > 0)
+		{
+			line.setBorder(BorderFactory.createEmptyBorder(0, leftIndent, 0, 0));
+		}
+		into.add(line);
+		return line;
+	}
+
+	private JLabel chipLabel(Chip chip, boolean wrapped, int leftIndent)
+	{
+		JLabel lbl = tinted(wrapped ? wrapTo(chip.text, 185 - leftIndent) : chip.text, chip.color);
+		lbl.setFont(SMALL);
+		if (chip.tip != null)
+		{
+			lbl.setToolTipText(chip.tip);
+		}
+		if (chip.quest != null)
+		{
+			attachQuestMenu(lbl, chip.quest);
+		}
+		return lbl;
+	}
+
 	private static final int MAX_TOOLTIP_SKILLS = 8;
 
-	/**
-	 * Spells out what "after more work" actually means for one quest.
-	 *
-	 * <p>The label names a category; this names the work. Everything in the
-	 * chain, not just the immediate blocker -- a quest behind one quest that
-	 * is itself behind three is not one quest away, and saying so would send
-	 * someone off to start something they cannot finish.
-	 *
-	 * <p>Null when there is nothing to say, so ready quests get no empty
-	 * tooltip following the pointer around.
-	 */
 	private static String blockerTooltip(SkillPlan.Entry entry)
 	{
 		return blockerTooltip(entry.questName(), entry.blockers());
 	}
 
-	/**
-	 * The same tooltip for anything that knows a quest's name and what stands
-	 * in its way, whether or not it came from a skill plan.
-	 *
-	 * <p>Split out for the route's own outstanding list, which has both and
-	 * has no experience figure to carry -- passing a zero through
-	 * SkillPlan.Entry to reuse this would have put "0 xp" into the model to
-	 * satisfy a signature.
-	 */
-	private static String blockerTooltip(String questName, QuestBlockers blockers)
+	static String blockerTooltip(String questName, QuestBlockers blockers)
 	{
 		if (blockers == null || blockers.isEmpty())
 		{
@@ -4310,19 +4624,19 @@ class QuestRoutePanel extends PluginPanel
 		StringBuilder text = new StringBuilder("<html><body style='width:230px'>");
 		text.append("<b>").append(escape(questName)).append("</b>");
 
-		List<String> questsFirst = blockers.quests();
-		if (!questsFirst.isEmpty())
+		if (!blockers.offTableReason().isEmpty())
 		{
-			text.append("<br><br>Do these first, in order:");
-			int shown = Math.min(questsFirst.size(), MAX_TOOLTIP_QUESTS);
-			for (int i = 0; i < shown; i++)
+			text.append("<br><span style='color:#ff6666'>Off the table: ")
+				.append(escape(blockers.offTableReason())).append("</span>");
+		}
+
+		List<String> tree = blockers.treeLines();
+		if (!tree.isEmpty())
+		{
+			text.append("<br><br>Prerequisite chain:");
+			for (String line : tree)
 			{
-				text.append("<br>&nbsp;&nbsp;").append(escape(questsFirst.get(i)));
-			}
-			if (questsFirst.size() > shown)
-			{
-				text.append("<br>&nbsp;&nbsp;...and ")
-					.append(questsFirst.size() - shown).append(" more");
+				text.append("<br>").append(escape(line).replace("  ", "&nbsp;&nbsp;"));
 			}
 		}
 
@@ -4343,6 +4657,11 @@ class QuestRoutePanel extends PluginPanel
 				text.append("<br>&nbsp;&nbsp;...and ")
 					.append(gaps.size() - shown).append(" more");
 			}
+		}
+
+		if (blockers.hasQpGap())
+		{
+			text.append("<br><br>Quest points: ").append(escape(blockers.qpText()));
 		}
 
 		return text.append("</body></html>").toString();

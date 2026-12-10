@@ -1,7 +1,11 @@
 package com.vinnyvangogh.questroute;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.Accessors;
@@ -45,7 +49,6 @@ class SkillPlan
 
 	static final long AMBER_FLOOR_XP = 5_000L;
 
-	/** One quest's contribution to a skill. */
 	@Getter(AccessLevel.PACKAGE)
 	@Accessors(fluent = true)
 	static class Entry
@@ -53,20 +56,91 @@ class SkillPlan
 		private final String questName;
 		private final double xp;
 		private final QuestStatus status;
-		/**
-		 * What stands between the account and this quest, or null when
-		 * nothing does. Computed only for quests that are actually blocked: a
-		 * ready quest has no blockers by definition, and walking its tree to
-		 * prove that would be work done to produce an empty list.
-		 */
 		private final QuestBlockers blockers;
+		private final boolean inPlan;
 
 		Entry(String questName, double xp, QuestStatus status, QuestBlockers blockers)
+		{
+			this(questName, xp, status, blockers, false);
+		}
+
+		Entry(String questName, double xp, QuestStatus status, QuestBlockers blockers, boolean inPlan)
 		{
 			this.questName = questName;
 			this.xp = xp;
 			this.status = status;
 			this.blockers = blockers;
+			this.inPlan = inPlan;
+		}
+
+		int workCount()
+		{
+			return blockers == null ? 0 : blockers.workCount();
+		}
+	}
+
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	static class RouteOption
+	{
+		private final List<String> quests;
+		private final long xp;
+		private final List<String> unlockQuests;
+		private final List<QuestBlockers.Gap> unlockSkills;
+		private final int qpNeeded;
+		private final int qpHave;
+		private final long xpToTrain;
+		private final boolean withinCaps;
+		private final String capReason;
+
+		RouteOption(List<String> quests, long xp, List<String> unlockQuests,
+			List<QuestBlockers.Gap> unlockSkills, int qpNeeded, int qpHave,
+			long xpToTrain, boolean withinCaps, String capReason)
+		{
+			this.quests = Collections.unmodifiableList(quests);
+			this.xp = xp;
+			this.unlockQuests = Collections.unmodifiableList(unlockQuests);
+			this.unlockSkills = Collections.unmodifiableList(unlockSkills);
+			this.qpNeeded = qpNeeded;
+			this.qpHave = qpHave;
+			this.xpToTrain = xpToTrain;
+			this.withinCaps = withinCaps;
+			this.capReason = capReason == null ? "" : capReason;
+		}
+
+		int unlockSteps()
+		{
+			return unlockQuests.size() + unlockSkills.size() + (qpNeeded > 0 ? 1 : 0);
+		}
+
+		String needsSummary()
+		{
+			List<String> parts = new ArrayList<>();
+			if (!unlockQuests.isEmpty())
+			{
+				parts.add(unlockQuests.size() + (unlockQuests.size() == 1 ? " more quest" : " more quests"));
+			}
+			for (int i = 0; i < Math.min(2, unlockSkills.size()); i++)
+			{
+				QuestBlockers.Gap g = unlockSkills.get(i);
+				parts.add(g.need() + " " + QuestBlockers.titleCase(g.skill()));
+			}
+			if (unlockSkills.size() > 2)
+			{
+				parts.add("+" + (unlockSkills.size() - 2) + " skills");
+			}
+			if (qpNeeded > 0)
+			{
+				parts.add(qpNeeded + " QP (you " + qpHave + ")");
+			}
+			return parts.isEmpty() ? "nothing to unlock" : "needs " + String.join(" + ", parts);
+		}
+
+		String summary(String label)
+		{
+			String qCount = quests.size() + (quests.size() == 1 ? " quest" : " quests");
+			String train = xpToTrain == 0L ? "0 to train" : XpTable.format(xpToTrain) + " to train";
+			return label + ": " + qCount + " | " + needsSummary() + " | " + train;
 		}
 	}
 
@@ -79,6 +153,8 @@ class SkillPlan
 	private final List<Entry> ready = new ArrayList<>();
 	private final List<Entry> later = new ArrayList<>();
 	private final List<Entry> lost = new ArrayList<>();
+	private List<RouteOption> routes = Collections.emptyList();
+	private boolean hasPlan;
 
 	private int cappedAt = -1;
 	private String lock;
@@ -106,14 +182,22 @@ class SkillPlan
 	static SkillPlan of(QuestGraph graph, PlayerState account, QuestClassifier classifier,
 		String skill, int targetLevel)
 	{
-		return of(graph, account, classifier, skill, targetLevel, BuildRule.DEFAULT_XP_BUFFER);
+		return of(graph, account, classifier, skill, targetLevel, BuildRule.DEFAULT_XP_BUFFER, null);
 	}
 
 	static SkillPlan of(QuestGraph graph, PlayerState account, QuestClassifier classifier,
 		String skill, int targetLevel, int xpBuffer)
 	{
+		return of(graph, account, classifier, skill, targetLevel, xpBuffer, null);
+	}
+
+	static SkillPlan of(QuestGraph graph, PlayerState account, QuestClassifier classifier,
+		String skill, int targetLevel, int xpBuffer, Set<String> planQuests)
+	{
 		long currentXp = account.experienceIn(skill);
 		SkillPlan plan = new SkillPlan(skill, account.levelIn(skill), currentXp, targetLevel);
+		plan.hasPlan = planQuests != null && !planQuests.isEmpty();
+		Set<String> inPlanSet = planQuests == null ? Collections.emptySet() : new HashSet<>(planQuests);
 		BuildRule rule = account.ruleFor(skill);
 		plan.cappedAt = capFor(rule);
 		plan.hardCap = rule != null && BuildRule.HARD_CAP.equals(rule.type()) && rule.hasValue();
@@ -140,15 +224,12 @@ class SkillPlan
 			QuestStatus status = classifier.classify(quest);
 			if (status == QuestStatus.COMPLETE)
 			{
-				// Already counted in currentXp.
 				continue;
 			}
 
 			boolean ready = status == QuestStatus.ELIGIBLE || status == QuestStatus.BOOSTABLE;
-			QuestBlockers blockers = ready
-				? null
-				: QuestBlockers.of(graph, account, quest);
-			Entry entry = new Entry(quest.name(), xp, status, blockers);
+			QuestBlockers blockers = ready ? null : QuestBlockers.of(graph, account, quest, classifier);
+			Entry entry = new Entry(quest.name(), xp, status, blockers, inPlanSet.contains(quest.name()));
 			if (status.permanent())
 			{
 				plan.lost.add(entry);
@@ -163,12 +244,26 @@ class SkillPlan
 			}
 		}
 
-		// Biggest payout first in every band. A list of forty quests ordered
-		// by name buries the two that would move the needle.
+		Comparator<Entry> workThenXp = Comparator.comparingInt(Entry::workCount)
+			.thenComparing((a, b) -> Double.compare(b.xp, a.xp));
 		plan.ready.sort((a, b) -> Double.compare(b.xp, a.xp));
-		plan.later.sort((a, b) -> Double.compare(b.xp, a.xp));
-		plan.lost.sort((a, b) -> Double.compare(b.xp, a.xp));
+		plan.later.sort(workThenXp);
+		plan.lost.sort(workThenXp);
+		plan.routes = SkillRoutes.compute(graph, account, classifier, skill, targetLevel);
 		return plan;
+	}
+
+	static List<Entry> filterByPlan(List<Entry> entries, boolean wantInPlan)
+	{
+		List<Entry> out = new ArrayList<>();
+		for (Entry e : entries)
+		{
+			if (e.inPlan() == wantInPlan)
+			{
+				out.add(e);
+			}
+		}
+		return out;
 	}
 
 	/**

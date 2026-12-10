@@ -149,6 +149,11 @@ class QuestClassifier
 			}
 		}
 
+		if (lacksQuestPoints(quest))
+		{
+			anyMissing = true;
+		}
+
 		SkillGaps gaps = skillGaps(quest);
 
 		// Precedence matters and matches the Go original: a quest short on
@@ -177,6 +182,12 @@ class QuestClassifier
 	 * The rules themselves live in {@link BuildBreaches}, which the Group tab
 	 * also reads for its reasons, so the two cannot disagree.
 	 */
+	private boolean lacksQuestPoints(QuestGraph.Quest quest)
+	{
+		return quest.questPoints() > 0 && account.questPoints() >= 0
+			&& account.questPoints() < quest.questPoints();
+	}
+
 	private boolean blocksBuild(QuestGraph.Quest quest)
 	{
 		return !BuildBreaches.of(quest, account).isEmpty();

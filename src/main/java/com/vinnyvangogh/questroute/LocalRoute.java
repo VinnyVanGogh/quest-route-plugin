@@ -67,26 +67,37 @@ final class LocalRoute
 		{
 			everything.put(quest.id(), quest);
 		}
-		List<QuestGraph.Quest> pending = candidates(graph, account, precomputedVerdicts, types, profile);
-		Map<Long, Integer> pinBands = pinBands(pending, everything, account, profile);
+		List<QuestGraph.Quest> pending = candidates(graph, account, precomputedVerdicts, types, profile, everything);
+		Map<Long, Integer> pinBands = orderBands(pending, everything, account, profile == null ? null : profile.pinned());
+		Map<Long, Integer> planBands = orderBands(pending, everything, account, profile == null ? null : profile.planned());
 		Set<Long> placed = new HashSet<>();
 		List<String> route = new ArrayList<>();
 
 		// Whatever is never placed has a prerequisite that is neither done
 		// nor routable (skill-blocked, another type, forbidden, refused). It
 		// is left off.
-		while (placeNext(pending, everything, placed, route, account, profile, pinBands))
+		while (placeNext(pending, everything, placed, route, account, profile, pinBands, planBands))
 		{
 			// one quest per pass
 		}
 		return route;
 	}
 
-	/** Routable quests of the chosen types, alphabetical so ties break the same way every time. */
+	/** Routable quests of the chosen types plus explicitly planned quests, alphabetical for tie-breaking. */
 	private static List<QuestGraph.Quest> candidates(QuestGraph graph, PlayerState account,
-		QuestVerdicts precomputedVerdicts, Set<LocalProfile.QuestType> types, LocalProfile profile)
+		QuestVerdicts precomputedVerdicts, Set<LocalProfile.QuestType> types, LocalProfile profile,
+		Map<Long, QuestGraph.Quest> everything)
 	{
 		QuestVerdicts verdicts = precomputedVerdicts != null ? precomputedVerdicts : QuestVerdicts.of(graph, account);
+		Map<Long, QuestStatus> statusById = new HashMap<>();
+		for (QuestStatus status : QuestStatus.values())
+		{
+			for (QuestGraph.Quest q : verdicts.quests(status))
+			{
+				statusById.put(q.id(), status);
+			}
+		}
+		Set<Long> added = new HashSet<>();
 		List<QuestGraph.Quest> found = new ArrayList<>();
 		for (QuestStatus status : QuestStatus.values())
 		{
@@ -94,11 +105,21 @@ final class LocalRoute
 			{
 				for (QuestGraph.Quest quest : verdicts.quests(status))
 				{
-					if (types.contains(typeOf(quest))
-						&& (profile == null || !profile.has(LocalProfile.Mark.REFUSED, quest.name())))
+					if (types.contains(typeOf(quest)) && !excluded(profile, quest.name()) && added.add(quest.id()))
 					{
 						found.add(quest);
 					}
+				}
+			}
+		}
+		if (profile != null && !profile.planned().isEmpty())
+		{
+			for (String name : profile.planned())
+			{
+				QuestGraph.Quest quest = graph.byName(name);
+				if (quest != null)
+				{
+					addPlannedChain(quest, everything, statusById, account, profile, added, found, new HashSet<>());
 				}
 			}
 		}
@@ -106,12 +127,43 @@ final class LocalRoute
 		return found;
 	}
 
-	/** Effective pin band for each routable pinned quest and its unmet prerequisites; earliest pin wins. */
-	private static Map<Long, Integer> pinBands(List<QuestGraph.Quest> pending,
-		Map<Long, QuestGraph.Quest> everything, PlayerState account, LocalProfile profile)
+	private static boolean excluded(LocalProfile profile, String quest)
+	{
+		return profile != null && (profile.has(LocalProfile.Mark.REFUSED, quest)
+			|| profile.has(LocalProfile.Mark.PLAN_REMOVE, quest));
+	}
+
+	private static void addPlannedChain(QuestGraph.Quest quest, Map<Long, QuestGraph.Quest> everything,
+		Map<Long, QuestStatus> statusById, PlayerState account, LocalProfile profile,
+		Set<Long> added, List<QuestGraph.Quest> found, Set<Long> visiting)
+	{
+		QuestStatus st = statusById.get(quest.id());
+		if (st == null || st == QuestStatus.COMPLETE || st.permanent()
+			|| profile.has(LocalProfile.Mark.REFUSED, quest.name()) || !visiting.add(quest.id()))
+		{
+			return;
+		}
+		for (long preId : quest.prerequisites())
+		{
+			QuestGraph.Quest pre = everything.get(preId);
+			if (pre != null && !account.isComplete(pre.name())
+				&& (!quest.requiresStartedOnly(preId) || !account.hasStarted(pre.name())))
+			{
+				addPlannedChain(pre, everything, statusById, account, profile, added, found, visiting);
+			}
+		}
+		if (added.add(quest.id()))
+		{
+			found.add(quest);
+		}
+	}
+
+	/** Effective order band for each listed quest and its unmet prerequisites; earliest index wins. */
+	private static Map<Long, Integer> orderBands(List<QuestGraph.Quest> pending,
+		Map<Long, QuestGraph.Quest> everything, PlayerState account, List<String> ordered)
 	{
 		Map<Long, Integer> bands = new HashMap<>();
-		if (profile == null || profile.pinned().isEmpty())
+		if (ordered == null || ordered.isEmpty())
 		{
 			return bands;
 		}
@@ -122,10 +174,9 @@ final class LocalRoute
 			routable.add(q.id());
 			byName.put(q.name(), q);
 		}
-		List<String> pinned = profile.pinned();
-		for (int i = 0; i < pinned.size(); i++)
+		for (int i = 0; i < ordered.size(); i++)
 		{
-			QuestGraph.Quest target = byName.get(pinned.get(i));
+			QuestGraph.Quest target = byName.get(ordered.get(i));
 			Set<Long> chain = new HashSet<>();
 			if (target != null && collectChain(target, everything, routable, account, chain, new HashSet<>()))
 			{
@@ -167,12 +218,21 @@ final class LocalRoute
 		return true;
 	}
 
-	/** Pinned (and their unmet prerequisites) first in pin order, deferred last, everything else between; the index keeps it alphabetical within a band. */
-	private static long rank(LocalProfile profile, QuestGraph.Quest quest, int index, Map<Long, Integer> pinBands)
+	/** Pinned first, explicitly planned next in order, regular between, deferred last. */
+	private static long rank(LocalProfile profile, QuestGraph.Quest quest, int index,
+		Map<Long, Integer> pinBands, Map<Long, Integer> planBands)
 	{
 		Integer pin = pinBands.get(quest.id());
-		long band = pin != null ? pin
-			: profile != null && profile.has(LocalProfile.Mark.DEFERRED, quest.name()) ? 2_000_000L : 1_000_000L;
+		if (pin != null)
+		{
+			return (long) pin * 1000 + index;
+		}
+		Integer plan = planBands.get(quest.id());
+		if (plan != null)
+		{
+			return (1_000_000L + plan) * 1000 + index;
+		}
+		long band = profile != null && profile.has(LocalProfile.Mark.DEFERRED, quest.name()) ? 3_000_000L : 2_000_000L;
 		return band * 1000 + index;
 	}
 
@@ -183,14 +243,15 @@ final class LocalRoute
 
 	/** Moves the best-ranked quest whose prerequisites are all met onto the route; false when none can. */
 	private static boolean placeNext(List<QuestGraph.Quest> pending, Map<Long, QuestGraph.Quest> everything,
-		Set<Long> placed, List<String> route, PlayerState account, LocalProfile profile, Map<Long, Integer> pinBands)
+		Set<Long> placed, List<String> route, PlayerState account, LocalProfile profile,
+		Map<Long, Integer> pinBands, Map<Long, Integer> planBands)
 	{
 		int best = -1;
 		long bestRank = Long.MAX_VALUE;
 		for (int i = 0; i < pending.size(); i++)
 		{
 			QuestGraph.Quest quest = pending.get(i);
-			long rank = rank(profile, quest, i, pinBands);
+			long rank = rank(profile, quest, i, pinBands, planBands);
 			if (rank < bestRank && prerequisitesMet(quest, everything, placed, account))
 			{
 				best = i;
@@ -217,7 +278,10 @@ final class LocalRoute
 			{
 				return false;
 			}
-			if (!placed.contains(id) && !account.isComplete(prerequisite.name()))
+			boolean done = quest.requiresStartedOnly(id)
+				? account.hasStarted(prerequisite.name())
+				: account.isComplete(prerequisite.name());
+			if (!placed.contains(id) && !done)
 			{
 				return false;
 			}
