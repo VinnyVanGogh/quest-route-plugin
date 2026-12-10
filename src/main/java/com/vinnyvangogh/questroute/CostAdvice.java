@@ -7,14 +7,15 @@ import java.util.Map;
 import net.runelite.api.Skill;
 
 /**
- * Rule-aware ordering for "cost of the next combat level".
+ * Rule-aware filtering and ordering for "cost of the next combat level".
  *
  * <p>The raw cheapest step is often one a build rule forbids: Defence 3 (+2)
- * is the cheapest way up for a 1 Defence pure, and it is also exactly what a
- * "no xp in Defence" rule exists to stop. Advice that leads with it is advice
- * to end the build, so a step a blocking rule forbids is kept in the list --
- * hiding it would pretend the level cannot be bought -- but sorted after every
- * allowed step and flagged with the rule that forbids it.
+ * is the cheapest way up for a 1 Defence pure, and Attack 67 (+2) is offered
+ * even when Attack is capped at 65. Steps forbidden by a blocking rule
+ * (NO_XP, at or past a HARD_CAP, or crossing its safe XP limit) are omitted so
+ * the overlay and sidebar only offer skills that can legally take the next
+ * combat level. When no allowed skill remains, callers render a single-line
+ * notice.
  */
 final class CostAdvice
 {
@@ -22,35 +23,33 @@ final class CostAdvice
 	{
 	}
 
-	/** One candidate step: raise {@code skill} by {@code delta} to {@code target}. */
+	/** One allowed step: raise {@code skill} by {@code delta} to {@code target}. */
 	static final class Step
 	{
 		final Skill skill;
 		final int delta;
 		final int target;
-		/** Why a blocking rule forbids this step, or null when it is allowed. */
-		final String blockedBy;
 
-		Step(Skill skill, int delta, int target, String blockedBy)
+		Step(Skill skill, int delta, int target)
 		{
 			this.skill = skill;
 			this.delta = delta;
 			this.target = target;
-			this.blockedBy = blockedBy;
-		}
-
-		boolean allowed()
-		{
-			return blockedBy == null;
 		}
 	}
 
 	/**
 	 * The reason a blocking rule forbids taking {@code skill} to {@code target},
 	 * or null when none does. NO_XP forbids any gain; HARD_CAP forbids going
-	 * past its value. SOFT_CAP and GOAL never block.
+	 * past its cap or reaching or crossing its safe XP limit. SOFT_CAP and GOAL
+	 * never block.
 	 */
 	static String blockedBy(List<BuildRule> rules, Skill skill, int target)
+	{
+		return blockedBy(rules, skill, target, BuildRule.DEFAULT_XP_BUFFER);
+	}
+
+	static String blockedBy(List<BuildRule> rules, Skill skill, int target, int globalBuffer)
 	{
 		if (rules == null)
 		{
@@ -66,7 +65,8 @@ final class CostAdvice
 			{
 				return "no xp rule";
 			}
-			if (BuildRule.HARD_CAP.equals(rule.type()) && rule.hasValue() && target > rule.value())
+			if (BuildRule.HARD_CAP.equals(rule.type()) && rule.hasValue()
+				&& (target > rule.value() || XpTable.xpFor(target) >= rule.safeLimit(globalBuffer)))
 			{
 				return "capped at " + rule.value();
 			}
@@ -75,26 +75,32 @@ final class CostAdvice
 	}
 
 	/**
-	 * Steps ordered allowed-first, cheapest first within each group. A skill
-	 * whose xp is unknown (negative cost) sorts last in its group rather than
-	 * as free.
+	 * Allowed steps only, cheapest first. A skill whose xp is unknown (negative
+	 * cost) sorts last rather than as free.
 	 */
 	static List<Step> order(Map<Skill, Integer> deltas, CombatStats stats, SkillXp xp, List<BuildRule> rules)
+	{
+		return order(deltas, stats, xp, rules, BuildRule.DEFAULT_XP_BUFFER);
+	}
+
+	static List<Step> order(Map<Skill, Integer> deltas, CombatStats stats, SkillXp xp,
+		List<BuildRule> rules, int globalBuffer)
 	{
 		List<Step> steps = new ArrayList<>();
 		for (Map.Entry<Skill, Integer> entry : deltas.entrySet())
 		{
 			Skill skill = entry.getKey();
 			int target = stats.get(skill) + entry.getValue();
-			steps.add(new Step(skill, entry.getValue(), target, blockedBy(rules, skill, target)));
-		}
-		steps.sort(Comparator
-			.comparing((Step s) -> !s.allowed())
-			.thenComparingLong(s ->
+			if (blockedBy(rules, skill, target, globalBuffer) == null)
 			{
-				long cost = xp.toLevel(s.skill, s.target);
-				return cost < 0 ? Long.MAX_VALUE : cost;
-			}));
+				steps.add(new Step(skill, entry.getValue(), target));
+			}
+		}
+		steps.sort(Comparator.comparingLong(s ->
+		{
+			long cost = xp.toLevel(s.skill, s.target);
+			return cost < 0 ? Long.MAX_VALUE : cost;
+		}));
 		return steps;
 	}
 }

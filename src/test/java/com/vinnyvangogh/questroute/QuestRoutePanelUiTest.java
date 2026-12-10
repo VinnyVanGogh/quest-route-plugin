@@ -543,6 +543,221 @@ public class QuestRoutePanelUiTest
 		assertEquals(Integer.valueOf(68), second.getData().get("level"));
 	}
 
+	private static java.util.Set<String> completeAttackExcept(QuestGraph graph, String... keepNames)
+	{
+		java.util.Set<String> keep = new HashSet<>(Arrays.asList(keepNames));
+		java.util.Set<String> done = new HashSet<>();
+		for (QuestGraph.Quest q : graph.quests())
+		{
+			for (QuestGraph.Reward r : q.rewards())
+			{
+				if ("Attack".equalsIgnoreCase(r.skill()) && !keep.contains(q.name()))
+				{
+					done.add(q.name());
+				}
+			}
+		}
+		return done;
+	}
+
+	@Test
+	public void attackAtCapWithQuestsListsQuestsVerdictsAndArithmeticBreakdown() throws Exception
+	{
+		QuestGraph graph = QuestGraph.load(GSON);
+		// Remaining Attack quests total 4,825 + 3,000 + 2,812.4 + 3,075 + 3,000 + 2,000 = 18,712 (18.7k).
+		java.util.Set<String> done = completeAttackExcept(graph,
+			"Vampyre Slayer", "Death Plateau", "The Fremennik Trials",
+			"Heroes' Quest", "Underground Pass", "Fairytale I - Growing Pains");
+		List<BuildRule> rules = Collections.singletonList(
+			BuildRule.local("Attack", BuildRule.HARD_CAP, 65, ""));
+
+		// 494,254 - 44,600 = 449,654 XP (level 65): 44.6k - 18.7k = 25.9k.
+		Map<String, Integer> lvls = new HashMap<>();
+		lvls.put("Attack", 65);
+		Map<String, Long> xps = new HashMap<>();
+		xps.put("Attack", 449_654L);
+		PlayerState account = new PlayerState(lvls, xps, done, rules);
+
+		QuestRoutePanel panel = BuildRulesEditorTest.newTestPanel(null,
+			(skill, target) -> SkillPlan.of(graph, account, new QuestClassifier(graph, account),
+				skill, target, BuildRule.DEFAULT_XP_BUFFER));
+		SwingUtilities.invokeAndWait(() -> {});
+
+		Map<Skill, Integer> sLv = new EnumMap<>(Skill.class);
+		Map<Skill, Integer> sXp = new EnumMap<>(Skill.class);
+		sLv.put(Skill.ATTACK, 65);
+		sXp.put(Skill.ATTACK, 449_654);
+		panel.update(combatStats(65, 1), SkillXp.of(sLv, sXp), rules, null, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+
+		JComboBox<String> skillChoice = findSkillChoice(panel);
+		JPanel skillsTabBody = (JPanel) skillChoice.getParent();
+		JSpinner targetSpinner = findAll(skillsTabBody, JSpinner.class).get(0);
+		SwingUtilities.invokeAndWait(() ->
+		{
+			skillChoice.setSelectedItem("Attack");
+			targetSpinner.setValue(65);
+		});
+
+		assertFalse("must never say 'You are already 65 Attack' with an empty list",
+			anyLabelContains(skillsTabBody, "You are already 65 Attack"));
+		assertTrue("must show raw XP to safe limit (44.6k)", anyLabelContains(skillsTabBody, "44.6k"));
+		assertTrue("must show subtracted quest XP (- 18.7k)", anyLabelContains(skillsTabBody, "- 18.7k"));
+		assertTrue("must show resulting safe-to-train (= 25.9k)", anyLabelContains(skillsTabBody, "= 25.9k"));
+		assertTrue("must explain this is what you can train by hand without losing quests",
+			anyLabelContains(skillsTabBody, "by hand"));
+		assertTrue("must list Ready quest Vampyre Slayer", anyLabelContains(skillsTabBody, "Vampyre Slayer"));
+		assertTrue("must list Later quest Heroes' Quest", anyLabelContains(skillsTabBody, "Heroes' Quest"));
+		assertTrue("must show per-quest verdict against safe limit",
+			anyLabelContains(skillsTabBody, "494,254 safe (66 at 496,254)"));
+		assertTrue("must show cumulative Ready verdict", anyLabelContains(skillsTabBody, "All ready:"));
+	}
+
+	@Test
+	public void noQuestsGrantingSkillShowsRawSafeWithNoBreakdownLine() throws Exception
+	{
+		QuestGraph graph = QuestGraph.load(GSON);
+		java.util.Set<String> done = completeAttackExcept(graph);
+		List<BuildRule> rules = Collections.singletonList(
+			BuildRule.local("Attack", BuildRule.HARD_CAP, 65, ""));
+		Map<String, Integer> lvls = new HashMap<>();
+		lvls.put("Attack", 65);
+		Map<String, Long> xps = new HashMap<>();
+		xps.put("Attack", 481_854L);
+		PlayerState account = new PlayerState(lvls, xps, done, rules);
+
+		QuestRoutePanel panel = BuildRulesEditorTest.newTestPanel(null,
+			(skill, target) -> SkillPlan.of(graph, account, new QuestClassifier(graph, account),
+				skill, target, BuildRule.DEFAULT_XP_BUFFER));
+		SwingUtilities.invokeAndWait(() -> {});
+
+		Map<Skill, Integer> sLv = new EnumMap<>(Skill.class);
+		Map<Skill, Integer> sXp = new EnumMap<>(Skill.class);
+		sLv.put(Skill.ATTACK, 65);
+		sXp.put(Skill.ATTACK, 481_854);
+		panel.update(combatStats(65, 1), SkillXp.of(sLv, sXp), rules, null, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+
+		JComboBox<String> skillChoice = findSkillChoice(panel);
+		JPanel skillsTabBody = (JPanel) skillChoice.getParent();
+		JSpinner targetSpinner = findAll(skillsTabBody, JSpinner.class).get(0);
+		SwingUtilities.invokeAndWait(() ->
+		{
+			skillChoice.setSelectedItem("Attack");
+			targetSpinner.setValue(65);
+		});
+
+		assertTrue("Safe to train must equal overlay figure 12.4k", anyLabelContains(skillsTabBody, "12.4k"));
+		assertFalse("No breakdown subtraction line when no quests grant the skill",
+			anyLabelContains(skillsTabBody, "From these quests"));
+		assertFalse("No '- ' breakdown line when no quests grant the skill",
+			anyLabelContains(skillsTabBody, "= 12.4k"));
+	}
+
+	@Test
+	public void questXpAloneExceedsSafeLimitNamesCrossingQuestAndFlagsCumulativeOverCap() throws Exception
+	{
+		QuestGraph graph = QuestGraph.load(GSON);
+		java.util.Set<String> done = completeAttackExcept(graph,
+			"Vampyre Slayer", "Death Plateau", "The Fremennik Trials");
+		List<BuildRule> rules = Collections.singletonList(
+			BuildRule.local("Attack", BuildRule.HARD_CAP, 65, ""));
+		Map<String, Integer> lvls = new HashMap<>();
+		lvls.put("Attack", 65);
+		Map<String, Long> xps = new HashMap<>();
+		// 491,000 + Vampyre Slayer (4,825) = 495,825 (inside buffer, crosses safeLimit 494,254).
+		// All three Ready together = +10,637 -> 501,637 (level 66: over cap!).
+		xps.put("Attack", 491_000L);
+		PlayerState account = new PlayerState(lvls, xps, done, rules);
+
+		QuestRoutePanel panel = BuildRulesEditorTest.newTestPanel(null,
+			(skill, target) -> SkillPlan.of(graph, account, new QuestClassifier(graph, account),
+				skill, target, BuildRule.DEFAULT_XP_BUFFER));
+		SwingUtilities.invokeAndWait(() -> {});
+
+		Map<Skill, Integer> sLv = new EnumMap<>(Skill.class);
+		Map<Skill, Integer> sXp = new EnumMap<>(Skill.class);
+		sLv.put(Skill.ATTACK, 65);
+		sXp.put(Skill.ATTACK, 491_000);
+		panel.update(combatStats(65, 1), SkillXp.of(sLv, sXp), rules, null, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+
+		JComboBox<String> skillChoice = findSkillChoice(panel);
+		JPanel skillsTabBody = (JPanel) skillChoice.getParent();
+		JSpinner targetSpinner = findAll(skillsTabBody, JSpinner.class).get(0);
+		SwingUtilities.invokeAndWait(() ->
+		{
+			skillChoice.setSelectedItem("Attack");
+			targetSpinner.setValue(65);
+		});
+
+		boolean namedInRed = false;
+		boolean cumulativeRed = false;
+		for (JLabel label : findAll(skillsTabBody, JLabel.class))
+		{
+			String t = label.getText();
+			if (t == null)
+			{
+				continue;
+			}
+			if (t.contains("Vampyre Slayer") && t.contains("Quests will take you past 65")
+				&& ColorScheme.PROGRESS_ERROR_COLOR.equals(label.getForeground()))
+			{
+				namedInRed = true;
+			}
+			if (t.contains("All ready:") && t.contains("would take you to 66: over your cap")
+				&& ColorScheme.PROGRESS_ERROR_COLOR.equals(label.getForeground()))
+			{
+				cumulativeRed = true;
+			}
+		}
+		assertTrue("red warning must name Vampyre Slayer as crossing safe limit", namedInRed);
+		assertTrue("cumulative Ready quests crossing cap must be flagged red", cumulativeRed);
+	}
+
+	@Test
+	public void sidebarCombatCostHidesCappedSkillsAndShowsSingleLineWhenAllCapped() throws Exception
+	{
+		QuestRoutePanel panel = BuildRulesEditorTest.newTestPanel(null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+
+		CombatStats stats = new CombatStats(65, 65, 20, 65, 50, 50, 43);
+		Map<Skill, Integer> lv = new EnumMap<>(Skill.class);
+		Map<Skill, Integer> xp = new EnumMap<>(Skill.class);
+		for (Skill s : CombatStats.COMBAT_SKILLS)
+		{
+			lv.put(s, stats.get(s));
+			xp.put(s, (int) XpTable.xpFor(stats.get(s)));
+		}
+		SkillXp skillXp = SkillXp.of(lv, xp);
+
+		// Attack capped at 65 -> Attack 66 must not appear in Combat tab's cost block.
+		List<BuildRule> attackCap = Collections.singletonList(
+			BuildRule.local("Attack", BuildRule.HARD_CAP, 65, ""));
+		panel.update(stats, skillXp, attackCap, null, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+		assertFalse("capped Attack 66 must be hidden in sidebar cost block",
+			anyLabelContains(panel, "Attack 66"));
+		assertFalse("blocked steps must no longer render 'blocked:' rows",
+			anyLabelContains(panel, "blocked:"));
+		assertTrue("uncapped Strength 66 must still appear",
+			anyLabelContains(panel, "Strength 66"));
+
+		// Every combat skill capped -> single-line message.
+		List<BuildRule> allCapped = Arrays.asList(
+			BuildRule.local("Attack", BuildRule.HARD_CAP, 65, ""),
+			BuildRule.local("Strength", BuildRule.HARD_CAP, 65, ""),
+			BuildRule.local("Defence", BuildRule.HARD_CAP, 20, ""),
+			BuildRule.local("Hitpoints", BuildRule.HARD_CAP, 65, ""),
+			BuildRule.local("Ranged", BuildRule.HARD_CAP, 50, ""),
+			BuildRule.local("Magic", BuildRule.HARD_CAP, 50, ""),
+			BuildRule.local("Prayer", BuildRule.HARD_CAP, 43, ""));
+		panel.update(stats, skillXp, allCapped, null, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+		assertTrue("all capped must show single-line message",
+			anyLabelContains(panel, "Next combat level needs a capped skill"));
+	}
+
 	@SuppressWarnings("unchecked")
 	private static JComboBox<String> findSkillChoice(Container root)
 	{

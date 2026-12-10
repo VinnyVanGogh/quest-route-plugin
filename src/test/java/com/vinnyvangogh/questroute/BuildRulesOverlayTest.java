@@ -282,6 +282,35 @@ public class BuildRulesOverlayTest
 		}
 	}
 
+	@Test
+	public void overlayKeepsRawSafeXpAndAddsQuestAdjustedLine()
+	{
+		List<BuildRule> rules = Collections.singletonList(
+			BuildRule.local("Attack", BuildRule.HARD_CAP, 65, ""));
+		CombatStats stats = new CombatStats(65, 65, 20, 65, 50, 50, 43);
+		SkillXp xp = xpOf(Skill.ATTACK, 449_654);
+		Map<Skill, Long> questXp = new EnumMap<>(Skill.class);
+		questXp.put(Skill.ATTACK, 18_712L);
+
+		OverlaySnapshot snapshot = new OverlaySnapshot(stats, xp, null, null, rules, "PlayerOne", 0, questXp);
+		BuildRulesOverlay overlay = new BuildRulesOverlay(null, configWithBuffer(2_000), null);
+		OverlayContext ctx = new OverlayContext(null, OverlayDisplayMode.TEXT_ONLY,
+			false, true, OverlayListLength.NORMAL);
+
+		List<OverlayRow> rows = overlay.rows(snapshot, ctx);
+		OverlayRow attRow = findRow(rows, "Attack 65");
+		assertEquals("Attack 65  44.6k xp safe", attRow.text());
+		boolean hasQuestLine = false;
+		for (OverlayRow row : rows)
+		{
+			if (row.text().contains("25.9k if you still do the quests"))
+			{
+				hasQuestLine = true;
+			}
+		}
+		assertTrue("Build rules overlay should show quest-adjusted safe XP second line", hasQuestLine);
+	}
+
 	private static OverlayRow findRow(List<OverlayRow> rows, String prefix)
 	{
 		for (OverlayRow row : rows)

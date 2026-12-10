@@ -4,7 +4,9 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import net.runelite.api.Skill;
+import static com.vinnyvangogh.questroute.OverlayTheme.*;
 
 /**
  * The whole reason questpath exists, on screen: how much room is left before
@@ -59,7 +61,7 @@ class BuildRulesOverlay extends QuestRouteOverlay
 			// could give.
 			return Collections.singletonList(OverlayRow.note(
 				"No build rules yet. Add them in the Combat tab.",
-				OverlayTheme.MUTED));
+				MUTED));
 		}
 
 		BuildRuleSections sections = config.overlayBuildRulesSections();
@@ -88,13 +90,13 @@ class BuildRulesOverlay extends QuestRouteOverlay
 		if (sections.showsBlocking() && !blocking.isEmpty())
 		{
 			rows.add(OverlayRow.header("Blocking"));
-			addRuleRows(rows, blocking, stats, xp, xpBuffer, ctx);
+			addRuleRows(rows, blocking, stats, xp, xpBuffer, snapshot.cappedQuestXp(), ctx);
 		}
 
 		if (sections.showsInformational() && !informational.isEmpty())
 		{
 			rows.add(OverlayRow.header("Informational"));
-			addRuleRows(rows, informational, stats, xp, xpBuffer, ctx);
+			addRuleRows(rows, informational, stats, xp, xpBuffer, Collections.emptyMap(), ctx);
 		}
 
 		return rows;
@@ -170,12 +172,26 @@ class BuildRulesOverlay extends QuestRouteOverlay
 	}
 
 	private static void addRuleRows(List<OverlayRow> rows, List<BuildRule> section, CombatStats stats,
-		SkillXp xp, int globalBuffer, OverlayContext ctx)
+		SkillXp xp, int buf, Map<Skill, Long> qXp, OverlayContext ctx)
 	{
 		int shown = Math.min(ctx.listCap(MAX_ROWS), section.size());
 		for (int i = 0; i < shown; i++)
 		{
-			rows.add(ruleRow(section.get(i), stats, xp, globalBuffer));
+			BuildRule r = section.get(i);
+			rows.add(ruleRow(r, stats, xp, buf));
+			Skill s = r.skill();
+			long cur = xpOf(s, xp);
+			Long q = s == null ? null : qXp.get(s);
+			if (q != null && q > 0L && isHardCapWithXp(r, cur))
+			{
+				long raw = r.safeLimit(buf) - cur;
+				if (raw > 0L)
+				{
+					long after = Math.max(0L, raw - q);
+					rows.add(OverlayRow.note(XpTable.format(after) + " if you still do the quests",
+						after == 0L ? BAD : MUTED));
+				}
+			}
 		}
 		int more = section.size() - shown;
 		if (more > 0)
@@ -195,9 +211,9 @@ class BuildRulesOverlay extends QuestRouteOverlay
 
 		if (skill != null)
 		{
-			return OverlayRow.skill(skill, label, right, OverlayTheme.TEXT, color);
+			return OverlayRow.skill(skill, label, right, TEXT, color);
 		}
-		return OverlayRow.line(label, right, OverlayTheme.TEXT, color);
+		return OverlayRow.line(label, right, TEXT, color);
 	}
 
 	private static String skillLabel(BuildRule rule, Skill skill, int level, long curXp)
@@ -242,18 +258,18 @@ class BuildRulesOverlay extends QuestRouteOverlay
 	{
 		if (!rule.blocking())
 		{
-			return OverlayTheme.MUTED;
+			return MUTED;
 		}
 		if (BuildRule.NO_XP.equals(rule.type()))
 		{
-			return OverlayTheme.BAD;
+			return BAD;
 		}
 		if (isHardCapWithXp(rule, curXp))
 		{
 			SkillPlan.BudgetState s = BuildRule.capState(rule.safeLimit(globalBuffer) - curXp,
 				rule.effectiveBuffer(globalBuffer));
-			return s == SkillPlan.BudgetState.RED ? OverlayTheme.BAD
-				: s == SkillPlan.BudgetState.AMBER ? OverlayTheme.WARN : OverlayTheme.GOOD;
+			return s == SkillPlan.BudgetState.RED ? BAD
+				: s == SkillPlan.BudgetState.AMBER ? WARN : GOOD;
 		}
 		return levelColor(rule, level);
 	}
@@ -262,13 +278,13 @@ class BuildRulesOverlay extends QuestRouteOverlay
 	{
 		if (level < 0 || !rule.hasValue())
 		{
-			return OverlayTheme.WARN;
+			return WARN;
 		}
 		if (level >= rule.value())
 		{
-			return OverlayTheme.BAD;
+			return BAD;
 		}
-		return level >= rule.value() - 1 ? OverlayTheme.WARN : OverlayTheme.GOOD;
+		return level >= rule.value() - 1 ? WARN : GOOD;
 	}
 
 	private static String skillName(Skill skill)

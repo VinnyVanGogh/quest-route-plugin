@@ -352,4 +352,54 @@ public class SkillPlanTest
 		assertEquals(99, SkillPlan.defaultTarget(99, null));
 		assertEquals(2, SkillPlan.defaultTarget(1, lowCap));
 	}
+
+	@Test
+	public void capVerdictsBufferOverrideAndCrossingQuest() throws Exception
+	{
+		QuestGraph graph = graph();
+		java.util.Set<String> keep = new HashSet<>(Arrays.asList(
+			"Vampyre Slayer", "Death Plateau", "The Fremennik Trials",
+			"Heroes' Quest", "Underground Pass", "Fairytale I - Growing Pains"));
+		java.util.Set<String> done = new HashSet<>();
+		for (QuestGraph.Quest q : graph.quests())
+		{
+			for (QuestGraph.Reward r : q.rewards())
+			{
+				if ("Attack".equalsIgnoreCase(r.skill()) && !keep.contains(q.name()))
+				{
+					done.add(q.name());
+				}
+			}
+		}
+
+		// Attack 65 at 491,000 XP, cap 65, default buffer 2,000 -> safeLimit 494,254, 66 at 496,254.
+		BuildRule cap65 = BuildRule.local("Attack", BuildRule.HARD_CAP, 65, "");
+		Map<String, Integer> lv = new HashMap<>();
+		lv.put("Attack", 65);
+		Map<String, Long> xp = new HashMap<>();
+		xp.put("Attack", 491_000L);
+		PlayerState st = new PlayerState(lv, xp, done, Collections.singletonList(cap65));
+		SkillPlan p = SkillPlan.of(graph, st, new QuestClassifier(graph, st), "Attack", 65, 2_000);
+
+		assertEquals(3_254L, p.rawSafeXp());
+		assertEquals(SkillPlan.BudgetState.NORMAL, p.verdictState(2_000L));
+		assertEquals("+2,000 Attack -> 493,000 / 494,254 safe (66 at 496,254)", p.verdictText(2_000L));
+		// Inside the 2,000 buffer [494,254, 496,254): AMBER.
+		assertEquals(SkillPlan.BudgetState.AMBER, p.verdictState(3_500L));
+		assertEquals("+3,500 Attack -> 494,500 / 494,254 safe (66 at 496,254)", p.verdictText(3_500L));
+		// Crossing into 66 (>= 496,254): RED.
+		assertEquals(SkillPlan.BudgetState.RED, p.verdictState(5_500L));
+		assertEquals("+5,500 Attack -> would take you to 66: over your cap", p.verdictText(5_500L));
+		// Vampyre Slayer (+4,825) alone crosses safeLimit 494,254 (491,000 + 4,825 = 495,825).
+		assertEquals("Vampyre Slayer", p.crossingQuest());
+		// Cumulative ready (4,825 + 3,000 + 2,812 = 10,637) crosses into 66 -> RED.
+		assertEquals(SkillPlan.BudgetState.RED, p.verdictState(p.readyXp()));
+
+		// Per-rule buffer 1500 shifts safeLimit to 494,754 -> +3,500 (494,500) flips from AMBER to NORMAL.
+		BuildRule cap1500 = BuildRule.local("Attack", BuildRule.HARD_CAP, 65, "", 1_500);
+		PlayerState st1500 = new PlayerState(lv, xp, done, Collections.singletonList(cap1500));
+		SkillPlan p1500 = SkillPlan.of(graph, st1500, new QuestClassifier(graph, st1500), "Attack", 65, 2_000);
+		assertEquals(SkillPlan.BudgetState.NORMAL, p1500.verdictState(3_500L));
+		assertEquals("+3,500 Attack -> 494,500 / 494,754 safe (66 at 496,254)", p1500.verdictText(3_500L));
+	}
 }

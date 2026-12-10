@@ -2,9 +2,13 @@ package com.vinnyvangogh.questroute;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.experimental.Accessors;
+import static com.vinnyvangogh.questroute.BuildRule.*;
+import static com.vinnyvangogh.questroute.XpTable.*;
 
 /**
  * What it would take to reach a level in one skill, and how much of it quests
@@ -48,31 +52,17 @@ class SkillPlan
 	/** One quest's contribution to a skill. */
 	@Getter(AccessLevel.PACKAGE)
 	@Accessors(fluent = true)
+	@AllArgsConstructor(access = AccessLevel.PACKAGE)
 	static class Entry
 	{
 		private final String questName;
 		private final double xp;
 		private final QuestStatus status;
-		/**
-		 * What stands between the account and this quest, or null when
-		 * nothing does. Computed only for quests that are actually blocked: a
-		 * ready quest has no blockers by definition, and walking its tree to
-		 * prove that would be work done to produce an empty list.
-		 */
 		private final QuestBlockers blockers;
-
-		Entry(String questName, double xp, QuestStatus status, QuestBlockers blockers)
-		{
-			this.questName = questName;
-			this.xp = xp;
-			this.status = status;
-			this.blockers = blockers;
-		}
 	}
 
 	private final String skill;
 	private final int currentLevel;
-	@Getter(AccessLevel.NONE)
 	private final long currentXp;
 	private final int targetLevel;
 
@@ -85,7 +75,7 @@ class SkillPlan
 	private boolean budgeted;
 	private boolean hardCap;
 	private long safeLimit = -1L;
-	private int xpBuffer = BuildRule.DEFAULT_XP_BUFFER;
+	private int xpBuffer = DEFAULT_XP_BUFFER;
 
 	private SkillPlan(String skill, int currentLevel, long currentXp, int targetLevel)
 	{
@@ -95,18 +85,10 @@ class SkillPlan
 		this.targetLevel = targetLevel;
 	}
 
-	/**
-	 * Builds the plan.
-	 *
-	 * <p>Completed quests are excluded from every band on purpose: their
-	 * experience is already inside {@code currentXp}, and listing it again as
-	 * something quests can still give you would double-count the whole of your
-	 * questing history.
-	 */
 	static SkillPlan of(QuestGraph graph, PlayerState account, QuestClassifier classifier,
 		String skill, int targetLevel)
 	{
-		return of(graph, account, classifier, skill, targetLevel, BuildRule.DEFAULT_XP_BUFFER);
+		return of(graph, account, classifier, skill, targetLevel, DEFAULT_XP_BUFFER);
 	}
 
 	static SkillPlan of(QuestGraph graph, PlayerState account, QuestClassifier classifier,
@@ -116,11 +98,11 @@ class SkillPlan
 		SkillPlan plan = new SkillPlan(skill, account.levelIn(skill), currentXp, targetLevel);
 		BuildRule rule = account.ruleFor(skill);
 		plan.cappedAt = capFor(rule);
-		plan.hardCap = rule != null && BuildRule.HARD_CAP.equals(rule.type()) && rule.hasValue();
+		plan.hardCap = rule != null && HARD_CAP.equals(rule.type()) && rule.hasValue();
 		plan.xpBuffer = plan.hardCap ? rule.effectiveBuffer(xpBuffer) : Math.max(0, xpBuffer);
 		plan.safeLimit = plan.hardCap ? BuildRule.safeLimit(rule.value(), plan.xpBuffer) : -1L;
 		plan.lock = lockReasonFor(skill, plan.currentLevel, currentXp, rule, xpBuffer);
-		plan.budgeted = plan.hardCap || (rule != null && rule.hasValue() && BuildRule.GOAL.equals(rule.type()));
+		plan.budgeted = plan.hardCap || (rule != null && rule.hasValue() && GOAL.equals(rule.type()));
 
 		for (QuestGraph.Quest quest : graph.quests())
 		{
@@ -186,33 +168,29 @@ class SkillPlan
 		return rule != null && rule.blocking() && rule.hasValue() ? rule.value() : -1;
 	}
 
-	static int defaultTarget(int currentLevel, BuildRule rule)
+	static int defaultTarget(int cur, BuildRule r)
 	{
-		int target = rule != null && rule.hasValue()
-			&& (BuildRule.HARD_CAP.equals(rule.type()) || BuildRule.GOAL.equals(rule.type()))
-			? rule.value()
-			: Math.max(CombatStats.MIN_LEVEL, currentLevel) + 5;
-		return Math.max(2, Math.min(CombatStats.MAX_LEVEL, target));
+		int t = r != null && r.hasValue() && (HARD_CAP.equals(r.type()) || GOAL.equals(r.type()))
+			? r.value() : Math.max(CombatStats.MIN_LEVEL, cur) + 5;
+		return Math.max(2, Math.min(CombatStats.MAX_LEVEL, t));
 	}
 
-	/** Short lock text when the build closes this skill to further XP, or null if trainable. */
 	static String lockReasonFor(String skill, int lvl, BuildRule r)
 	{
-		return lockReasonFor(skill, lvl, XpTable.xpFor(lvl), r, BuildRule.DEFAULT_XP_BUFFER);
+		return lockReasonFor(skill, lvl, xpFor(lvl), r, DEFAULT_XP_BUFFER);
 	}
 
-	static String lockReasonFor(String skill, int lvl, long curXp, BuildRule r, int xpBuffer)
+	static String lockReasonFor(String skill, int lvl, long curXp, BuildRule r, int buf)
 	{
 		if (r == null)
 		{
 			return null;
 		}
-		if (BuildRule.NO_XP.equals(r.type()))
+		if (NO_XP.equals(r.type()))
 		{
 			return skill + ": no XP ever";
 		}
-		return BuildRule.HARD_CAP.equals(r.type()) && r.hasValue() && lvl >= r.value()
-			&& curXp >= r.safeLimit(xpBuffer)
+		return HARD_CAP.equals(r.type()) && r.hasValue() && lvl >= r.value() && curXp >= r.safeLimit(buf)
 			? skill + ": capped at " + r.value() : null;
 	}
 
@@ -243,6 +221,62 @@ class SkillPlan
 			: (rem <= AMBER_FLOOR_XP || rem * 10L <= ceil ? BudgetState.AMBER : BudgetState.NORMAL);
 	}
 
+	long rawSafeXp()
+	{
+		return hardCap ? Math.max(0L, safeLimit - currentXp) : 0L;
+	}
+
+	BudgetState verdictState(long grant)
+	{
+		if (!hardCap)
+		{
+			return BudgetState.NONE;
+		}
+		long after = currentXp + grant;
+		return after >= xpFor(cappedAt + 1) ? BudgetState.RED
+			: after >= safeLimit ? BudgetState.AMBER : BudgetState.NORMAL;
+	}
+
+	String verdictText(long grant)
+	{
+		if (!hardCap)
+		{
+			return "";
+		}
+		long after = currentXp + grant;
+		int next = cappedAt + 1;
+		long nextXp = xpFor(next);
+		String pre = "+" + fmt(grant) + " " + skill + " -> ";
+		return after >= nextXp
+			? pre + "would take you to " + levelFor(after) + ": over your cap"
+			: pre + fmt(after) + " / " + fmt(safeLimit) + " safe (" + next + " at " + fmt(nextXp) + ")";
+	}
+
+	String crossingQuest()
+	{
+		if (!hardCap)
+		{
+			return null;
+		}
+		long run = currentXp;
+		for (int b = 0; b < 2; b++)
+		{
+			for (Entry e : b == 0 ? ready : later)
+			{
+				if ((run += Math.round(e.xp)) >= safeLimit)
+				{
+					return e.questName;
+				}
+			}
+		}
+		return null;
+	}
+
+	private static String fmt(long xp)
+	{
+		return String.format(Locale.ROOT, "%,d", xp);
+	}
+
 	long safeToTrainXp()
 	{
 		if (locked())
@@ -253,7 +287,7 @@ class SkillPlan
 		{
 			return safeToTrainBudget(safeLimit, currentXp, readyXp() + laterXp());
 		}
-		return reached() ? 0L : safeToTrainBudget(XpTable.xpFor(targetLevel), currentXp, readyXp() + laterXp());
+		return reached() ? 0L : safeToTrainBudget(xpFor(targetLevel), currentXp, readyXp() + laterXp());
 	}
 
 	BudgetState budgetState()
@@ -264,10 +298,10 @@ class SkillPlan
 		}
 		if (hardCap)
 		{
-			return BuildRule.capState(safeLimit - currentXp - readyXp() - laterXp(), xpBuffer);
+			return capState(safeLimit - currentXp - readyXp() - laterXp(), xpBuffer);
 		}
 		return reached() ? BudgetState.NONE
-			: budgetState(XpTable.xpFor(targetLevel), currentXp, readyXp() + laterXp(), budgeted);
+			: budgetState(xpFor(targetLevel), currentXp, readyXp() + laterXp(), budgeted);
 	}
 
 	/** Whether the target is already met. */

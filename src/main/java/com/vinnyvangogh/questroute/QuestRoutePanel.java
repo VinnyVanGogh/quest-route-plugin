@@ -2,6 +2,7 @@ package com.vinnyvangogh.questroute;
 
 import com.vinnyvangogh.questroute.shop.*;
 import com.vinnyvangogh.questroute.PanelSections.Tab;
+import com.vinnyvangogh.questroute.SkillPlan.BudgetState;
 import java.awt.*;
 import java.awt.event.*;
 import java.time.Instant;
@@ -16,7 +17,12 @@ import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.game.SpriteManager;
 import net.runelite.client.ui.PluginPanel;
+import static com.vinnyvangogh.questroute.PanelSections.*;
 import static com.vinnyvangogh.questroute.Ui.*;
+import static com.vinnyvangogh.questroute.XpTable.format;
+import static java.awt.GridBagConstraints.*;
+import static javax.swing.BorderFactory.*;
+import static javax.swing.SwingUtilities.invokeLater;
 import static net.runelite.client.ui.ColorScheme.*;
 import net.runelite.client.ui.components.materialtabs.MaterialTab;
 import net.runelite.client.ui.components.materialtabs.MaterialTabGroup;
@@ -59,6 +65,19 @@ class QuestRoutePanel extends PluginPanel
 	 * between them.
 	 */
 	private static final int TAB_ICON_SIZE = 20;
+	private static final Color ERR = PROGRESS_ERROR_COLOR;
+	private static final Color OK = PROGRESS_COMPLETE_COLOR;
+	private static final Color WARN = PROGRESS_INPROGRESS_COLOR;
+	private static final Color LIGHT = LIGHT_GRAY_COLOR;
+	private static final Color ACC = BRAND_ORANGE;
+	private static final Color BG = DARK_GRAY_COLOR;
+	private static final Color BG2 = DARKER_GRAY_COLOR;
+	private static final Color DIM = MEDIUM_GRAY_COLOR;
+
+	private static Dimension maxH(int h)
+	{
+		return new Dimension(Integer.MAX_VALUE, h);
+	}
 
 	private final Map<Tab, JPanel> tabBodies = new EnumMap<>(Tab.class);
 
@@ -185,7 +204,7 @@ class QuestRoutePanel extends PluginPanel
 	/** Re-reads the quick settings after a config change; safe from any thread. */
 	void refreshQuickSettings()
 	{
-		SwingUtilities.invokeLater(quickSettings::refresh);
+		invokeLater(quickSettings::refresh);
 	}
 
 	/** The quick settings' "All settings" link: opens the View tab and scrolls the full settings into view. */
@@ -446,7 +465,7 @@ class QuestRoutePanel extends PluginPanel
 		whatsNew.setMargin(tight);
 		JPanel row = new JPanel(new GridLayout(1, 2, 4, 0));
 		row.setAlignmentX(LEFT_ALIGNMENT);
-		row.setBorder(BorderFactory.createEmptyBorder(0, 0, 6, 0));
+		row.setBorder(createEmptyBorder(0, 0, 6, 0));
 		row.add(setup);
 		row.add(whatsNew);
 		return row;
@@ -508,7 +527,7 @@ class QuestRoutePanel extends PluginPanel
 		this.shopItemSkips = shopItemSkips;
 		this.diaryGraphTasks = diaryGraphTasks;
 		setLayout(new BorderLayout());
-		setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+		setBorder(createEmptyBorder(8, 8, 8, 8));
 
 		// Deliberately the no-display constructor. Handed a panel, the group
 		// swaps content by removing it, which is the expensive path above;
@@ -518,7 +537,7 @@ class QuestRoutePanel extends PluginPanel
 		// One row, equal widths. Five labels at the sidebar's 225px is about
 		// six characters each, which is why the tab names are one word.
 		tabGroup.setLayout(new GridLayout(0, Tab.values().length, 2, 2));
-		tabGroup.setBorder(BorderFactory.createEmptyBorder(0, 0, 6, 0));
+		tabGroup.setBorder(createEmptyBorder(0, 0, 6, 0));
 
 		MaterialTab first = null;
 		for (Tab tab : Tab.values())
@@ -576,7 +595,7 @@ class QuestRoutePanel extends PluginPanel
 		// inside one, so they are the same one click from every page. The
 		// quick settings start folded: eight rows on every page would push
 		// the tabs off the top of a 225px sidebar.
-		JLabel quickHeader = bold("Quick settings", BRAND_ORANGE);
+		JLabel quickHeader = bold("Quick settings", ACC);
 		CollapsibleGroup quick = new CollapsibleGroup(quickHeader, quickSettings, false);
 		quick.alsoToggleOn(quickHeader);
 		quick.setAlignmentX(LEFT_ALIGNMENT);
@@ -606,12 +625,12 @@ class QuestRoutePanel extends PluginPanel
 	private void styleSearch(JTextField field, String tooltip, Runnable onChange)
 	{
 		field.setToolTipText(tooltip);
-		field.setBackground(DARKER_GRAY_COLOR);
+		field.setBackground(BG2);
 		field.setForeground(Color.WHITE);
-		field.setBorder(BorderFactory.createCompoundBorder(
-			BorderFactory.createLineBorder(DARK_GRAY_COLOR),
-			BorderFactory.createEmptyBorder(2, 4, 2, 4)));
-		field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+		field.setBorder(createCompoundBorder(
+			createLineBorder(BG),
+			createEmptyBorder(2, 4, 2, 4)));
+		field.setMaximumSize(maxH(22));
 		field.setAlignmentX(LEFT_ALIGNMENT);
 
 		field.getDocument().addDocumentListener(new DocumentListener()
@@ -820,7 +839,7 @@ class QuestRoutePanel extends PluginPanel
 				}
 				// Swing, so the swap happens on the EDT rather than on
 				// whichever thread the sprite finished loading on.
-				SwingUtilities.invokeLater(() ->
+				invokeLater(() ->
 				{
 					materialTab.setIcon(new ImageIcon(
 						ImageUtil.resizeImage(image, TAB_ICON_SIZE, TAB_ICON_SIZE)));
@@ -845,7 +864,7 @@ class QuestRoutePanel extends PluginPanel
 		List<BuildRule> rules, QuestVerdicts verdicts, QuestItems items,
 		NextQuestStatus nextQuest, RouteWork routeWork, LockedGear lockedGear)
 	{
-		SwingUtilities.invokeLater(() ->
+		invokeLater(() ->
 			renderBody(stats, xp, rules, verdicts, items, nextQuest, routeWork, lockedGear));
 	}
 
@@ -860,7 +879,7 @@ class QuestRoutePanel extends PluginPanel
 	 */
 	void lockedGearActionFailed(String message)
 	{
-		SwingUtilities.invokeLater(() ->
+		invokeLater(() ->
 		{
 			lockedGearMessage = message;
 			if (lastStats == null)
@@ -894,7 +913,7 @@ class QuestRoutePanel extends PluginPanel
 	 */
 	void showLoggedOut()
 	{
-		SwingUtilities.invokeLater(() ->
+		invokeLater(() ->
 		{
 			clearAllBodies();
 			if (overlaySettings != null)
@@ -933,7 +952,8 @@ class QuestRoutePanel extends PluginPanel
 		lastLockedGear = lockedGear;
 
 		boolean changed = false;
-		Object combatSignature = combatSignature(stats, xp, rules, config.buildRulesShowAll(), lockedGear);
+		Object combatSignature = combatSignature(stats, xp, rules, config.buildRulesShowAll(), lockedGear,
+			config.xpBuffer());
 		if (!Objects.equals(combatSignature, lastCombatSignature))
 		{
 			rebuildCombatTab();
@@ -944,7 +964,7 @@ class QuestRoutePanel extends PluginPanel
 		Object chosen = skillChoice.getSelectedItem();
 		Skill chosenSkill = chosen == null ? null : skillByName(chosen.toString());
 		Object skillSignature = Arrays.asList(stats, chosen, chosenSkill == null ? -1 : xp.get(chosenSkill),
-			rules, verdicts == null ? null : verdicts.signature());
+			rules, verdicts == null ? null : verdicts.signature(), config.xpBuffer());
 		if (!Objects.equals(skillSignature, lastSkillSignature))
 		{
 			lastSkillSignature = skillSignature;
@@ -995,7 +1015,7 @@ class QuestRoutePanel extends PluginPanel
 		{
 			clearBodies(Tab.ITEMS);
 			JPanel itemsBody = body(Tab.ITEMS);
-			itemsBody.add(heading(PanelSections.ITEMS.title()));
+			itemsBody.add(heading(ITEMS.title()));
 			if (items != null && !items.isEmpty())
 			{
 				itemsBody.add(itemSearch);
@@ -1016,7 +1036,7 @@ class QuestRoutePanel extends PluginPanel
 	}
 
 	private static Object combatSignature(CombatStats stats, SkillXp xp,
-		List<BuildRule> rules, boolean showAll, LockedGear lockedGear)
+		List<BuildRule> rules, boolean showAll, LockedGear lockedGear, int xpBuffer)
 	{
 		int xpHash = 0;
 		for (Skill s : CombatStats.COMBAT_SKILLS)
@@ -1034,7 +1054,7 @@ class QuestRoutePanel extends PluginPanel
 				}
 			}
 		}
-		return Arrays.asList(stats, xpHash, rules, showAll, lockedGear);
+		return Arrays.asList(stats, xpHash, rules, showAll, lockedGear, xpBuffer);
 	}
 
 	/**
@@ -1073,10 +1093,10 @@ class QuestRoutePanel extends PluginPanel
 			combatDynamic.setVisible(false);
 		}
 		combatDynamic.removeAll();
-		section(combatDynamic, PanelSections.COMBAT, combatBlock(stats));
-		section(combatDynamic, PanelSections.LOCKED_GEAR, lockedGearSection(lastLockedGear));
-		section(combatDynamic, PanelSections.CEILING, ceilingBlock(stats, xp, ceiling));
-		section(combatDynamic, PanelSections.COST, costBlock(stats, xp, rules));
+		section(combatDynamic, COMBAT, combatBlock(stats));
+		section(combatDynamic, LOCKED_GEAR, lockedGearSection(lastLockedGear));
+		section(combatDynamic, CEILING, ceilingBlock(stats, xp, ceiling));
+		section(combatDynamic, COST, costBlock(stats, xp, rules, config.xpBuffer()));
 		combatDynamic.add(buildRulesSection(stats, rules));
 		if (hid)
 		{
@@ -1142,21 +1162,21 @@ class QuestRoutePanel extends PluginPanel
 			}
 			// The route sections step aside while searching, so matches sit right under the search box.
 			routeSections = column();
-			section(routeSections, PanelSections.NEXT_QUEST, nextQuestBlock(nextQuest));
+			section(routeSections, NEXT_QUEST, nextQuestBlock(nextQuest));
 			if (routeWork != null && !routeWork.outstanding().isEmpty())
 			{
-				section(routeSections, PanelSections.ROUTE_OUTSTANDING, routeOutstandingBlock(routeWork));
+				section(routeSections, ROUTE_OUTSTANDING, routeOutstandingBlock(routeWork));
 			}
 			routeSections.setVisible(verdicts == null || !searching(questSearch.getText(), selectedStatusFilter()));
 			quests.add(routeSections);
-			quests.add(heading(PanelSections.QUEST_VERDICT.title()));
+			quests.add(heading(QUEST_VERDICT.title()));
 			quests.add(questResults);
 			fillQuestResults(verdicts);
 		}
 
 		if (filter.showsDiaries())
 		{
-			section(quests, PanelSections.DIARY_JOURNAL, diaryJournalBlock());
+			section(quests, DIARY_JOURNAL, diaryJournalBlock());
 		}
 
 		renderPlannedSectionsFor(Tab.QUESTS);
@@ -1183,7 +1203,7 @@ class QuestRoutePanel extends PluginPanel
 	 */
 	void updateGroup(GroupView view)
 	{
-		SwingUtilities.invokeLater(() ->
+		invokeLater(() ->
 		{
 			if (lastGroupView != null && view != null
 				&& view.state() != GroupView.State.READY
@@ -1202,7 +1222,7 @@ class QuestRoutePanel extends PluginPanel
 		GroupView view = lastGroupView;
 		clearBodies(Tab.GROUP);
 		JPanel body = body(Tab.GROUP);
-		body.add(heading(PanelSections.GROUP_MEMBERS.title()));
+		body.add(heading(GROUP_MEMBERS.title()));
 
 		if (view == null)
 		{
@@ -1245,7 +1265,7 @@ class QuestRoutePanel extends PluginPanel
 		{
 			if (!member.compatible())
 			{
-				addRow(members, member.name(), "other version", PROGRESS_ERROR_COLOR,
+				addRow(members, member.name(), "other version", ERR,
 					"Runs a Quest Route that sends a different message shape (v" + member.version()
 						+ "). Update both clients to the same version to plan together.");
 				continue;
@@ -1266,7 +1286,7 @@ class QuestRoutePanel extends PluginPanel
 		}
 		for (String name : view.notSharing())
 		{
-			addRow(members, name, "not sharing", LIGHT_GRAY_COLOR,
+			addRow(members, name, "not sharing", LIGHT,
 				"Sends nothing: Quest Route is not running for them, or their sharing is off.");
 		}
 		body.add(members);
@@ -1278,7 +1298,7 @@ class QuestRoutePanel extends PluginPanel
 		}
 
 		body.add(gap(14));
-		body.add(heading(PanelSections.GROUP_TOGETHER.title()));
+		body.add(heading(GROUP_TOGETHER.title()));
 		List<QuestGraph.Quest> together = plan.together();
 		if (together.isEmpty())
 		{
@@ -1290,7 +1310,7 @@ class QuestRoutePanel extends PluginPanel
 		}
 
 		body.add(gap(14));
-		body.add(heading(PanelSections.GROUP_FLAGGED.title()));
+		body.add(heading(GROUP_FLAGGED.title()));
 		List<GroupPlan.Flag> flagged = plan.flagged();
 		if (flagged.isEmpty())
 		{
@@ -1307,24 +1327,24 @@ class QuestRoutePanel extends PluginPanel
 					body.add(muted("... and " + (flagged.size() - GROUP_LIST_LIMIT) + " more."));
 					break;
 				}
-				body.add(row(flag.quest().name(), PROGRESS_ERROR_COLOR));
+				body.add(row(flag.quest().name(), ERR));
 				for (GroupPlan.MemberBreach breach : flag.breaches())
 				{
-					body.add(row("  " + breach.describe(), LIGHT_GRAY_COLOR));
+					body.add(row("  " + breach.describe(), LIGHT));
 				}
 			}
 		}
 
 		body.add(gap(14));
-		body.add(heading(PanelSections.GROUP_ITEMS.title()));
+		body.add(heading(GROUP_ITEMS.title()));
 		itemSplitBlock(body, plan, together);
 
 		body.add(gap(14));
-		body.add(heading(PanelSections.GROUP_SHOPPING.title()));
+		body.add(heading(GROUP_SHOPPING.title()));
 		groupShoppingBlock(body, view);
 
 		body.add(gap(14));
-		body.add(heading(PanelSections.GROUP_DONE_BY_SOME.title()));
+		body.add(heading(GROUP_DONE_BY_SOME.title()));
 		List<GroupPlan.Partial> partial = plan.doneBySome();
 		if (partial.isEmpty())
 		{
@@ -1400,15 +1420,15 @@ class QuestRoutePanel extends PluginPanel
 			transfers(body, line.transfers());
 			for (Map.Entry<String, Long> get : line.toGet().entrySet())
 			{
-				body.add(row("  " + get.getKey() + " gets " + get.getValue(), PROGRESS_INPROGRESS_COLOR));
+				body.add(row("  " + get.getKey() + " gets " + get.getValue(), WARN));
 			}
 			if (!line.unknown().isEmpty())
 			{
-				body.add(row("  unknown: " + String.join(", ", line.unknown()), LIGHT_GRAY_COLOR));
+				body.add(row("  unknown: " + String.join(", ", line.unknown()), LIGHT));
 			}
 			if (line.transfers().isEmpty() && line.toGet().isEmpty() && line.unknown().isEmpty())
 			{
-				body.add(row("  everyone has theirs", LIGHT_GRAY_COLOR));
+				body.add(row("  everyone has theirs", LIGHT));
 			}
 		}
 		if (split.unsplit() > 0)
@@ -1559,7 +1579,7 @@ class QuestRoutePanel extends PluginPanel
 		boolean shortOf = line.stillNeeded() > 0;
 		JLabel title = row(line.name() + " — " + (shortOf ? "need " + floor + line.stillNeeded() + " more" : "covered")
 			+ " (" + floor + line.totalNeeded() + " total)" + (line.obtainable() ? " (found in quest)" : ""));
-		title.setForeground(shortOf ? PROGRESS_INPROGRESS_COLOR : PROGRESS_COMPLETE_COLOR);
+		title.setForeground(shortOf ? WARN : OK);
 		title.setToolTipText("For: " + String.join(", ", line.quests())
 			+ (line.tradeable() ? "" : ". Untradeable: only each member's own holding counts."));
 		return title;
@@ -1567,7 +1587,7 @@ class QuestRoutePanel extends PluginPanel
 
 	private void groupShopDetail(JPanel body, String text)
 	{
-		body.add(row(text, LIGHT_GRAY_COLOR));
+		body.add(row(text, LIGHT));
 	}
 
 	/** "Alice gives Bob 3", one green row each. */
@@ -1576,7 +1596,7 @@ class QuestRoutePanel extends PluginPanel
 		for (Transfer transfer : transfers)
 		{
 			body.add(row("  " + transfer.from() + " gives " + transfer.to() + " " + transfer.count(),
-				PROGRESS_COMPLETE_COLOR));
+				OK));
 		}
 	}
 
@@ -1656,7 +1676,7 @@ class QuestRoutePanel extends PluginPanel
 			{
 				pathStartedHere = true;
 			}
-			SwingUtilities.invokeLater(() -> reportRouteOutcome(outcome, count));
+			invokeLater(() -> reportRouteOutcome(outcome, count));
 		}));
 	}
 
@@ -1739,7 +1759,7 @@ class QuestRoutePanel extends PluginPanel
 
 		if (lockedGearMessage != null)
 		{
-			panel.add(tinted(wrap(lockedGearMessage), PROGRESS_ERROR_COLOR));
+			panel.add(tinted(wrap(lockedGearMessage), ERR));
 			panel.add(gap(6));
 		}
 
@@ -1765,7 +1785,7 @@ class QuestRoutePanel extends PluginPanel
 		if (gear.shape() == LockedGear.Shape.CORRUPT)
 		{
 			panel.add(tinted(wrap("Could not read your saved loadouts: " + gear.corruptDetail()
-				+ ". Nothing was overwritten."), PROGRESS_ERROR_COLOR));
+				+ ". Nothing was overwritten."), ERR));
 			return panel;
 		}
 
@@ -1851,14 +1871,14 @@ class QuestRoutePanel extends PluginPanel
 		// (it's both the longest label and the button reached for most);
 		// Rename and Delete split the second row evenly.
 		JButton lockButton = lockCurrentGearButton(gear);
-		lockButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, lockButton.getPreferredSize().height));
+		lockButton.setMaximumSize(maxH(lockButton.getPreferredSize().height));
 		panel.add(lockButton);
 		panel.add(gap(4));
 
 		JPanel secondRow = new JPanel(new GridLayout(1, 2, 4, 0));
 		secondRow.setAlignmentX(LEFT_ALIGNMENT);
 		secondRow.setOpaque(false);
-		secondRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, lockButton.getPreferredSize().height));
+		secondRow.setMaximumSize(maxH(lockButton.getPreferredSize().height));
 		secondRow.add(renameButton(gear));
 		secondRow.add(deleteButton(gear));
 		panel.add(secondRow);
@@ -1943,16 +1963,16 @@ class QuestRoutePanel extends PluginPanel
 	private JPanel styleRow(String label, LockedGear.StyleLine line, JComponent controls)
 	{
 		JPanel panel = column();
-		panel.add(row(label, LIGHT_GRAY_COLOR));
+		panel.add(row(label, LIGHT));
 
 		switch (line.kind())
 		{
 			case NEEDS_SELECTION:
-				panel.add(tinted("Choose a style and prayer", LIGHT_GRAY_COLOR));
+				panel.add(tinted("Choose a style and prayer", LIGHT));
 				break;
 			case UNKNOWN_STATS:
 				panel.add(tinted(wrap("Stats unknown for: " + String.join(", ", line.unknownItemNames())),
-					PROGRESS_ERROR_COLOR));
+					ERR));
 				break;
 			case RESULT:
 			default:
@@ -1971,7 +1991,7 @@ class QuestRoutePanel extends PluginPanel
 				}
 				else
 				{
-					panel.add(tinted(wrap(result.reason()), PROGRESS_ERROR_COLOR));
+					panel.add(tinted(wrap(result.reason()), ERR));
 				}
 				break;
 			}
@@ -2210,7 +2230,7 @@ class QuestRoutePanel extends PluginPanel
 	private JPanel buildRulesSection(CombatStats stats, List<BuildRule> rules)
 	{
 		JPanel panel = column();
-		panel.add(heading(PanelSections.BUILD_RULES.title()));
+		panel.add(heading(BUILD_RULES.title()));
 
 		if (rules.isEmpty())
 		{
@@ -2332,7 +2352,7 @@ class QuestRoutePanel extends PluginPanel
 			return;
 		}
 		rebuildCombatTab();
-		lastCombatSignature = combatSignature(lastStats, lastXp, lastRules, showAll, lastLockedGear);
+		lastCombatSignature = combatSignature(lastStats, lastXp, lastRules, showAll, lastLockedGear, config.xpBuffer());
 	}
 
 	/**
@@ -2428,7 +2448,7 @@ class QuestRoutePanel extends PluginPanel
 			// saying so, a row reading "none" claims you do not own something
 			// that may be sitting in a bank nobody has looked in.
 			panel.add(note("Bank not read this session, so these"
-				+ " counts are what you are carrying. Open your bank once.", PROGRESS_INPROGRESS_COLOR));
+				+ " counts are what you are carrying. Open your bank once.", WARN));
 			panel.add(gap(6));
 		}
 		addGroupStorageNote(panel, items);
@@ -2447,11 +2467,11 @@ class QuestRoutePanel extends PluginPanel
 		// moment you leave.
 		if (!filtering && !items.pickups().isEmpty())
 		{
-			panel.add(bold("GET WHILE YOU ARE HERE", PROGRESS_COMPLETE_COLOR));
+			panel.add(bold("GET WHILE YOU ARE HERE", OK));
 
 			for (QuestItems.Pickup pickup : items.pickups())
 			{
-				JLabel row = small(pickup.itemName() + " — in " + pickup.questName(), LIGHT_GRAY_COLOR);
+				JLabel row = small(pickup.itemName() + " \u2014 in " + pickup.questName(), LIGHT);
 				row.setToolTipText("You are partway through " + pickup.questName()
 					+ ", the wiki says this can be picked up during it, and "
 					+ pickup.alsoWantedBy() + " quest(s) on your list want it.");
@@ -2488,7 +2508,7 @@ class QuestRoutePanel extends PluginPanel
 		// One shopping list first, the per-quest breakdown after. Coins wanted
 		// by two quests is one trip to the bank for the sum, not two lines to
 		// add up in your head.
-		panel.add(bold("EVERYTHING YOU NEED", BRAND_ORANGE));
+		panel.add(bold("EVERYTHING YOU NEED", ACC));
 
 		JPanel totalsGrid = grid();
 		int shownTotals = 0;
@@ -2523,7 +2543,7 @@ class QuestRoutePanel extends PluginPanel
 		}
 
 		panel.add(gap(12));
-		panel.add(bold("BY QUEST  ·  " + items.quests().size(), BRAND_ORANGE));
+		panel.add(bold("BY QUEST  \u00B7  " + items.quests().size(), ACC));
 		panel.add(gap(4));
 
 		boolean first = true;
@@ -2566,15 +2586,15 @@ class QuestRoutePanel extends PluginPanel
 			first = false;
 
 			panel.add(bold(needs.questName() + "  ·  " + needs.have() + "/" + needs.needed(),
-				needs.ready() ? PROGRESS_COMPLETE_COLOR : BRAND_ORANGE));
+				needs.ready() ? OK : ACC));
 
 			JPanel grid = grid();
 			for (QuestItems.Line line : shownLines)
 			{
 				String label = line.optional() ? line.name() + " (optional)" : line.name();
 				addRow(grid, label, line.describe(), line.held()
-					? PROGRESS_COMPLETE_COLOR
-					: LIGHT_GRAY_COLOR,
+					? OK
+					: LIGHT,
 					itemTooltip(line.members().size() > 1
 						? "Any of: " + String.join(", ", line.members()) : null,
 						RouteSources.dropsOnly(dropLocator).annotate(line.sources())));
@@ -2624,10 +2644,10 @@ class QuestRoutePanel extends PluginPanel
 	private JPanel grandExchangeBlock(QuestItems items)
 	{
 		JPanel panel = column();
-		panel.add(bold("GRAND EXCHANGE LIST", BRAND_ORANGE));
+		panel.add(bold("GRAND EXCHANGE LIST", ACC));
 
 		boolean includeRecommended = includeRecommended();
-		panel.add(check("Include recommended items", includeRecommended, LIGHT_GRAY_COLOR, e ->
+		panel.add(check("Include recommended items", includeRecommended, LIGHT, e ->
 		{
 			setConfig("recommendedItems", ((JCheckBox) e.getSource()).isSelected());
 			fillItemResults(lastItems);
@@ -2641,7 +2661,7 @@ class QuestRoutePanel extends PluginPanel
 			// narrow and "runes instead" is the whole question; the Settings
 			// tab carries the same key as a combo for anyone who looks there.
 			JCheckBox runesBox = check("Runes instead of teleport tablets", form == TeleportForm.RUNES,
-				LIGHT_GRAY_COLOR, e ->
+				LIGHT, e ->
 				{
 					setConfig("recommendedTeleportForm",
 						((JCheckBox) e.getSource()).isSelected() ? TeleportForm.RUNES : TeleportForm.TABLET);
@@ -2683,7 +2703,7 @@ class QuestRoutePanel extends PluginPanel
 			return panel;
 		}
 
-		panel.add(note("Click an item to search it while the Grand Exchange is open.", LIGHT_GRAY_COLOR));
+		panel.add(note("Click an item to search it while the Grand Exchange is open.", LIGHT));
 		panel.add(gap(4));
 
 		List<GrandExchangeShoppingList.Line> required = GrandExchangeShoppingList.required(lines);
@@ -2697,7 +2717,7 @@ class QuestRoutePanel extends PluginPanel
 		if (!recommended.isEmpty())
 		{
 			panel.add(gap(6));
-			panel.add(bold("RECOMMENDED", BRAND_ORANGE));
+			panel.add(bold("RECOMMENDED", ACC));
 			panel.add(geGrid(recommended));
 		}
 		addRecommendedCoins(panel, items, includeRecommended);
@@ -2710,7 +2730,7 @@ class QuestRoutePanel extends PluginPanel
 		JPanel grid = grid();
 		for (GrandExchangeShoppingList.Line line : lines)
 		{
-			JLabel left = addRow(grid, line.name(), String.valueOf(line.outstanding()), LIGHT_GRAY_COLOR, null);
+			JLabel left = addRow(grid, line.name(), String.valueOf(line.outstanding()), LIGHT, null);
 			attachGrandExchangeSearch(left, line.itemId(), line.name());
 		}
 		return grid;
@@ -2771,7 +2791,7 @@ class QuestRoutePanel extends PluginPanel
 				if (event.getButton() == MouseEvent.BUTTON1)
 				{
 					geSearchBridge.search(itemId, outcome ->
-						SwingUtilities.invokeLater(() -> reportGrandExchangeOutcome(outcome, itemName)));
+						invokeLater(() -> reportGrandExchangeOutcome(outcome, itemName)));
 				}
 			}
 		});
@@ -2881,7 +2901,7 @@ class QuestRoutePanel extends PluginPanel
 			}
 			if (announce || outcome != ShortestPathBridge.RouteOutcome.SENT)
 			{
-				SwingUtilities.invokeLater(() -> reportRouteOutcome(outcome, destinationCount));
+				invokeLater(() -> reportRouteOutcome(outcome, destinationCount));
 			}
 		});
 	}
@@ -2929,12 +2949,12 @@ class QuestRoutePanel extends PluginPanel
 			sharedNote = sharedNote == null ? tiers : sharedNote + ". " + tiers;
 		}
 		Color totalColour = skipped
-			? MEDIUM_GRAY_COLOR
+			? DIM
 			: total.satisfied()
-				? PROGRESS_COMPLETE_COLOR
+				? OK
 				: total.inProgress()
-					? PROGRESS_INPROGRESS_COLOR
-					: LIGHT_GRAY_COLOR;
+					? WARN
+					: LIGHT;
 		String label = skipped ? total.name() + "  (skipped)" : total.name();
 		addRow(totalsGrid, label, total.describe(), totalColour,
 			itemTooltip(sharedNote, RouteSources.dropsOnly(dropLocator).annotate(total.sources())));
@@ -2986,7 +3006,7 @@ class QuestRoutePanel extends PluginPanel
 			// act on it: the shop with its town, and what else it supplies.
 			JLabel where = tinted("<html>" + escape(ShopRouteStops.destinationLine(current,
 				shopLocator, dropLocator, playerLocation.get(), items.totals(includeRecommended()),
-				shopItemSkips)) + "</html>", LIGHT_GRAY_COLOR);
+				shopItemSkips)) + "</html>", LIGHT);
 			where.setFont(SMALL);
 			panel.add(where);
 			panel.add(button("Skip \"" + currentName + "\" (move to back)",
@@ -3003,7 +3023,7 @@ class QuestRoutePanel extends PluginPanel
 		if (!skipped.isEmpty())
 		{
 			panel.add(gap(4));
-			panel.add(bold("SKIPPED THIS TRIP  ·  " + skipped.size(), LIGHT_GRAY_COLOR));
+			panel.add(bold("SKIPPED THIS TRIP  \u00B7  " + skipped.size(), LIGHT));
 			// Each its own small button rather than one combined "restore
 			// all": a skip is reversible one at a time because it was made
 			// one at a time, and a player who skipped three items to get to
@@ -3166,7 +3186,7 @@ class QuestRoutePanel extends PluginPanel
 				return panel;
 			case ALL_DONE:
 				panel.add(note("Nothing left to do \u2014 every quest on your route is finished.",
-					PROGRESS_COMPLETE_COLOR));
+					OK));
 				break;
 			case NEXT:
 				JLabel value = tinted(wrap(next.questName()), Color.WHITE);
@@ -3193,15 +3213,15 @@ class QuestRoutePanel extends PluginPanel
 	{
 		JPanel panel = column();
 		panel.add(note(next.doneCount() + " of " + next.size()
-			+ " done  \u00b7  " + next.remaining() + " to go", LIGHT_GRAY_COLOR));
+			+ " done  \u00b7  " + next.remaining() + " to go", LIGHT));
 
 		JProgressBar bar = new JProgressBar(0, Math.max(1, next.size()));
 		bar.setValue(next.doneCount());
-		bar.setForeground(PROGRESS_COMPLETE_COLOR);
-		bar.setBackground(DARKER_GRAY_COLOR);
+		bar.setForeground(OK);
+		bar.setBackground(BG2);
 		bar.setBorderPainted(false);
 		bar.setStringPainted(false);
-		bar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 6));
+		bar.setMaximumSize(maxH(6));
 		bar.setPreferredSize(new Dimension(0, 6));
 		bar.setAlignmentX(LEFT_ALIGNMENT);
 		panel.add(bar);
@@ -3239,7 +3259,7 @@ class QuestRoutePanel extends PluginPanel
 				// plain ASCII is certain to be there, another Unicode pick
 				// would only be a second gamble.
 				prefix = "x  ";
-				color = PROGRESS_COMPLETE_COLOR.darker();
+				color = OK.darker();
 			}
 			else if (!marked)
 			{
@@ -3255,7 +3275,7 @@ class QuestRoutePanel extends PluginPanel
 				// it -- verified, not just assumed innocent because it
 				// looked simpler than the other two.
 				prefix = "\u00b7  ";
-				color = LIGHT_GRAY_COLOR;
+				color = LIGHT;
 			}
 
 			panel.add(small(prefix + step.questName(), color));
@@ -3290,12 +3310,12 @@ class QuestRoutePanel extends PluginPanel
 		List<RouteWork.Outstanding> outstanding = work.outstanding();
 		panel.add(note(outstanding.size() + " of the "
 			+ work.considered() + " unfinished on your plan "
-			+ (outstanding.size() == 1 ? "needs" : "need") + " something first.", LIGHT_GRAY_COLOR));
+			+ (outstanding.size() == 1 ? "needs" : "need") + " something first.", LIGHT));
 		panel.add(gap(6));
 
 		for (RouteWork.Outstanding entry : outstanding)
 		{
-			JLabel row = small(outstandingPrefix(entry) + entry.questName(), LIGHT_GRAY_COLOR);
+			JLabel row = small(outstandingPrefix(entry) + entry.questName(), LIGHT);
 			// Null when there is nothing to say, so a row never trails an
 			// empty tooltip around -- see blockerTooltip.
 			row.setToolTipText(blockerTooltip(entry.questName(), entry.blockers()));
@@ -3374,10 +3394,10 @@ class QuestRoutePanel extends PluginPanel
 		header.setFont(BOLD);
 
 		JPanel body = column();
-		body.setBorder(BorderFactory.createEmptyBorder(4, 10, 0, 0));
+		body.setBorder(createEmptyBorder(4, 10, 0, 0));
 		for (DiaryJournal.Tier tier : area.tiers())
 		{
-			JLabel tierLabel = row(tier.name(), LIGHT_GRAY_COLOR);
+			JLabel tierLabel = row(tier.name(), LIGHT);
 			tierLabel.setFont(BOLD);
 			body.add(tierLabel);
 			for (DiaryJournal.Entry entry : tier.entries())
@@ -3400,7 +3420,7 @@ class QuestRoutePanel extends PluginPanel
 		{
 			text += "  -- location unknown";
 		}
-		return small(text, LIGHT_GRAY_COLOR);
+		return small(text, LIGHT);
 	}
 
 	/**
@@ -3457,18 +3477,18 @@ class QuestRoutePanel extends PluginPanel
 			// below is "as far as I know". A pure's quest list rendered as a
 			// main's is exactly the mistake this plugin exists to prevent.
 			panel.add(note("No build rules yet, so nothing can be"
-				+ " judged against them. Add your build rules in the Combat tab.", PROGRESS_ERROR_COLOR));
+				+ " judged against them. Add your build rules in the Combat tab.", ERR));
 			panel.add(gap(6));
 		}
 
 		String needle = filter == null ? "" : filter.trim().toLowerCase();
 		boolean filtering = !needle.isEmpty();
-		panel.add(note(verdicts.count(QuestStatus.COMPLETE) + " done", LIGHT_GRAY_COLOR));
+		panel.add(note(verdicts.count(QuestStatus.COMPLETE) + " done", LIGHT));
 		LocalProfile marks = profile();
 		boolean hideBlocked = marks != null && marks.hideBlocked();
 		if (marks != null)
 		{
-			JCheckBox hide = check("Hide quests your build has closed off", hideBlocked, LIGHT_GRAY_COLOR,
+			JCheckBox hide = check("Hide quests your build has closed off", hideBlocked, LIGHT,
 				e -> onQuestMark.accept("", LocalProfile.Mark.HIDE_BLOCKED));
 			hide.setToolTipText("Hide blocked and refused quests. Right-click a quest to pin, defer, or refuse.");
 			panel.add(hide);
@@ -3527,7 +3547,7 @@ class QuestRoutePanel extends PluginPanel
 		{
 			matched += refused.size();
 			questGroup(panel, QuestVerdicts.label(QuestStatus.REFUSED) + "  ·  " + refused.size(),
-				PROGRESS_ERROR_COLOR, refused, marks, verdicts);
+				ERR, refused, marks, verdicts);
 		}
 
 		if ((filtering || statusFilter != null) && matched == 0)
@@ -3554,7 +3574,7 @@ class QuestRoutePanel extends PluginPanel
 			String suffix = marks == null ? ""
 				: marks.has(LocalProfile.Mark.PINNED, quest.name()) ? "  (pinned first)"
 				: marks.has(LocalProfile.Mark.DEFERRED, quest.name()) ? "  (later)" : "";
-			JLabel row = small(quest.name() + suffix, LIGHT_GRAY_COLOR);
+			JLabel row = small(quest.name() + suffix, LIGHT);
 			if (marks != null)
 			{
 				row.addMouseListener(new MouseAdapter()
@@ -3580,7 +3600,7 @@ class QuestRoutePanel extends PluginPanel
 			String detail = verdicts.detail(quest);
 			if (!detail.isEmpty())
 			{
-				panel.add(note("Short: " + detail, LIGHT_GRAY_COLOR));
+				panel.add(note("Short: " + detail, LIGHT));
 				row.setToolTipText("<html>" + quest.name() + "<br>" + detail.replace(", ", "<br>") + "</html>");
 			}
 		}
@@ -3635,8 +3655,8 @@ class QuestRoutePanel extends PluginPanel
 
 		JLabel label = note(message, Color.WHITE);
 		label.setOpaque(true);
-		label.setBackground(PROGRESS_COMPLETE_COLOR.darker());
-		label.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+		label.setBackground(OK.darker());
+		label.setBorder(createEmptyBorder(6, 10, 6, 10));
 
 		toast.getContentPane().add(label);
 		toast.pack();
@@ -3657,13 +3677,13 @@ class QuestRoutePanel extends PluginPanel
 	{
 		if (status.permanent())
 		{
-			return PROGRESS_ERROR_COLOR;
+			return ERR;
 		}
 		if (status.doable())
 		{
-			return PROGRESS_COMPLETE_COLOR;
+			return OK;
 		}
-		return PROGRESS_INPROGRESS_COLOR;
+		return WARN;
 	}
 
 	/**
@@ -3843,7 +3863,7 @@ class QuestRoutePanel extends PluginPanel
 	{
 		public void paintIcon(Component c, Graphics g, int x, int y)
 		{
-			g.setColor(LIGHT_GRAY_COLOR);
+			g.setColor(LIGHT);
 			g.drawArc(x + 2, y + 1, 6, 6, 0, 180);
 			g.fillRoundRect(x + 1, y + 5, 9, 6, 2, 2);
 		}
@@ -3964,17 +3984,17 @@ class QuestRoutePanel extends PluginPanel
 				setText(lock != null ? lock : name);
 				if (lock != null)
 				{
-					setForeground(sel ? LIGHT_GRAY_COLOR : MEDIUM_GRAY_COLOR);
+					setForeground(sel ? LIGHT : DIM);
 					if (!sel)
 					{
-						setBackground(DARK_GRAY_COLOR);
+						setBackground(BG);
 					}
 				}
 				return this;
 			}
 		});
 		skillChoice.setFocusable(false);
-		skillChoice.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
+		skillChoice.setMaximumSize(maxH(24));
 		skillChoice.setAlignmentX(LEFT_ALIGNMENT);
 		skillChoice.addActionListener(event ->
 		{
@@ -3983,7 +4003,7 @@ class QuestRoutePanel extends PluginPanel
 			renderSkillPlan();
 		});
 
-		skillTarget.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
+		skillTarget.setMaximumSize(maxH(24));
 		skillTarget.setAlignmentX(LEFT_ALIGNMENT);
 		skillTarget.addChangeListener(event ->
 		{
@@ -4013,7 +4033,7 @@ class QuestRoutePanel extends PluginPanel
 	private void addSkillFurniture()
 	{
 		JPanel body = body(Tab.SKILLS);
-		body.add(heading(PanelSections.SKILL_PLAN.title()));
+		body.add(heading(SKILL_PLAN.title()));
 		body.add(skillChoice);
 		body.add(gap(4));
 		body.add(labelled("Target level", skillTarget));
@@ -4023,8 +4043,8 @@ class QuestRoutePanel extends PluginPanel
 
 	private static JPanel labelled(String text, Component control)
 	{
-		JPanel row = comboRow(small(text, LIGHT_GRAY_COLOR), control);
-		row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
+		JPanel row = comboRow(small(text, LIGHT), control);
+		row.setMaximumSize(maxH(24));
 		return row;
 	}
 
@@ -4071,7 +4091,15 @@ class QuestRoutePanel extends PluginPanel
 	{
 		if (plan.locked())
 		{
-			return lockedSkillBlock(plan);
+			JPanel card = lockedSkillBlock(plan);
+			if (plan.hardCap() && plan.currentLevel() <= plan.cappedAt())
+			{
+				JPanel wrap = column();
+				wrap.add(card);
+				addQuestBands(wrap, plan);
+				return wrap;
+			}
+			return card;
 		}
 		JPanel panel = column();
 
@@ -4080,57 +4108,72 @@ class QuestRoutePanel extends PluginPanel
 			// Said first and in red. Every number below it is arithmetic about
 			// something this account has decided it will not do.
 			panel.add(note("Your build caps " + plan.skill() + " at "
-				+ plan.cappedAt() + ". Level " + plan.targetLevel() + " would end it.", PROGRESS_ERROR_COLOR));
+				+ plan.cappedAt() + ". Level " + plan.targetLevel() + " would end it.", ERR));
 			panel.add(gap(6));
 		}
 
-		SkillPlan.BudgetState b = plan.budgetState();
+		BudgetState b = plan.budgetState();
 		if (plan.reached())
 		{
-			panel.add(muted("You are already " + plan.currentLevel() + " "
-				+ plan.skill() + "."));
-			if (b != SkillPlan.BudgetState.NONE)
+			boolean cappedInRange = plan.hardCap() && plan.currentLevel() <= plan.cappedAt();
+			if (!cappedInRange)
+			{
+				panel.add(muted("You are already " + plan.currentLevel() + " " + plan.skill() + "."));
+			}
+			if (b != BudgetState.NONE)
 			{
 				JPanel capGrid = grid();
 				addSafeToTrainRow(capGrid, plan, b);
-				panel.add(gap(4));
+				if (!cappedInRange)
+				{
+					panel.add(gap(4));
+				}
 				panel.add(capGrid);
+				addSafeCaption(panel, plan);
 				addBudgetNotice(panel, plan, b);
+			}
+			if (cappedInRange)
+			{
+				addLostAndBands(panel, plan);
 			}
 			return panel;
 		}
 
 		JPanel summary = grid();
 		addRow(summary, "Now", plan.currentLevel() + " -> " + plan.targetLevel(),
-			LIGHT_GRAY_COLOR);
-		addRow(summary, "Experience", XpTable.format(plan.xpNeeded()),
-			LIGHT_GRAY_COLOR);
-		addRow(summary, "From quests now", XpTable.format(plan.readyXp()),
-			PROGRESS_COMPLETE_COLOR);
-		addRow(summary, "From quests later", XpTable.format(plan.laterXp()),
-			BRAND_ORANGE);
-		addRow(summary, "Train, ready only", XpTable.format(plan.xpToTrainFromReadyOnly()),
+			LIGHT);
+		addRow(summary, "Experience", format(plan.xpNeeded()),
+			LIGHT);
+		addRow(summary, "From quests now", format(plan.readyXp()),
+			OK);
+		addRow(summary, "From quests later", format(plan.laterXp()),
+			ACC);
+		addRow(summary, "Train, ready only", format(plan.xpToTrainFromReadyOnly()),
 			plan.readyQuestsAreEnough()
-				? PROGRESS_COMPLETE_COLOR
-				: LIGHT_GRAY_COLOR,
+				? OK
+				: LIGHT,
 			"Left to train using only quests you can start right now.");
-		addRow(summary, "Train, after all", XpTable.format(plan.xpToTrain()),
+		addRow(summary, "Train, after all", format(plan.xpToTrain()),
 			plan.questsAreEnough()
-				? PROGRESS_COMPLETE_COLOR
-				: LIGHT_GRAY_COLOR,
+				? OK
+				: LIGHT,
 			"Floor after every reachable quest pays out.");
-		if (b != SkillPlan.BudgetState.NONE)
+		if (b != BudgetState.NONE)
 		{
 			addSafeToTrainRow(summary, plan, b);
 		}
 		panel.add(summary);
+		if (b != BudgetState.NONE)
+		{
+			addSafeCaption(panel, plan);
+		}
 		addBudgetNotice(panel, plan, b);
 
 		VitalsGoalBridge vitals = vitalsGoalBridge;
 		if (vitals != null && vitals.available())
 		{
 			panel.add(gap(6));
-			JLabel vitalsNote = note("", PROGRESS_COMPLETE_COLOR);
+			JLabel vitalsNote = note("", OK);
 			vitalsNote.setVisible(false);
 			JButton setGoal = button("Set as Vitals goal", e ->
 			{
@@ -4166,100 +4209,165 @@ class QuestRoutePanel extends PluginPanel
 				+ " unblocking some first."));
 		}
 
-		if (plan.lostXp() > 0)
-		{
-			// The one number only this plugin can produce, and the reason the
-			// training figure above is bigger than a skill guide would say.
-			panel.add(gap(6));
-			panel.add(note(XpTable.format(plan.lostXp()) + " is off the table for this build, across "
-				+ plan.lost().size() + " quest(s).", PROGRESS_ERROR_COLOR));
-		}
-
-		band(panel, "READY NOW", plan.ready(), PROGRESS_COMPLETE_COLOR);
-		band(panel, "AFTER MORE WORK", plan.later(), BRAND_ORANGE);
-		band(panel, "OFF THE TABLE", plan.lost(), PROGRESS_ERROR_COLOR);
-
+		addLostAndBands(panel, plan);
 		return panel;
 	}
 
-	private static void addSafeToTrainRow(JPanel summary, SkillPlan plan, SkillPlan.BudgetState b)
+	private void addLostAndBands(JPanel panel, SkillPlan plan)
 	{
-		Color c = b == SkillPlan.BudgetState.RED ? PROGRESS_ERROR_COLOR
-			: b == SkillPlan.BudgetState.AMBER ? PROGRESS_INPROGRESS_COLOR : LIGHT_GRAY_COLOR;
-		String tip = plan.hardCap()
-			? "XP left before staying " + XpTable.format(plan.xpBuffer()) + " below level " + (plan.cappedAt() + 1) + "."
-			: "XP you can train before remaining quests pass " + plan.targetLevel() + ".";
-		addRow(summary, "Safe to train", XpTable.format(plan.safeToTrainXp()), c, tip);
+		if (plan.lostXp() > 0)
+		{
+			panel.add(gap(6));
+			panel.add(note(format(plan.lostXp()) + " is off the table for this build, across "
+				+ plan.lost().size() + " quest(s).", ERR));
+		}
+		addQuestBands(panel, plan);
 	}
 
-	private static void addBudgetNotice(JPanel panel, SkillPlan plan, SkillPlan.BudgetState b)
+	private void addQuestBands(JPanel panel, SkillPlan plan)
 	{
-		if (b != SkillPlan.BudgetState.RED && b != SkillPlan.BudgetState.AMBER)
+		band(panel, "READY NOW", plan.ready(), OK, plan, true);
+		band(panel, "AFTER MORE WORK", plan.later(), ACC, plan, false);
+		band(panel, "OFF THE TABLE", plan.lost(), ERR, plan, false);
+	}
+
+	private static Color budgetColor(BudgetState b)
+	{
+		return b == BudgetState.RED ? ERR
+			: b == BudgetState.AMBER ? WARN : LIGHT;
+	}
+
+	private static void addSafeToTrainRow(JPanel summary, SkillPlan plan, BudgetState b)
+	{
+		Color c = budgetColor(b);
+		long qXp = plan.readyXp() + plan.laterXp();
+		if (plan.hardCap() && qXp > 0L)
+		{
+			addRow(summary, "To safe limit", format(plan.rawSafeXp()), LIGHT);
+			addRow(summary, "From these quests", "- " + format(qXp), LIGHT);
+			String tip = "What you can train by hand and still do these quests, staying "
+				+ format(plan.xpBuffer()) + " below level " + (plan.cappedAt() + 1) + ".";
+			addRow(summary, "Safe to train by hand", "= " + format(plan.safeToTrainXp()), c, tip);
+			return;
+		}
+		String tip = plan.hardCap()
+			? "XP left before staying " + format(plan.xpBuffer()) + " below level " + (plan.cappedAt() + 1) + "."
+			: "XP you can train before remaining quests pass " + plan.targetLevel() + ".";
+		addRow(summary, "Safe to train", format(plan.safeToTrainXp()), c, tip);
+	}
+
+	private static void addSafeCaption(JPanel panel, SkillPlan plan)
+	{
+		if (plan.hardCap() && plan.readyXp() + plan.laterXp() > 0L)
+		{
+			panel.add(gap(2));
+			panel.add(muted("Train by hand without losing these quests."));
+		}
+	}
+
+	private static void addBudgetNotice(JPanel panel, SkillPlan plan, BudgetState b)
+	{
+		if (b != BudgetState.RED && b != BudgetState.AMBER)
 		{
 			return;
 		}
 		int lvl = plan.hardCap() ? plan.cappedAt() : plan.targetLevel();
 		panel.add(gap(6));
-		if (b == SkillPlan.BudgetState.RED)
+		if (b == BudgetState.RED)
 		{
-			String msg = plan.readyXp() + plan.laterXp() > 0L
-				? "Quests will take you past " + lvl
-				: "At safe XP limit for " + lvl + ".";
-			panel.add(note(msg, PROGRESS_ERROR_COLOR));
+			String cross = plan.crossingQuest();
+			String msg = cross != null
+				? "Quests will take you past " + lvl + " (" + cross + " crosses safe limit)."
+				: plan.readyXp() + plan.laterXp() > 0L
+					? "Quests will take you past " + lvl
+					: "At safe XP limit for " + lvl + ".";
+			panel.add(note(msg, ERR));
 		}
 		else
 		{
-			panel.add(note("Near safe-to-train limit for " + lvl + ".", PROGRESS_INPROGRESS_COLOR));
+			panel.add(note("Near safe-to-train limit for " + lvl + ".", WARN));
 		}
 	}
 
 	private static JPanel lockedSkillBlock(SkillPlan plan)
 	{
 		JPanel card = column();
-		card.setBackground(DARKER_GRAY_COLOR);
+		card.setBackground(BG2);
 		card.setOpaque(true);
-		card.setBorder(BorderFactory.createCompoundBorder(
-			BorderFactory.createLineBorder(MEDIUM_GRAY_COLOR), BorderFactory.createEmptyBorder(6, 6, 6, 6)));
+		card.setBorder(createCompoundBorder(
+			createLineBorder(DIM), createEmptyBorder(6, 6, 6, 6)));
 		JLabel t = new JLabel(plan.lockReason(), LOCK_ICON, SwingConstants.LEFT);
 		t.setFont(SMALL.deriveFont(Font.BOLD));
-		t.setForeground(LIGHT_GRAY_COLOR);
+		t.setForeground(LIGHT);
 		t.setAlignmentX(LEFT_ALIGNMENT);
 		card.add(t);
 		card.add(gap(4));
-		card.add(note("Locked by your account setup.", MEDIUM_GRAY_COLOR));
+		card.add(note("Locked by your account setup.", DIM));
 		return card;
 	}
 
 	/** How many quests one band lists before it says how many more there are. */
 	private static final int MAX_PLAN_ROWS = 8;
 
-	private void band(JPanel panel, String title, List<SkillPlan.Entry> entries, Color colour)
+	private void band(JPanel panel, String title, List<SkillPlan.Entry> entries, Color colour,
+		SkillPlan plan, boolean cumulative)
 	{
 		if (entries.isEmpty())
 		{
 			return;
 		}
 		panel.add(gap(10));
-		panel.add(bold(title + "  ·  " + entries.size(), colour));
+		panel.add(bold(title + " - " + entries.size(), colour));
+
+		if (plan.hardCap() && cumulative)
+		{
+			long rXp = plan.readyXp();
+			panel.add(note("All ready: " + plan.verdictText(rXp), budgetColor(plan.verdictState(rXp))));
+		}
 
 		JPanel rows = grid();
 		int shown = Math.min(entries.size(), MAX_PLAN_ROWS);
 		for (int i = 0; i < shown; i++)
 		{
 			SkillPlan.Entry entry = entries.get(i);
-			addRow(rows, entry.questName(), XpTable.format(Math.round(entry.xp())),
-				LIGHT_GRAY_COLOR, blockerTooltip(entry));
+			long grant = Math.round(entry.xp());
+			String tip = blockerTooltip(entry);
+			if (plan.hardCap())
+			{
+				Color vc = budgetColor(plan.verdictState(grant));
+				addRow(rows, entry.questName(), "+" + format(grant), vc, tip);
+				addSubNote(rows, plan.verdictText(grant), vc, tip);
+			}
+			else
+			{
+				addRow(rows, entry.questName(), format(grant), LIGHT, tip);
+			}
 		}
 		panel.add(rows);
 
 		int remaining = entries.size() - shown;
 		if (remaining > 0)
 		{
-			// The biggest payouts are listed; the tail is counted rather than
-			// dropped, so the totals above never look unaccounted for.
 			panel.add(muted("...and " + remaining + " more, worth "
-				+ XpTable.format(tail(entries, shown)) + "."));
+				+ format(tail(entries, shown)) + "."));
 		}
+	}
+
+	private static void addSubNote(JPanel grid, String text, Color color, String tooltip)
+	{
+		GridBagConstraints c = new GridBagConstraints();
+		c.gridx = 0;
+		c.gridwidth = 2;
+		c.weightx = 1;
+		c.fill = HORIZONTAL;
+		c.anchor = WEST;
+		c.insets = new Insets(0, 0, 3, 0);
+		JLabel n = note(text, color);
+		if (tooltip != null)
+		{
+			n.setToolTipText(tooltip);
+		}
+		grid.add(n, c);
 	}
 
 	/**
@@ -4423,8 +4531,8 @@ class QuestRoutePanel extends PluginPanel
 		bar.setValue(percent);
 		bar.setStringPainted(true);
 		bar.setString(percent + "% to " + (level + 1));
-		bar.setForeground(BRAND_ORANGE);
-		bar.setBackground(DARKER_GRAY_COLOR);
+		bar.setForeground(ACC);
+		bar.setBackground(BG2);
 		// The default UI flips the label colour where the fill crosses it, which
 		// left "58% to 47" half-hidden on orange. White on both halves reads.
 		bar.setUI(new javax.swing.plaf.basic.BasicProgressBarUI()
@@ -4441,8 +4549,8 @@ class QuestRoutePanel extends PluginPanel
 				return Color.WHITE;
 			}
 		});
-		bar.setForeground(BRAND_ORANGE.darker());
-		bar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 16));
+		bar.setForeground(ACC.darker());
+		bar.setMaximumSize(maxH(16));
 		panel.add(bar);
 
 		return panel;
@@ -4461,7 +4569,7 @@ class QuestRoutePanel extends PluginPanel
 		JPanel panel = column();
 
 		panel.add(tinted("Ceiling " + ceiling + " — at Attack " + stats.get(Skill.ATTACK) + ", Strength "
-			+ stats.get(Skill.STRENGTH), LIGHT_GRAY_COLOR));
+			+ stats.get(Skill.STRENGTH), LIGHT));
 		panel.add(gap(4));
 
 		JPanel grid = grid();
@@ -4474,7 +4582,7 @@ class QuestRoutePanel extends PluginPanel
 		panel.add(note(step == null
 			? "No Strength level raises it further."
 			: "Strength " + step.atStrength + " raises it to " + step.ceiling + " (+" + step.gained + ")",
-			LIGHT_GRAY_COLOR));
+			LIGHT));
 
 		return panel;
 	}
@@ -4487,17 +4595,17 @@ class QuestRoutePanel extends PluginPanel
 		if (headroom > 0)
 		{
 			detail = "+" + headroom + " free" + xpSuffix(xp, skill, ceiling);
-			color = PROGRESS_COMPLETE_COLOR;
+			color = OK;
 		}
 		else if (headroom == 0)
 		{
 			detail = "at the ceiling";
-			color = PROGRESS_INPROGRESS_COLOR;
+			color = WARN;
 		}
 		else
 		{
 			detail = (-headroom) + " past the ceiling";
-			color = PROGRESS_ERROR_COLOR;
+			color = ERR;
 		}
 
 		addRow(grid, skillName(skill) + " " + current, detail, color);
@@ -4511,7 +4619,7 @@ class QuestRoutePanel extends PluginPanel
 	 * this is the whole decision: the cheap ones are the ones that end the
 	 * build.
 	 */
-	private static JPanel costBlock(CombatStats stats, SkillXp xp, List<BuildRule> rules)
+	private static JPanel costBlock(CombatStats stats, SkillXp xp, List<BuildRule> rules, int xpBuffer)
 	{
 		JPanel panel = column();
 
@@ -4522,31 +4630,20 @@ class QuestRoutePanel extends PluginPanel
 			return panel;
 		}
 
-		// Ordered by what the step actually costs. At a pure's stats almost
-		// everything is "+1 level", which discriminates nothing; the XP is
-		// what separates a Defence level that ends the build from a Strength
-		// level that is a week of work. A skill whose XP is not known yet
-		// sorts last rather than sorting as free.
-		// Steps a blocking build rule forbids (no-xp, past a hard cap) sort
-		// after every allowed one and say so, so the top row is the cheapest
-		// level the build can actually take.
-		JPanel grid = grid();
-		boolean anyAllowed = false;
-		for (CostAdvice.Step step : CostAdvice.order(deltas, stats, xp, rules))
+		List<CostAdvice.Step> steps = CostAdvice.order(deltas, stats, xp, rules, xpBuffer);
+		if (steps.isEmpty())
 		{
-			anyAllowed |= step.allowed();
+			panel.add(muted("Next combat level needs a capped skill."));
+			return panel;
+		}
+
+		JPanel grid = grid();
+		for (CostAdvice.Step step : steps)
+		{
 			String detail = "+" + step.delta + xpSuffix(xp, step.skill, step.target);
-			addRow(grid,
-				skillName(step.skill) + " " + step.target,
-				step.allowed() ? detail : "blocked: " + step.blockedBy,
-				step.allowed() ? costColor(step.delta) : PROGRESS_ERROR_COLOR);
+			addRow(grid, skillName(step.skill) + " " + step.target, detail, costColor(step.delta));
 		}
 		panel.add(grid);
-		if (!anyAllowed)
-		{
-			panel.add(gap(4));
-			panel.add(note("Every step is forbidden by a build rule.", LIGHT_GRAY_COLOR));
-		}
 		return panel;
 	}
 
@@ -4568,7 +4665,7 @@ class QuestRoutePanel extends PluginPanel
 		{
 			return "";
 		}
-		return "  ·  " + XpTable.format(cost) + " xp";
+		return "  \u00B7  " + format(cost) + " xp";
 	}
 
 	/**
@@ -4611,13 +4708,13 @@ class QuestRoutePanel extends PluginPanel
 		Color c = BuildRulesOverlay.ruleColor(rule, level, curXp, xpBuffer);
 		if (c == OverlayTheme.BAD)
 		{
-			return PROGRESS_ERROR_COLOR;
+			return ERR;
 		}
 		if (c == OverlayTheme.WARN)
 		{
-			return PROGRESS_INPROGRESS_COLOR;
+			return WARN;
 		}
-		return c == OverlayTheme.GOOD ? PROGRESS_COMPLETE_COLOR : LIGHT_GRAY_COLOR;
+		return c == OverlayTheme.GOOD ? OK : LIGHT;
 	}
 
 	/**
@@ -4642,8 +4739,8 @@ class QuestRoutePanel extends PluginPanel
 	private static JPanel notBuiltBlock(PanelSections section)
 	{
 		JPanel panel = column();
-		panel.add(bold("Not built yet", BRAND_ORANGE.darker()));
-		panel.add(note(section.plan(), LIGHT_GRAY_COLOR));
+		panel.add(bold("Not built yet", ACC.darker()));
+		panel.add(note(section.plan(), LIGHT));
 		return panel;
 	}
 
@@ -4656,13 +4753,13 @@ class QuestRoutePanel extends PluginPanel
 	{
 		if (delta <= 1)
 		{
-			return PROGRESS_ERROR_COLOR;
+			return ERR;
 		}
 		if (delta <= 3)
 		{
-			return PROGRESS_INPROGRESS_COLOR;
+			return WARN;
 		}
-		return PROGRESS_COMPLETE_COLOR;
+		return OK;
 	}
 
 	/**
@@ -4718,17 +4815,17 @@ class QuestRoutePanel extends PluginPanel
 		GridBagConstraints c = new GridBagConstraints();
 		c.gridx = 0;
 		c.weightx = 0;
-		c.anchor = GridBagConstraints.WEST;
+		c.anchor = WEST;
 		c.insets = new Insets(1, 0, 1, 6);
 
 		// A long label or detail wraps rather than being clipped to "Cheese 4/5, in group …".
 		JLabel left = new JLabel(label.length() > 22 ? wrapTo(label, 110) : label);
-		left.setForeground(LIGHT_GRAY_COLOR);
+		left.setForeground(LIGHT);
 		grid.add(left, c);
 
 		c.gridx = 1;
 		c.weightx = 1;
-		c.fill = GridBagConstraints.HORIZONTAL;
+		c.fill = HORIZONTAL;
 		JLabel right = new JLabel(detail.length() > 22
 			? "<html><body style='width:90px;text-align:right'>" + escape(detail) + "</body></html>" : detail,
 			SwingConstants.RIGHT);

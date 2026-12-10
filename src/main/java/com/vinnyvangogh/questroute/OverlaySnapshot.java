@@ -1,9 +1,11 @@
 package com.vinnyvangogh.questroute;
 
-import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import lombok.Getter;
 import lombok.experimental.Accessors;
+import net.runelite.api.Skill;
+import static java.util.Collections.*;
 
 /**
  * Everything the overlays draw, read once and frozen.
@@ -53,17 +55,25 @@ final class OverlaySnapshot
 	private final String characterName;
 	/** Quest points as the game itself counts them. */
 	private final int questPoints;
+	/** Reachable quest XP (ready + later) per hard-capped skill, for the overlay's quest-adjusted note. */
+	private final Map<Skill, Long> cappedQuestXp;
 
 	OverlaySnapshot(CombatStats stats, SkillXp xp, NextQuestStatus route, QuestItems items,
-		List<BuildRule> buildRules, String characterName, int questPoints)
+		List<BuildRule> rules, String name, int qp)
+	{
+		this(stats, xp, route, items, rules, name, qp, emptyMap());
+	}
+
+	OverlaySnapshot(CombatStats stats, SkillXp xp, NextQuestStatus route, QuestItems items,
+		List<BuildRule> rules, String name, int qp, Map<Skill, Long> qXp)
 	{
 		this.stats = stats;
 		this.xp = xp;
 		this.route = route;
 		this.items = items;
-		this.buildRules = buildRules == null ? Collections.emptyList()
-			: Collections.unmodifiableList(buildRules);
-		this.characterName = characterName;
-		this.questPoints = questPoints;
+		this.buildRules = rules == null ? emptyList() : unmodifiableList(rules);
+		this.characterName = name;
+		this.questPoints = qp;
+		this.cappedQuestXp = qXp == null ? emptyMap() : unmodifiableMap(qXp);
 	}
 }

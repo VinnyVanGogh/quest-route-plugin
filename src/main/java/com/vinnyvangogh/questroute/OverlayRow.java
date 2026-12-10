@@ -6,7 +6,10 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import net.runelite.api.Skill;
+import static com.vinnyvangogh.questroute.OverlayTheme.*;
 
 /**
  * One line of an overlay, as a description rather than as drawing code.
@@ -25,7 +28,6 @@ import net.runelite.api.Skill;
 abstract class OverlayRow
 {
 	/** The vertical gap between stacked rows, matching the panel's own. */
-	private static final int ROW_GAP = OverlayTheme.ROW_GAP;
 
 	/** How tall this row will be once drawn into the given width. */
 	abstract int height(Graphics2D g, OverlayContext ctx, int width);
@@ -41,6 +43,12 @@ abstract class OverlayRow
 
 	/** Accent/value colour carried by this row, if any (for tests). */
 	Color accentColor()
+	{
+		return null;
+	}
+
+	/** Skill icon carried by this row, if any (for tests). */
+	Skill skill()
 	{
 		return null;
 	}
@@ -188,30 +196,20 @@ abstract class OverlayRow
 	}
 
 	/** One slot in a {@link #grid}. */
+	@AllArgsConstructor(access = AccessLevel.PACKAGE)
 	static final class Cell
 	{
 		private final int itemId;
 		private final String count;
 		private final boolean held;
-
-		Cell(int itemId, String count, boolean held)
-		{
-			this.itemId = itemId;
-			this.count = count;
-			this.held = held;
-		}
 	}
 
 	// ------------------------------------------------------------------
 
+	@AllArgsConstructor(access = AccessLevel.PRIVATE)
 	private static final class Spacer extends OverlayRow
 	{
 		private final int pixels;
-
-		private Spacer(int pixels)
-		{
-			this.pixels = pixels;
-		}
 
 		@Override
 		int height(Graphics2D g, OverlayContext ctx, int width)
@@ -225,13 +223,15 @@ abstract class OverlayRow
 		}
 	}
 
+	@AllArgsConstructor(access = AccessLevel.PRIVATE)
 	private static final class Header extends OverlayRow
 	{
 		private final String text;
 
-		private Header(String text)
+		@Override
+		String text()
 		{
-			this.text = text;
+			return text;
 		}
 
 		@Override
@@ -246,8 +246,8 @@ abstract class OverlayRow
 		{
 			g.setFont(ctx.smallFont());
 			FontMetrics metrics = g.getFontMetrics();
-			String shown = OverlayTheme.truncate(metrics, text, width);
-			OverlayTheme.shadowed(g, shown, x, y + metrics.getAscent(), OverlayTheme.ACCENT);
+			String shown = truncate(metrics, text, width);
+			shadowed(g, shown, x, y + metrics.getAscent(), ACCENT);
 			int ruleY = y + metrics.getAscent() + 2;
 			g.setColor(new Color(93, 82, 58, 120));
 			g.drawLine(x + metrics.stringWidth(shown) + 4, ruleY, x + width, ruleY);
@@ -261,53 +261,41 @@ abstract class OverlayRow
 		}
 	}
 
+	@AllArgsConstructor(access = AccessLevel.PRIVATE)
 	private static final class Hero extends OverlayRow
 	{
 		private final String text;
 		private final Color color;
 
-		private Hero(String text, Color color)
-		{
-			this.text = text;
-			this.color = color;
-		}
-
 		@Override
 		int height(Graphics2D g, OverlayContext ctx, int width)
 		{
-			g.setFont(OverlayTheme.boldFont());
-			return OverlayTheme.wrap(g.getFontMetrics(), text, width).size()
+			g.setFont(boldFont());
+			return wrap(g.getFontMetrics(), text, width).size()
 				* g.getFontMetrics().getHeight();
 		}
 
 		@Override
 		void draw(Graphics2D g, OverlayContext ctx, int x, int y, int width)
 		{
-			g.setFont(OverlayTheme.boldFont());
+			g.setFont(boldFont());
 			FontMetrics metrics = g.getFontMetrics();
 			int baseline = y + metrics.getAscent();
-			for (String piece : OverlayTheme.wrap(metrics, text, width))
+			for (String piece : wrap(metrics, text, width))
 			{
-				OverlayTheme.shadowed(g, piece, x, baseline, color);
+				shadowed(g, piece, x, baseline, color);
 				baseline += metrics.getHeight();
 			}
 		}
 	}
 
+	@AllArgsConstructor(access = AccessLevel.PACKAGE)
 	private abstract static class KeyValueRow extends OverlayRow
 	{
 		final String left;
 		final String right;
 		final Color leftColor;
 		final Color rightColor;
-
-		KeyValueRow(String left, String right, Color leftColor, Color rightColor)
-		{
-			this.left = left;
-			this.right = right;
-			this.leftColor = leftColor;
-			this.rightColor = rightColor;
-		}
 
 		@Override
 		String text()
@@ -346,7 +334,7 @@ abstract class OverlayRow
 		void draw(Graphics2D g, OverlayContext ctx, int x, int y, int width)
 		{
 			g.setFont(ctx.font());
-			OverlayTheme.keyValue(g, x, y, width, left, leftColor, right, rightColor);
+			keyValue(g, x, y, width, left, leftColor, right, rightColor);
 		}
 
 		@Override
@@ -359,16 +347,11 @@ abstract class OverlayRow
 		}
 	}
 
+	@AllArgsConstructor(access = AccessLevel.PRIVATE)
 	private static final class Note extends OverlayRow
 	{
 		private final String text;
 		private final Color color;
-
-		private Note(String text, Color color)
-		{
-			this.text = text;
-			this.color = color;
-		}
 
 		@Override
 		String text()
@@ -380,7 +363,7 @@ abstract class OverlayRow
 		int height(Graphics2D g, OverlayContext ctx, int width)
 		{
 			g.setFont(ctx.smallFont());
-			return OverlayTheme.wrap(g.getFontMetrics(), text, width).size()
+			return wrap(g.getFontMetrics(), text, width).size()
 				* g.getFontMetrics().getHeight();
 		}
 
@@ -390,9 +373,9 @@ abstract class OverlayRow
 			g.setFont(ctx.smallFont());
 			FontMetrics metrics = g.getFontMetrics();
 			int baseline = y + metrics.getAscent();
-			for (String piece : OverlayTheme.wrap(metrics, text, width))
+			for (String piece : wrap(metrics, text, width))
 			{
-				OverlayTheme.shadowed(g, piece, x, baseline, color);
+				shadowed(g, piece, x, baseline, color);
 				baseline += metrics.getHeight();
 			}
 		}
@@ -407,7 +390,7 @@ abstract class OverlayRow
 
 		private Overflow(String text)
 		{
-			this.inner = new Note(text, OverlayTheme.MUTED);
+			this.inner = new Note(text, MUTED);
 		}
 
 		@Override
@@ -429,6 +412,7 @@ abstract class OverlayRow
 		}
 	}
 
+	@AllArgsConstructor(access = AccessLevel.PRIVATE)
 	private static final class Bar extends OverlayRow
 	{
 		private static final int BAR_HEIGHT = 7;
@@ -437,14 +421,6 @@ abstract class OverlayRow
 		private final String caption;
 		private final double fraction;
 		private final Color color;
-
-		private Bar(String label, String caption, double fraction, Color color)
-		{
-			this.label = label;
-			this.caption = caption;
-			this.fraction = fraction;
-			this.color = color;
-		}
 
 		@Override
 		String text()
@@ -470,12 +446,13 @@ abstract class OverlayRow
 		{
 			g.setFont(ctx.smallFont());
 			FontMetrics metrics = g.getFontMetrics();
-			OverlayTheme.keyValue(g, x, y, width, label, OverlayTheme.TEXT,
-				caption, OverlayTheme.MUTED);
+			keyValue(g, x, y, width, label, TEXT,
+				caption, MUTED);
 			OverlayTheme.bar(g, x, y + metrics.getHeight() + 1, width, BAR_HEIGHT, fraction, color);
 		}
 	}
 
+	@AllArgsConstructor(access = AccessLevel.PRIVATE)
 	private static final class Item extends OverlayRow
 	{
 		private final int itemId;
@@ -484,17 +461,6 @@ abstract class OverlayRow
 		private final boolean held;
 		private final Color nameColor;
 		private final Color rightColor;
-
-		private Item(int itemId, String name, String right, boolean held,
-			Color nameColor, Color rightColor)
-		{
-			this.itemId = itemId;
-			this.name = name;
-			this.right = right;
-			this.held = held;
-			this.nameColor = nameColor;
-			this.rightColor = rightColor;
-		}
 
 		/**
 		 * Icon rows shrink to a text line when pictures are off, and to a
@@ -555,14 +521,14 @@ abstract class OverlayRow
 			if (drawsIcon(ctx))
 			{
 				int slotWidth = OverlayIcons.ITEM_WIDTH - 6;
-				OverlayTheme.slot(g, x, y, slotWidth, rowHeight, held);
+				slot(g, x, y, slotWidth, rowHeight, held);
 				BufferedImage image = ctx.icons().item(itemId);
-				OverlayTheme.icon(g, image, x, y, slotWidth, rowHeight, held);
+				icon(g, image, x, y, slotWidth, rowHeight, held);
 				if (!ctx.mode().showsText() && right != null && !right.isEmpty())
 				{
 					// Icon-only still has to say "three of these", or a list
 					// of five items reads as five singles.
-					OverlayTheme.stackCount(g, x, y, right, rightColor);
+					stackCount(g, x, y, right, rightColor);
 				}
 				textX = x + slotWidth + 5;
 			}
@@ -577,12 +543,12 @@ abstract class OverlayRow
 			int baseline = y + (rowHeight - metrics.getHeight()) / 2 + metrics.getAscent();
 			int room = width - (textX - x);
 			int rightWidth = right == null || right.isEmpty() ? 0 : metrics.stringWidth(right);
-			OverlayTheme.shadowed(g,
-				OverlayTheme.truncate(metrics, name, room - (rightWidth == 0 ? 0 : rightWidth + 6)),
+			shadowed(g,
+				truncate(metrics, name, room - (rightWidth == 0 ? 0 : rightWidth + 6)),
 				textX, baseline, nameColor);
 			if (rightWidth > 0)
 			{
-				OverlayTheme.shadowed(g, right, x + width - rightWidth, baseline, rightColor);
+				shadowed(g, right, x + width - rightWidth, baseline, rightColor);
 			}
 		}
 	}
@@ -595,6 +561,12 @@ abstract class OverlayRow
 		{
 			super(left, right, leftColor, rightColor);
 			this.skill = skill;
+		}
+
+		@Override
+		Skill skill()
+		{
+			return skill;
 		}
 
 		@Override
@@ -631,12 +603,12 @@ abstract class OverlayRow
 			int room = width - (textX - x);
 			int rightWidth = right == null || right.isEmpty() ? 0 : metrics.stringWidth(right);
 			String shownLeft = ctx.mode().showsText() ? left : "";
-			OverlayTheme.shadowed(g,
-				OverlayTheme.truncate(metrics, shownLeft, room - (rightWidth == 0 ? 0 : rightWidth + 6)),
+			shadowed(g,
+				truncate(metrics, shownLeft, room - (rightWidth == 0 ? 0 : rightWidth + 6)),
 				textX, baseline, leftColor);
 			if (rightWidth > 0)
 			{
-				OverlayTheme.shadowed(g, right, x + width - rightWidth, baseline, rightColor);
+				shadowed(g, right, x + width - rightWidth, baseline, rightColor);
 			}
 		}
 	}
@@ -779,11 +751,11 @@ abstract class OverlayRow
 				Cell cell = cells.get(index);
 				int slotX = x + (index % columns) * (SLOT_W + GAP);
 				int slotY = y + (index / columns) * (SLOT_H + GAP);
-				OverlayTheme.slot(g, slotX, slotY, SLOT_W, SLOT_H, cell.held);
-				OverlayTheme.icon(g, ctx.icons().item(cell.itemId),
+				slot(g, slotX, slotY, SLOT_W, SLOT_H, cell.held);
+				icon(g, ctx.icons().item(cell.itemId),
 					slotX, slotY, SLOT_W, SLOT_H, cell.held);
-				OverlayTheme.stackCount(g, slotX, slotY, cell.count,
-					cell.held ? OverlayTheme.GOOD : OverlayTheme.TEXT);
+				stackCount(g, slotX, slotY, cell.count,
+					cell.held ? GOOD : TEXT);
 			}
 		}
 

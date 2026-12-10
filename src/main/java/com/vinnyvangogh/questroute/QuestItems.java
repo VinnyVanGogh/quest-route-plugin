@@ -4,6 +4,7 @@ import com.vinnyvangogh.questroute.shop.ReusableTools;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import static java.util.Collections.*;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -56,7 +57,7 @@ class QuestItems
 	private long recommendedCoins;
 	private int magicLevel = 99;
 	/** Item ids this world will not sell because it is free-to-play; empty on a members world. */
-	private Set<Integer> membersOnly = Collections.emptySet();
+	private Set<Integer> membersOnly = emptySet();
 	@Getter(AccessLevel.NONE)
 	private int cachedSignature;
 	@Getter(AccessLevel.NONE)
@@ -152,12 +153,12 @@ class QuestItems
 		private final boolean recommended;
 		private long equivalentOwned;
 		private long inGroupStorage;
-		private List<String> members = Collections.emptyList();
+		private List<String> members = emptyList();
 
 		/** Records every tier of the category. Returns this line, for chaining. */
 		Line withMembers(List<String> names)
 		{
-			this.members = names == null ? Collections.emptyList() : names;
+			this.members = names == null ? emptyList() : names;
 			return this;
 		}
 
@@ -246,7 +247,7 @@ class QuestItems
 		 */
 		List<String> dropSourceNames()
 		{
-			return dropSourceNames == null ? Collections.emptyList() : dropSourceNames;
+			return dropSourceNames == null ? emptyList() : dropSourceNames;
 		}
 
 		/**
@@ -260,7 +261,7 @@ class QuestItems
 		/** The wiki's own parentheticals for this line, verbatim. */
 		List<String> notes()
 		{
-			return notes == null ? Collections.emptyList() : notes;
+			return notes == null ? emptyList() : notes;
 		}
 
 		/**
@@ -280,12 +281,12 @@ class QuestItems
 
 		List<String> sources()
 		{
-			return sources == null ? Collections.emptyList() : sources;
+			return sources == null ? emptyList() : sources;
 		}
 
 		List<String> shopNames()
 		{
-			return shopNames == null ? Collections.emptyList() : shopNames;
+			return shopNames == null ? emptyList() : shopNames;
 		}
 
 		void setEquivalentOwned(long equivalentOwned)
@@ -368,20 +369,20 @@ class QuestItems
 
 		List<String> sources()
 		{
-			return sources == null ? Collections.emptyList() : sources;
+			return sources == null ? emptyList() : sources;
 		}
 	}
 
 	static QuestItems of(QuestGraph graph, PlayerState account, Map<String, Long> held, boolean bankSeen)
 	{
-		return of(graph, account, held, bankSeen, Collections.emptySet(),
-			Collections.emptySet());
+		return of(graph, account, held, bankSeen, emptySet(),
+			emptySet());
 	}
 
 	static QuestItems of(QuestGraph graph, PlayerState account, Map<String, Long> held, boolean bankSeen,
 		Set<String> upcoming)
 	{
-		return of(graph, account, held, bankSeen, upcoming, Collections.emptySet());
+		return of(graph, account, held, bankSeen, upcoming, emptySet());
 	}
 
 	/**
@@ -394,7 +395,7 @@ class QuestItems
 	static QuestItems of(QuestGraph graph, PlayerState account, Map<String, Long> held, boolean bankSeen,
 		Set<String> upcoming, Set<String> plan)
 	{
-		return of(graph, account, held, bankSeen, upcoming, plan, Collections.emptyMap());
+		return of(graph, account, held, bankSeen, upcoming, plan, emptyMap());
 	}
 
 	/**
@@ -1023,7 +1024,7 @@ class QuestItems
 		private List<String> shopNames;
 		/** Shops kept as sources whose stock of this item is unconfirmed -- see {@link ShopStock.State#MAY_BE_OUT}. */
 		@Getter(AccessLevel.NONE)
-		private Set<String> mayBeOutShops = Collections.emptySet();
+		private Set<String> mayBeOutShops = emptySet();
 		private final List<String> dropSourceNames;
 		private final List<String> questNames = new ArrayList<>();
 		@Getter(AccessLevel.NONE)
@@ -1103,7 +1104,7 @@ class QuestItems
 		 */
 		List<String> dropSourceNames()
 		{
-			return dropSourceNames == null ? Collections.emptyList() : dropSourceNames;
+			return dropSourceNames == null ? emptyList() : dropSourceNames;
 		}
 
 		/** Convenience for callers with no placeholder to report -- mainly tests. */
@@ -1126,7 +1127,7 @@ class QuestItems
 
 		List<String> sources()
 		{
-			return sources == null ? Collections.emptyList() : sources;
+			return sources == null ? emptyList() : sources;
 		}
 
 		/**
@@ -1136,7 +1137,7 @@ class QuestItems
 		 */
 		List<String> shopNames()
 		{
-			return shopNames == null ? Collections.emptyList() : shopNames;
+			return shopNames == null ? emptyList() : shopNames;
 		}
 
 		/** Whether this item's stock at the named shop was last seen empty, long enough ago to have restocked. */
