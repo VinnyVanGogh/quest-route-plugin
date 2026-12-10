@@ -688,7 +688,7 @@ public class QuestRoutePlugin extends Plugin
 		navButton = NavigationButton.builder()
 			.tooltip("Quest Route")
 			.icon(icon())
-			.priority(7)
+			.priority(config.sidebarPosition())
 			.panel(panel)
 			.build();
 		clientToolbar.addNavigation(navButton);
@@ -1233,6 +1233,18 @@ public class QuestRoutePlugin extends Plugin
 	{
 		if (!GROUP.equals(event.getGroup()))
 		{
+			return;
+		}
+		if ("sidebarPosition".equals(event.getKey()) && navButton != null)
+		{
+			javax.swing.SwingUtilities.invokeLater(() ->
+			{
+				if (navButton != null)
+				{
+					navButton = swapNavButton(clientToolbar::removeNavigation,
+						clientToolbar::addNavigation, navButton, config.sidebarPosition());
+				}
+			});
 			return;
 		}
 		if (panel != null)
@@ -4270,6 +4282,24 @@ public class QuestRoutePlugin extends Plugin
 	 * icon, packaged next to this class as {@code icon.png} and scaled down
 	 * to the sidebar's size.
 	 */
+	/**
+	 * Replaces the sidebar button with one at a new priority, keeping the
+	 * same tooltip, icon and panel. Returns the new button.
+	 */
+	static NavigationButton swapNavButton(java.util.function.Consumer<NavigationButton> remove,
+		java.util.function.Consumer<NavigationButton> add, NavigationButton old, int priority)
+	{
+		NavigationButton replacement = NavigationButton.builder()
+			.tooltip(old.getTooltip())
+			.icon(old.getIcon())
+			.priority(priority)
+			.panel(old.getPanel())
+			.build();
+		remove.accept(old);
+		add.accept(replacement);
+		return replacement;
+	}
+
 	static BufferedImage icon()
 	{
 		return ImageUtil.resizeImage(

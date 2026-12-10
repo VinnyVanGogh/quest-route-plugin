@@ -63,7 +63,10 @@ public class OverlaySettingsPanelConfigParityTest
 			// Quest warning: a toggle in RuneLite's config panel beside the
 			// chat settings, plus the hidden list the popup's "don't warn
 			// again" writes.
-			"questWarnings", "questWarningMuted");
+			"questWarnings", "questWarningMuted",
+			// Sidebar position: where RuneLite places this plugin's own icon,
+			// so it lives in RuneLite's config panel only.
+			"sidebarPosition");
 
 	private static final Path PANEL_SOURCE =
 		Path.of("src/main/java/com/vinnyvangogh/questroute/OverlaySettingsPanel.java");
