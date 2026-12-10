@@ -63,17 +63,31 @@ public class SkillPlanTest
 	public void everyBandLeadsWithItsBiggestPayout() throws Exception
 	{
 		SkillPlan plan = plan(fresh(), "Cooking", 50);
-		assertOrdered(plan.ready());
-		assertOrdered(plan.later());
-		assertOrdered(plan.lost());
+		assertOrderedByXp(plan.ready());
+		assertOrderedByWorkThenXp(plan.later());
+		assertOrderedByWorkThenXp(plan.lost());
 	}
 
-	private static void assertOrdered(java.util.List<SkillPlan.Entry> entries)
+	private static void assertOrderedByXp(java.util.List<SkillPlan.Entry> entries)
 	{
 		for (int i = 1; i < entries.size(); i++)
 		{
-			assertTrue("entries are ordered by experience, descending",
+			assertTrue("ready entries are ordered by experience, descending",
 				entries.get(i - 1).xp() >= entries.get(i).xp());
+		}
+	}
+
+	private static void assertOrderedByWorkThenXp(java.util.List<SkillPlan.Entry> entries)
+	{
+		for (int i = 1; i < entries.size(); i++)
+		{
+			SkillPlan.Entry prev = entries.get(i - 1);
+			SkillPlan.Entry curr = entries.get(i);
+			assertTrue("entries sort by least work first, then most XP: "
+					+ prev.questName() + " (" + prev.workCount() + ", " + prev.xp() + ") before "
+					+ curr.questName() + " (" + curr.workCount() + ", " + curr.xp() + ")",
+				prev.workCount() < curr.workCount()
+					|| (prev.workCount() == curr.workCount() && prev.xp() >= curr.xp()));
 		}
 	}
 
