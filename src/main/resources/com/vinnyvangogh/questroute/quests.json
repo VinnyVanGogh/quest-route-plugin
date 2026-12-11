@@ -45639,6 +45639,198 @@
       }
     }
   ],
+  "drop_objects": [
+    {
+      "source": "Crate (Elemental Workshop I, leather)",
+      "object_ids": [3394],
+      "cite": "OSRS wiki Crate (Elemental Workshop I, leather) infobox id = 3394"
+    },
+    {
+      "source": "Tar barrel#Full",
+      "object_ids": [16860],
+      "cite": "OSRS wiki Tar barrel infobox id1 = 16860 (Full version only; Empty is 16688 and gives no tar)"
+    },
+    {
+      "source": "Crate (Armadyl's Eyrie)",
+      "object_ids": [26519],
+      "cite": "OSRS wiki Crate (Armadyl's Eyrie) object id"
+    },
+    {
+      "source": "Crate (Blisterwood logs)",
+      "object_ids": [62076],
+      "cite": "OSRS wiki Crate (Blisterwood logs) object id"
+    },
+    {
+      "source": "Crate (cleaning kit)",
+      "object_ids": [30942],
+      "cite": "OSRS wiki Crate (cleaning kit) object id"
+    },
+    {
+      "source": "Crate (Goblin Temple)",
+      "object_ids": [43086],
+      "cite": "OSRS wiki Crate (Goblin Temple) object id"
+    },
+    {
+      "source": "Cupboard (specimen jar)",
+      "object_ids": [17302, 17303],
+      "cite": "OSRS wiki Cupboard (specimen jar) object ids (closed, open)"
+    },
+    {
+      "source": "Goutweed Crate",
+      "object_ids": [3822],
+      "cite": "OSRS wiki Goutweed Crate object id"
+    },
+    {
+      "source": "Marlo's crate",
+      "object_ids": [24940],
+      "cite": "OSRS wiki Marlo's crate object id"
+    },
+    {
+      "source": "Muddy chest",
+      "object_ids": [170],
+      "cite": "OSRS wiki Muddy chest object id (closed; 171 is the open chest)"
+    },
+    {
+      "source": "Unlocked Ogre chest",
+      "object_ids": [3378],
+      "cite": "OSRS wiki Unlocked Ogre chest object id"
+    },
+    {
+      "source": "Sacks (Digsite)",
+      "object_ids": [2356],
+      "cite": "OSRS wiki Sacks (Digsite) object id (the specimen jar sack; 2354 and 2355 are plain scenery)"
+    },
+    {
+      "source": "Tools (Varrock Museum)",
+      "object_ids": [24535],
+      "cite": "OSRS wiki Tools (Varrock Museum) object id"
+    },
+    {
+      "source": "Rotten Apple Pile",
+      "object_ids": [8809],
+      "cite": "OSRS wiki Rotten Apple Pile object id"
+    },
+    {
+      "source": "Barrel (cooking apples)#Rotten",
+      "object_ids": [16884],
+      "cite": "OSRS wiki Barrel (cooking apples) object id (Rotten version; 16885 Apples and 16886 Empty excluded)"
+    },
+    {
+      "source": "Birdhouse (scenery)",
+      "object_ids": [30555],
+      "cite": "OSRS wiki Birdhouse (scenery) object id"
+    },
+    {
+      "source": "Oak birdhouse",
+      "object_ids": [30558],
+      "cite": "OSRS wiki Oak birdhouse object id"
+    },
+    {
+      "source": "Nettles (scenery)",
+      "object_ids": [1181, 5253, 5254, 5255, 5256, 5257, 5258],
+      "cite": "OSRS wiki Nettles (scenery) object ids (all versions with a Pick option)"
+    },
+    {
+      "source": "Goutweed (plant)",
+      "object_ids": [9048],
+      "cite": "OSRS wiki Goutweed (plant) object id"
+    },
+    {
+      "source": "Snape grass plant",
+      "object_ids": [33673],
+      "cite": "OSRS wiki Snape grass plant object id"
+    },
+    {
+      "source": "Limpwurt plant",
+      "object_ids": [7855],
+      "cite": "OSRS wiki Limpwurt plant object id"
+    },
+    {
+      "source": "Whiteberry bush",
+      "object_ids": [7722, 7723, 7724, 7725],
+      "cite": "OSRS wiki Whiteberry bush object ids (pick-from states; 7726 is check-health only)"
+    },
+    {
+      "source": "Jangerberry bush",
+      "object_ids": [7641, 7642, 7643, 7644],
+      "cite": "OSRS wiki Jangerberry bush object ids (pick-from states; 7645 is check-health only)"
+    },
+    {
+      "source": "Cadavaberry bush",
+      "object_ids": [7588, 7589, 7590, 7591],
+      "cite": "OSRS wiki Cadavaberry bush object ids (pick-from states; 7592 is check-health only)"
+    },
+    {
+      "source": "Cadava bush (wild)",
+      "object_ids": [23625, 23626],
+      "cite": "OSRS wiki Cadava bush (wild) object ids (berried states; 23627 has no berries)"
+    },
+    {
+      "source": "Blisterwood tree",
+      "object_ids": [37989],
+      "cite": "OSRS wiki Blisterwood tree object id"
+    },
+    {
+      "source": "Dead tree (2021 Christmas event)",
+      "object_ids": [42907],
+      "cite": "OSRS wiki Dead tree (2021 Christmas event) object id"
+    },
+    {
+      "source": "Oak tree (2024 Christmas event)",
+      "object_ids": [55913],
+      "cite": "OSRS wiki Oak tree (2024 Christmas event) object id"
+    },
+    {
+      "source": "Jungle tree",
+      "object_ids": [4818, 4820],
+      "cite": "OSRS wiki Jungle tree object ids"
+    },
+    {
+      "source": "Magic tree",
+      "object_ids": [10834],
+      "cite": "OSRS wiki Magic tree object id"
+    },
+    {
+      "source": "Magic tree (Farming)",
+      "object_ids": [8408, 8409],
+      "cite": "OSRS wiki Magic tree (Farming) object ids (grown, choppable; stump 8410 excluded)"
+    },
+    {
+      "source": "Maple tree",
+      "object_ids": [10832, 36681, 40754],
+      "cite": "OSRS wiki Maple tree object ids"
+    },
+    {
+      "source": "Maple tree (Farming)",
+      "object_ids": [8443, 8444],
+      "cite": "OSRS wiki Maple tree (Farming) object ids (grown, choppable; stump 8445 excluded)"
+    },
+    {
+      "source": "Oak tree",
+      "object_ids": [10820, 42395, 51772],
+      "cite": "OSRS wiki Oak tree object ids"
+    },
+    {
+      "source": "Willow tree",
+      "object_ids": [10819, 10829, 10831, 10833],
+      "cite": "OSRS wiki Willow tree object ids (versions 1 to 4)"
+    },
+    {
+      "source": "Willow tree (Farming)",
+      "object_ids": [8487, 8488],
+      "cite": "OSRS wiki Willow tree (Farming) object ids (grown, choppable; stump 8489 excluded)"
+    },
+    {
+      "source": "Barronite rocks",
+      "object_ids": [41547, 41548],
+      "cite": "OSRS wiki Barronite rocks object ids (full; empty 41549 and 41550 excluded)"
+    },
+    {
+      "source": "Soft clay rocks",
+      "object_ids": [36210],
+      "cite": "OSRS wiki Soft clay rocks object id"
+    }
+  ],
   "drop_locations": [
     {
       "source_name": "Abyssal guardian",

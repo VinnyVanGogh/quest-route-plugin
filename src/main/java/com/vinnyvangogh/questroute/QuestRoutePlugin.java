@@ -1528,6 +1528,28 @@ public class QuestRoutePlugin extends Plugin
 		};
 	}
 
+	private Map<String, java.util.Set<Integer>> dropObjectIds = emptyMap();
+	private QuestGraph dropObjectIdsFor;
+
+	/**
+	 * The scene object ids of each world-object drop source, by lower-cased
+	 * source key; empty without a graph. Rebuilt when the graph changes.
+	 */
+	Map<String, java.util.Set<Integer>> dropObjectIds()
+	{
+		QuestGraph graph = questGraph;
+		if (graph == null)
+		{
+			return emptyMap();
+		}
+		if (graph != dropObjectIdsFor)
+		{
+			dropObjectIds = graph.dropObjectIds();
+			dropObjectIdsFor = graph;
+		}
+		return dropObjectIds;
+	}
+
 	/** The first quest item line with this name, any case, or null. Rebuilt when the graph changes. */
 	private QuestGraph.Item questItemNamed(String name)
 	{

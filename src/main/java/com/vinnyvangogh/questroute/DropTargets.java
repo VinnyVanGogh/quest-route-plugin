@@ -6,9 +6,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.experimental.Accessors;
 
 /**
@@ -28,33 +28,49 @@ import lombok.experimental.Accessors;
  * that is not a drop, because once a shop is at least as good as a monster,
  * buying is the better answer. A drop from a monster's junk table ("Drop:
  * Yama#Junk (3/11)") is never a target: the wiki files it under junk because
- * it is not what you kill that monster for. The name is matched against NPC
- * and object names in the scene, so a source that is a world object ("Drop:
- * Cadavaberry bush (Always)") is highlighted the same way as a monster.
+ * it is not what you kill that monster for. A creature's name is matched
+ * against NPC names in the scene only. A world object ("Drop: Crate
+ * (Elemental Workshop I, leather) (Always)") is never matched by name, since
+ * one name is shared by every crate in the scene: it is outlined only when the
+ * quest data's {@code drop_objects} table lists its object ids, and only the
+ * objects with those ids.
  */
 final class DropTargets
 {
 	private static final String DROP_PREFIX = "Drop:";
 	private static final String JUNK_TABLE = "junk";
-	private static final java.util.Set<String> SCENERY_WORDS = java.util.Set.of(
-		"crate", "crates", "barrel", "barrels", "box", "boxes", "chest", "chests", "sack",
-		"sacks", "shelves", "shelf", "cupboard", "cupboards", "rubble", "rock", "rocks",
-		"tree", "trees", "bush", "plant", "pile", "birdhouse", "nettles", "spot", "token",
-		"grass", "goutweed", "pack");
 
 	private DropTargets()
 	{
 	}
 
-	/** One source worth outlining, and what it gives. */
+	/**
+	 * One source worth outlining, and what it gives. An NPC target carries a
+	 * name and no object ids; an object target carries the ids of the scene
+	 * objects to outline and is never matched by name.
+	 */
 	@Getter(AccessLevel.PACKAGE)
 	@Accessors(fluent = true)
-	@RequiredArgsConstructor
 	static final class Target
 	{
 		private final String sourceName;
 		private final String itemName;
 		private final long outstanding;
+		private final Set<Integer> objectIds;
+
+		Target(String sourceName, String itemName, long outstanding, Set<Integer> objectIds)
+		{
+			this.sourceName = sourceName;
+			this.itemName = itemName;
+			this.outstanding = outstanding;
+			this.objectIds = objectIds == null ? Collections.emptySet() : objectIds;
+		}
+
+		/** True when this source is a world object, outlined by id only. */
+		boolean isObject()
+		{
+			return !objectIds.isEmpty();
+		}
 
 		/** The text drawn beside the outline: "drops White bead". */
 		String label()
@@ -64,52 +80,58 @@ final class DropTargets
 	}
 
 	/**
-	 * The names that drop an item as its main sources: the leading drops
+	 * The source keys that drop an item as its main sources: the leading drops
 	 * before the first source of any other kind (a shop), junk tables left
-	 * out; empty when the best source is not a drop, or there is none.
-	 *
-	 * <p>"Drop: Yama#Junk (3/11)" names "Yama" on its junk table: the wiki's
-	 * table anchor and the rate are not part of the creature's name, and a
-	 * junk-table drop is skipped rather than outlined.
+	 * out, each with its trailing rate removed and its wiki table anchor kept
+	 * ("Crate (Elemental Workshop I, leather)", "Tar barrel#Full"). The key is
+	 * what {@code drop_objects} in the quest data is keyed by.
 	 */
-	static List<String> dropOnlyNames(List<String> sources)
+	static List<String> dropSourceKeys(List<String> sources)
 	{
 		if (sources == null)
 		{
 			return Collections.emptyList();
 		}
-		Map<String, String> names = new LinkedHashMap<>();
+		Map<String, String> keys = new LinkedHashMap<>();
 		for (String source : sources)
 		{
 			if (source == null || !source.startsWith(DROP_PREFIX))
 			{
 				break;
 			}
-			String name = source.substring(DROP_PREFIX.length());
-			int cut = name.indexOf(" (");
-			if (cut >= 0)
+			String key = stripRate(source.substring(DROP_PREFIX.length()).trim());
+			int anchor = key.indexOf('#');
+			if (anchor >= 0 && JUNK_TABLE.equalsIgnoreCase(key.substring(anchor + 1).trim()))
 			{
-				// "(Always)", "(5/128)" and "(Common)" are rates; any other
-				// bracket ("(Elemental Workshop I, leather)") pins one
-				// instance, which a bare name would turn into all of them.
-				int close = name.indexOf(')', cut);
-				if (close < 0 || !isRate(name.substring(cut + 2, close)))
-				{
-					continue;
-				}
-				name = name.substring(0, cut);
+				continue;
 			}
-			cut = name.indexOf('#');
-			if (cut >= 0)
+			if (!key.isEmpty())
 			{
-				if (JUNK_TABLE.equalsIgnoreCase(name.substring(cut + 1).trim()))
-				{
-					continue;
-				}
-				name = name.substring(0, cut);
+				keys.putIfAbsent(key.toLowerCase(Locale.ROOT), key);
 			}
-			name = name.trim();
-			if (!name.isEmpty() && !isScenery(name))
+		}
+		return new ArrayList<>(keys.values());
+	}
+
+	/**
+	 * The creature names that drop an item as its main sources, junk tables
+	 * left out; empty when the best source is not a drop, or there is none.
+	 *
+	 * <p>"Drop: Yama#Junk (3/11)" names "Yama" on its junk table: the rate, the
+	 * wiki's table anchor and a location qualifier ("Cyclops (Catacombs of
+	 * Kourend)") are not part of the creature's name, and a junk-table drop is
+	 * skipped rather than outlined. A world object that shares this path
+	 * ("Crate") yields a name too, but names are matched against NPCs only, so
+	 * it never outlines anything; objects are outlined by id, see
+	 * {@link #targets(List, String, Map)}.
+	 */
+	static List<String> dropOnlyNames(List<String> sources)
+	{
+		Map<String, String> names = new LinkedHashMap<>();
+		for (String key : dropSourceKeys(sources))
+		{
+			String name = npcName(key);
+			if (!name.isEmpty())
 			{
 				names.putIfAbsent(name.toLowerCase(Locale.ROOT), name);
 			}
@@ -117,13 +139,24 @@ final class DropTargets
 		return new ArrayList<>(names.values());
 	}
 
+	/** Every source to outline, NPCs by name only; see {@link #targets(List, String, Map)}. */
+	static List<Target> targets(List<QuestItems.Total> totals, String currentQuest)
+	{
+		return targets(totals, currentQuest, Collections.emptyMap());
+	}
+
 	/**
 	 * Every source to outline for what the route still needs.
 	 *
 	 * @param currentQuest restrict to items this quest needs, or null for
 	 *     every quest the list covers
+	 * @param objectIds the object ids of each world-object source, by its
+	 *     lower-cased {@link #dropSourceKeys source key}. A source found here
+	 *     becomes an object target (ids only); any other source becomes an NPC
+	 *     name target, and an object without an id is therefore never outlined.
 	 */
-	static List<Target> targets(List<QuestItems.Total> totals, String currentQuest)
+	static List<Target> targets(List<QuestItems.Total> totals, String currentQuest,
+		Map<String, Set<Integer>> objectIds)
 	{
 		if (totals == null)
 		{
@@ -140,12 +173,36 @@ final class DropTargets
 			{
 				continue;
 			}
-			for (String name : dropOnlyNames(total.sources()))
+			for (String key : dropSourceKeys(total.sources()))
 			{
-				out.add(new Target(name, total.name(), total.outstanding()));
+				Set<Integer> ids = objectIds == null ? null : objectIds.get(key.toLowerCase(Locale.ROOT));
+				if (ids != null && !ids.isEmpty())
+				{
+					out.add(new Target(key, total.name(), total.outstanding(), ids));
+					continue;
+				}
+				String name = npcName(key);
+				if (!name.isEmpty())
+				{
+					out.add(new Target(name, total.name(), total.outstanding(), null));
+				}
 			}
 		}
 		return out;
+	}
+
+	/** The label to draw for each object id the targets name; objects with other ids get none. */
+	static Map<Integer, String> objectLabels(List<Target> targets)
+	{
+		Map<Integer, String> labels = new LinkedHashMap<>();
+		for (Target target : targets)
+		{
+			for (int id : target.objectIds())
+			{
+				labels.merge(id, target.label(), (a, b) -> a + ", " + b.substring("drops ".length()));
+			}
+		}
+		return labels;
 	}
 
 	/**
@@ -183,21 +240,42 @@ final class DropTargets
 			|| t.matches("[0-9,]+(/[0-9,]+)?");
 	}
 
-	/**
-	 * A generic world-object name (Crate, Tar barrel, Chest, a tree...). Many
-	 * objects in the scene share it, so it is never matched by name; an object
-	 * would have to be matched by its id, and the bundled data has none.
-	 */
-	static boolean isScenery(String name)
+	/** "Imp (5/128)" to "Imp"; a bracket that is not a rate ("(Aldarin)") stays. */
+	private static String stripRate(String text)
 	{
-		for (String word : name.toLowerCase(Locale.ROOT).split("[^a-z]+"))
+		if (text.endsWith(")"))
 		{
-			if (SCENERY_WORDS.contains(word))
+			int open = text.lastIndexOf(" (");
+			if (open >= 0 && isRate(text.substring(open + 2, text.length() - 1)))
 			{
-				return true;
+				return text.substring(0, open).trim();
 			}
 		}
-		return false;
+		return text;
+	}
+
+	/**
+	 * The creature a source key names: the table anchor and any trailing
+	 * location or instance qualifier removed, so "Bandit (Bandit Camp)" is
+	 * "Bandit" and "Skeleton (Tarn's Lair)#Low level" is "Skeleton".
+	 */
+	private static String npcName(String key)
+	{
+		String name = key;
+		int anchor = name.indexOf('#');
+		if (anchor >= 0)
+		{
+			name = name.substring(0, anchor).trim();
+		}
+		if (name.endsWith(")"))
+		{
+			int open = name.indexOf(" (");
+			if (open > 0)
+			{
+				name = name.substring(0, open);
+			}
+		}
+		return name.trim();
 	}
 
 	private static String plural(String name)
