@@ -36,6 +36,11 @@ final class DropTargets
 {
 	private static final String DROP_PREFIX = "Drop:";
 	private static final String JUNK_TABLE = "junk";
+	private static final java.util.Set<String> SCENERY_WORDS = java.util.Set.of(
+		"crate", "crates", "barrel", "barrels", "box", "boxes", "chest", "chests", "sack",
+		"sacks", "shelves", "shelf", "cupboard", "cupboards", "rubble", "rock", "rocks",
+		"tree", "trees", "bush", "plant", "pile", "birdhouse", "nettles", "spot", "token",
+		"grass", "goutweed", "pack");
 
 	private DropTargets()
 	{
@@ -84,6 +89,14 @@ final class DropTargets
 			int cut = name.indexOf(" (");
 			if (cut >= 0)
 			{
+				// "(Always)", "(5/128)" and "(Common)" are rates; any other
+				// bracket ("(Elemental Workshop I, leather)") pins one
+				// instance, which a bare name would turn into all of them.
+				int close = name.indexOf(')', cut);
+				if (close < 0 || !isRate(name.substring(cut + 2, close)))
+				{
+					continue;
+				}
 				name = name.substring(0, cut);
 			}
 			cut = name.indexOf('#');
@@ -96,7 +109,7 @@ final class DropTargets
 				name = name.substring(0, cut);
 			}
 			name = name.trim();
-			if (!name.isEmpty())
+			if (!name.isEmpty() && !isScenery(name))
 			{
 				names.putIfAbsent(name.toLowerCase(Locale.ROOT), name);
 			}
@@ -160,6 +173,31 @@ final class DropTargets
 			out.append(" and more");
 		}
 		return out.toString();
+	}
+
+	/** The bracket text is a drop rate: "Always", "Common", "5/128", "2,725/19,250". */
+	private static boolean isRate(String text)
+	{
+		String t = text.trim();
+		return t.equalsIgnoreCase("always") || t.equalsIgnoreCase("common")
+			|| t.matches("[0-9,]+(/[0-9,]+)?");
+	}
+
+	/**
+	 * A generic world-object name (Crate, Tar barrel, Chest, a tree...). Many
+	 * objects in the scene share it, so it is never matched by name; an object
+	 * would have to be matched by its id, and the bundled data has none.
+	 */
+	static boolean isScenery(String name)
+	{
+		for (String word : name.toLowerCase(Locale.ROOT).split("[^a-z]+"))
+		{
+			if (SCENERY_WORDS.contains(word))
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static String plural(String name)

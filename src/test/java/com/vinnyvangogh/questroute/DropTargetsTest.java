@@ -27,8 +27,29 @@ public class DropTargetsTest
 		assertEquals(List.of("Imp"), DropTargets.dropOnlyNames(IMP));
 		assertEquals(List.of("Yama", "Imp"),
 			DropTargets.dropOnlyNames(List.of("Drop: Yama#Main (3/11)", "Drop: Imp (5/128)")));
-		assertEquals(List.of("Cadavaberry bush"),
-			DropTargets.dropOnlyNames(List.of("Drop: Cadavaberry bush (Always)")));
+		assertEquals(List.of("Jogre"),
+			DropTargets.dropOnlyNames(List.of("Drop: Jogre (Always)")));
+	}
+
+	/** The Board's case: leather from one crate, swamp tar from one barrel, not every crate and barrel. */
+	@Test
+	public void sceneryAndQualifiedSourcesNeverBecomeNameTargets()
+	{
+		assertTrue(DropTargets.dropOnlyNames(
+			List.of("Drop: Crate (Elemental Workshop I, leather) (Always)")).isEmpty());
+		assertTrue(DropTargets.dropOnlyNames(List.of("Drop: Tar barrel#Full (Always)")).isEmpty());
+		assertTrue(DropTargets.dropOnlyNames(List.of("Drop: Crate (Goblin Temple) (Always)")).isEmpty());
+		assertTrue(DropTargets.dropOnlyNames(List.of("Drop: Cadavaberry bush (Always)")).isEmpty());
+		assertTrue(DropTargets.dropOnlyNames(List.of("Drop: Lost wooden crate (1/8)")).isEmpty());
+		assertTrue(DropTargets.dropOnlyNames(List.of("Drop: Citizen (Aldarin) (Always)")).isEmpty());
+		List<QuestItems.Total> items = List.of(
+			total("Leather", 0, 1, "Elemental Workshop I",
+				List.of("Drop: Crate (Elemental Workshop I, leather) (Always)")),
+			total("Swamp tar", 0, 1, "Some Quest", List.of("Drop: Tar barrel#Full (Always)")),
+			total("White bead", 0, 1, "Imp Catcher", IMP));
+		List<DropTargets.Target> targets = DropTargets.targets(items, null);
+		assertEquals(1, targets.size());
+		assertEquals("Imp", targets.get(0).sourceName());
 	}
 
 	/** Yama's junk table drops a black bead; nobody kills Yama for one, so it is never outlined. */

@@ -78,12 +78,9 @@ class DropTargetOverlay extends Overlay
 
 	void objectSpawned(GameObject object)
 	{
-		ObjectComposition composition = client.getObjectDefinition(object.getId());
-		String label = composition == null ? null : labelFor(composition.getName());
-		if (label != null)
-		{
-			objects.put(object, label);
-		}
+		// Objects are never matched by name: one "Crate" in the quest data would
+		// outline every crate in the scene. They need an object id, which the
+		// bundled data does not carry yet, so none are outlined.
 	}
 
 	void objectDespawned(GameObject object)
