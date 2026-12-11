@@ -3764,6 +3764,10 @@ class QuestRoutePanel extends PluginPanel
 		}
 		lastVerdictSignature = null;
 		lastItemsSignature = null;
+		// Without this, the first render after a relog sees the same combat
+		// signature as before logout, skips the rebuild, and the Combat tab
+		// stays on "Log in to see your levels."
+		lastCombatSignature = null;
 	}
 
 	/**
