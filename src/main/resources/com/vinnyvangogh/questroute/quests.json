@@ -45643,192 +45643,207 @@
     {
       "source": "Crate (Elemental Workshop I, leather)",
       "object_ids": [3394],
-      "cite": "OSRS wiki Crate (Elemental Workshop I, leather) infobox id = 3394"
+      "cite": "net.runelite.api.gameval.ObjectID.ELEMENTAL_WORKSHOP_BOX_1"
     },
     {
       "source": "Tar barrel#Full",
       "object_ids": [16860],
-      "cite": "OSRS wiki Tar barrel infobox id1 = 16860 (Full version only; Empty is 16688 and gives no tar)"
+      "cite": "net.runelite.api.gameval.ObjectID.LUNAR_PIRATE_SMALL_TAR_BARREL (the empty barrel, LUNAR_PIRATE_SMALL_TAR_BARREL_EMPTY, gives no tar and is excluded)"
     },
     {
       "source": "Crate (Armadyl's Eyrie)",
       "object_ids": [26519],
-      "cite": "OSRS wiki Crate (Armadyl's Eyrie) object id"
+      "cite": "net.runelite.api.gameval.ObjectID.GODWARS_CRATE"
     },
     {
       "source": "Crate (Blisterwood logs)",
       "object_ids": [62076],
-      "cite": "OSRS wiki Crate (Blisterwood logs) object id"
+      "cite": "net.runelite.api.gameval.ObjectID1.MYQ6_SUGADINTI_HIDEOUT_BLISTERWOOD_CRATE"
     },
     {
       "source": "Crate (cleaning kit)",
       "object_ids": [30942],
-      "cite": "OSRS wiki Crate (cleaning kit) object id"
+      "cite": "net.runelite.api.gameval.ObjectID.FOSSIL_TOOL_CRATE"
     },
     {
       "source": "Crate (Goblin Temple)",
       "object_ids": [43086],
-      "cite": "OSRS wiki Crate (Goblin Temple) object id"
+      "cite": "net.runelite.api.gameval.ObjectID1.LOTG_ARMOUR_CRATE"
     },
     {
       "source": "Cupboard (specimen jar)",
       "object_ids": [17302, 17303],
-      "cite": "OSRS wiki Cupboard (specimen jar) object ids (closed, open)"
+      "cite": "net.runelite.api.gameval.ObjectID.QIP_DIGSITE_CUPBOARDSHUT, net.runelite.api.gameval.ObjectID.QIP_DIGSITE_CUPBOARDOPEN"
     },
     {
       "source": "Goutweed Crate",
       "object_ids": [3822],
-      "cite": "OSRS wiki Goutweed Crate object id"
-    },
-    {
-      "source": "Marlo's crate",
-      "object_ids": [24940],
-      "cite": "OSRS wiki Marlo's crate object id"
+      "cite": "net.runelite.api.gameval.ObjectID.EADGAR_CRATE_GOUTWEED"
     },
     {
       "source": "Muddy chest",
       "object_ids": [170],
-      "cite": "OSRS wiki Muddy chest object id (closed; 171 is the open chest)"
+      "cite": "net.runelite.api.gameval.ObjectID.MUDDY_CHESTCLOSED (MUDDY_CHESTOPEN is the open chest and is excluded)"
     },
     {
       "source": "Unlocked Ogre chest",
       "object_ids": [3378],
-      "cite": "OSRS wiki Unlocked Ogre chest object id"
+      "cite": "net.runelite.api.gameval.ObjectID.CHOMPYBIRD_CHEST_OPEN"
     },
     {
       "source": "Sacks (Digsite)",
       "object_ids": [2356],
-      "cite": "OSRS wiki Sacks (Digsite) object id (the specimen jar sack; 2354 and 2355 are plain scenery)"
+      "cite": "net.runelite.api.gameval.ObjectID.DIGSAMPLESACKS"
     },
     {
       "source": "Tools (Varrock Museum)",
       "object_ids": [24535],
-      "cite": "OSRS wiki Tools (Varrock Museum) object id"
+      "cite": "net.runelite.api.gameval.ObjectID.VM_DIGSITE_TOOLS"
     },
     {
       "source": "Rotten Apple Pile",
       "object_ids": [8809],
-      "cite": "OSRS wiki Rotten Apple Pile object id"
+      "cite": "net.runelite.api.gameval.ObjectID.MOURNING_ORCHARD_APPLEPILE"
     },
     {
       "source": "Barrel (cooking apples)#Rotten",
       "object_ids": [16884],
-      "cite": "OSRS wiki Barrel (cooking apples) object id (Rotten version; 16885 Apples and 16886 Empty excluded)"
+      "cite": "net.runelite.api.gameval.ObjectID.LUNAR_PIRATE_APPLE_BARREL_BROWNSTUFF (the apples and empty barrels, LUNAR_PIRATE_APPLE_BARREL_APPLES and _EMPTY, are excluded)"
     },
     {
       "source": "Birdhouse (scenery)",
       "object_ids": [30555],
-      "cite": "OSRS wiki Birdhouse (scenery) object id"
+      "cite": "net.runelite.api.gameval.ObjectID.BIRDHOUSE_NORMAL_BIRD"
     },
     {
       "source": "Oak birdhouse",
       "object_ids": [30558],
-      "cite": "OSRS wiki Oak birdhouse object id"
+      "cite": "net.runelite.api.gameval.ObjectID.BIRDHOUSE_OAK_BIRD"
     },
     {
       "source": "Nettles (scenery)",
       "object_ids": [1181, 5253, 5254, 5255, 5256, 5257, 5258],
-      "cite": "OSRS wiki Nettles (scenery) object ids (all versions with a Pick option)"
+      "cite": "net.runelite.api.gameval.ObjectID.NETTLES, NETTLES1, NETTLES2, NETTLES3, NETTLES4, NETTLES5, NETTLES6"
     },
     {
       "source": "Goutweed (plant)",
       "object_ids": [9048],
-      "cite": "OSRS wiki Goutweed (plant) object id"
+      "cite": "net.runelite.api.gameval.ObjectID.GOUTWEED_FULLYGROWN"
     },
     {
       "source": "Snape grass plant",
       "object_ids": [33673],
-      "cite": "OSRS wiki Snape grass plant object id"
+      "cite": "net.runelite.api.gameval.ObjectID1.SNAPEGRASS_FULLYGROWN"
     },
     {
       "source": "Limpwurt plant",
       "object_ids": [7855],
-      "cite": "OSRS wiki Limpwurt plant object id"
+      "cite": "net.runelite.api.gameval.ObjectID.LIMPWURT_FULLYGROWN"
     },
     {
       "source": "Whiteberry bush",
       "object_ids": [7722, 7723, 7724, 7725],
-      "cite": "OSRS wiki Whiteberry bush object ids (pick-from states; 7726 is check-health only)"
+      "cite": "net.runelite.api.gameval.ObjectID.WHITEBERRY_BUSH_BERRY_1, WHITEBERRY_BUSH_BERRY_2, WHITEBERRY_BUSH_BERRY_3, WHITEBERRY_BUSH_BERRY_4 (the check-health state is excluded)"
     },
     {
       "source": "Jangerberry bush",
       "object_ids": [7641, 7642, 7643, 7644],
-      "cite": "OSRS wiki Jangerberry bush object ids (pick-from states; 7645 is check-health only)"
+      "cite": "net.runelite.api.gameval.ObjectID.JANGERBERRY_BUSH_BERRY_1, JANGERBERRY_BUSH_BERRY_2, JANGERBERRY_BUSH_BERRY_3, JANGERBERRY_BUSH_BERRY_4 (the check-health state is excluded)"
     },
     {
       "source": "Cadavaberry bush",
       "object_ids": [7588, 7589, 7590, 7591],
-      "cite": "OSRS wiki Cadavaberry bush object ids (pick-from states; 7592 is check-health only)"
+      "cite": "net.runelite.api.gameval.ObjectID.CADAVABERRY_BUSH_BERRY_1, CADAVABERRY_BUSH_BERRY_2, CADAVABERRY_BUSH_BERRY_3, CADAVABERRY_BUSH_BERRY_4 (the check-health state is excluded)"
     },
     {
       "source": "Cadava bush (wild)",
       "object_ids": [23625, 23626],
-      "cite": "OSRS wiki Cadava bush (wild) object ids (berried states; 23627 has no berries)"
+      "cite": "net.runelite.api.gameval.ObjectID.FAI_VARROCK_CADAVABUSH_2, net.runelite.api.gameval.ObjectID.FAI_VARROCK_CADAVABUSH_1 (the berryless state is excluded)"
     },
     {
       "source": "Blisterwood tree",
       "object_ids": [37989],
-      "cite": "OSRS wiki Blisterwood tree object id"
+      "cite": "net.runelite.api.gameval.ObjectID1.BLISTERWOOD_TREE"
     },
     {
       "source": "Dead tree (2021 Christmas event)",
       "object_ids": [42907],
-      "cite": "OSRS wiki Dead tree (2021 Christmas event) object id"
+      "cite": "net.runelite.api.gameval.ObjectID1.DEADTREE3_SNOWY"
     },
     {
       "source": "Oak tree (2024 Christmas event)",
       "object_ids": [55913],
-      "cite": "OSRS wiki Oak tree (2024 Christmas event) object id"
+      "cite": "net.runelite.api.gameval.ObjectID1.XMAS24_OAKTREE01_SNOW01"
     },
     {
       "source": "Jungle tree",
       "object_ids": [4818, 4820],
-      "cite": "OSRS wiki Jungle tree object ids"
+      "cite": "net.runelite.api.gameval.ObjectID.MM_BUSH_KHARAZI_JUNGLE_TREE1, net.runelite.api.gameval.ObjectID.MM_BUSH_KHARAZI_JUNGLE_TREE2"
     },
     {
       "source": "Magic tree",
       "object_ids": [10834],
-      "cite": "OSRS wiki Magic tree object id"
+      "cite": "net.runelite.api.gameval.ObjectID.MAGICTREE"
     },
     {
       "source": "Magic tree (Farming)",
       "object_ids": [8408, 8409],
-      "cite": "OSRS wiki Magic tree (Farming) object ids (grown, choppable; stump 8410 excluded)"
+      "cite": "net.runelite.api.gameval.ObjectID.MAGIC_TREE_FULLYGROWN_1, net.runelite.api.gameval.ObjectID.MAGIC_TREE_FULLYGROWN_2 (the stump is excluded)"
     },
     {
       "source": "Maple tree",
       "object_ids": [10832, 36681, 40754],
-      "cite": "OSRS wiki Maple tree object ids"
+      "cite": "net.runelite.api.gameval.ObjectID.MAPLETREE, net.runelite.api.gameval.ObjectID1.PRIF_MAPLETREE, net.runelite.api.gameval.ObjectID1.MAPLETREE_UPDATE"
     },
     {
       "source": "Maple tree (Farming)",
       "object_ids": [8443, 8444],
-      "cite": "OSRS wiki Maple tree (Farming) object ids (grown, choppable; stump 8445 excluded)"
+      "cite": "net.runelite.api.gameval.ObjectID.MAPLE_TREE_FULLYGROWN_1, net.runelite.api.gameval.ObjectID.MAPLE_TREE_FULLYGROWN_2 (the stump is excluded)"
     },
     {
       "source": "Oak tree",
       "object_ids": [10820, 42395, 51772],
-      "cite": "OSRS wiki Oak tree object ids"
+      "cite": "net.runelite.api.gameval.ObjectID.OAKTREE, net.runelite.api.gameval.ObjectID1.TREE_OAK_DEFAULT01, net.runelite.api.gameval.ObjectID1.AVIUM_OAK_1"
     },
     {
       "source": "Willow tree",
       "object_ids": [10819, 10829, 10831, 10833],
-      "cite": "OSRS wiki Willow tree object ids (versions 1 to 4)"
+      "cite": "net.runelite.api.gameval.ObjectID.WILLOWTREE, WILLOW_TREE2, WILLOW_TREE3, WILLOW_TREE4"
     },
     {
       "source": "Willow tree (Farming)",
       "object_ids": [8487, 8488],
-      "cite": "OSRS wiki Willow tree (Farming) object ids (grown, choppable; stump 8489 excluded)"
+      "cite": "net.runelite.api.gameval.ObjectID.WILLOW_TREE_FULLYGROWN_1, net.runelite.api.gameval.ObjectID.WILLOW_TREE_FULLYGROWN_2 (the stump is excluded)"
     },
     {
       "source": "Barronite rocks",
       "object_ids": [41547, 41548],
-      "cite": "OSRS wiki Barronite rocks object ids (full; empty 41549 and 41550 excluded)"
+      "cite": "net.runelite.api.gameval.ObjectID1.CAMDOZAALROCK1, net.runelite.api.gameval.ObjectID1.CAMDOZAALROCK2 (the depleted rocks are excluded)"
     },
     {
       "source": "Soft clay rocks",
-      "object_ids": [36210],
-      "cite": "OSRS wiki Soft clay rocks object id"
+      "object_ids": [36210, 34956, 34957],
+      "cite": "net.runelite.api.gameval.ObjectID1.PRIF_MINE_SOFTCLAYROCK1, net.runelite.api.gameval.ObjectID1.SOFTCLAYROCK1, net.runelite.api.gameval.ObjectID1.SOFTCLAYROCK2"
+    },
+    {
+      "source": "Clay rocks",
+      "object_ids": [11362, 11363],
+      "cite": "net.runelite.api.gameval.ObjectID.CLAYROCK1, net.runelite.api.gameval.ObjectID.CLAYROCK2"
+    },
+    {
+      "source": "Blurite rocks",
+      "object_ids": [11378, 11379],
+      "cite": "net.runelite.api.gameval.ObjectID.BLURITE_ROCK_1, net.runelite.api.gameval.ObjectID.BLURITE_ROCK_2"
+    },
+    {
+      "source": "Rewards Chest (Fortis Colosseum)#Wave 5",
+      "object_ids": [50741],
+      "cite": "net.runelite.api.gameval.ObjectID1.COLOSSEUM_REWARD"
+    },
+    {
+      "source": "Rewards Chest (Fortis Colosseum)#Wave 6",
+      "object_ids": [50741],
+      "cite": "net.runelite.api.gameval.ObjectID1.COLOSSEUM_REWARD"
     }
   ],
   "drop_locations": [
