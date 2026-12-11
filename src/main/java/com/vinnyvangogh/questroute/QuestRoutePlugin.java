@@ -1,110 +1,40 @@
 package com.vinnyvangogh.questroute;
 
-import java.awt.image.BufferedImage;
-import java.util.EnumMap;
-import java.util.EnumSet;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.function.BiConsumer;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
-import java.util.function.UnaryOperator;
-import net.runelite.api.Item;
-import net.runelite.api.ItemContainer;
-import net.runelite.api.WorldType;
-import net.runelite.api.events.GameObjectDespawned;
-import net.runelite.api.events.GameObjectSpawned;
-import net.runelite.api.events.NpcDespawned;
-import net.runelite.api.events.NpcSpawned;
-import net.runelite.api.gameval.InventoryID;
-import net.runelite.api.vars.AccountType;
-import net.runelite.client.chat.ChatMessageManager;
-import net.runelite.client.game.ItemEquipmentStats;
-import net.runelite.client.game.ItemManager;
-import net.runelite.client.game.ItemStats;
-import net.runelite.client.game.SpriteManager;
-import net.runelite.client.ui.overlay.Overlay;
-import net.runelite.client.ui.overlay.tooltip.TooltipManager;
 import com.google.gson.Gson;
 import com.google.inject.Provides;
-import com.vinnyvangogh.questroute.shop.AccountKind;
-import com.vinnyvangogh.questroute.shop.ShoppingRunAlert;
-import com.vinnyvangogh.questroute.shop.ShoppingRunList;
-import com.vinnyvangogh.questroute.shop.GroupStorage;
-import com.vinnyvangogh.questroute.shop.ItemSources;
+import com.vinnyvangogh.questroute.shop.*;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.*;
 import javax.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
-import net.runelite.api.Client;
-import net.runelite.api.ChatMessageType;
-import net.runelite.api.GameState;
-import net.runelite.api.MenuAction;
-import net.runelite.api.MenuEntry;
-import net.runelite.api.Quest;
-import net.runelite.api.QuestState;
-import net.runelite.api.Skill;
-import net.runelite.api.Actor;
-import net.runelite.api.NPC;
+import net.runelite.api.*;
 import net.runelite.api.coords.WorldPoint;
-import net.runelite.api.GrandExchangeOffer;
-import net.runelite.api.ItemComposition;
-import net.runelite.api.events.ChatMessage;
-import net.runelite.api.events.GameStateChanged;
-import net.runelite.api.events.GrandExchangeOfferChanged;
-import net.runelite.api.events.GrandExchangeSearched;
-import net.runelite.client.audio.AudioPlayer;
-import net.runelite.client.chat.ChatColorType;
-import net.runelite.client.chat.ChatMessageBuilder;
-import net.runelite.client.chat.QueuedMessage;
-import net.runelite.api.events.GameTick;
-import net.runelite.api.events.ItemDespawned;
-import net.runelite.api.events.ItemSpawned;
-import net.runelite.api.ScriptID;
-import net.runelite.api.VarClientStr;
-import net.runelite.api.events.MenuOptionClicked;
-import net.runelite.api.events.PostMenuSort;
-import net.runelite.api.events.ScriptPostFired;
-import net.runelite.api.events.WidgetLoaded;
-import net.runelite.api.gameval.InterfaceID;
-import net.runelite.api.gameval.VarbitID;
-import net.runelite.api.events.ItemContainerChanged;
-import net.runelite.api.events.StatChanged;
-import net.runelite.api.events.VarbitChanged;
+import net.runelite.api.events.*;
+import net.runelite.api.gameval.*;
+import net.runelite.api.gameval.InventoryID;
+import net.runelite.api.vars.AccountType;
 import net.runelite.api.widgets.Widget;
+import net.runelite.client.audio.AudioPlayer;
 import net.runelite.client.callback.ClientThread;
+import net.runelite.client.chat.*;
 import net.runelite.client.config.ConfigManager;
-import net.runelite.client.events.ConfigChanged;
-import net.runelite.client.events.OverlayMenuClicked;
-import net.runelite.client.events.PartyChanged;
-import net.runelite.client.events.PluginMessage;
-import net.runelite.client.game.SkillIconManager;
-import net.runelite.client.party.PartyMember;
-import net.runelite.client.party.PartyService;
-import net.runelite.client.party.WSClient;
-import net.runelite.client.party.events.UserJoin;
-import net.runelite.client.party.events.UserPart;
-import net.runelite.client.eventbus.EventBus;
-import net.runelite.client.eventbus.Subscribe;
-import net.runelite.client.plugins.Plugin;
-import net.runelite.client.plugins.PluginDescriptor;
-import net.runelite.client.plugins.PluginManager;
-import net.runelite.api.gameval.VarPlayerID;
-import net.runelite.client.ui.ClientToolbar;
-import net.runelite.client.ui.NavigationButton;
-import net.runelite.client.ui.overlay.OverlayManager;
-import net.runelite.client.util.ImageUtil;
-import net.runelite.client.util.Text;
+import net.runelite.client.eventbus.*;
+import net.runelite.client.events.*;
+import net.runelite.client.game.*;
+import net.runelite.client.party.*;
+import net.runelite.client.party.events.*;
+import net.runelite.client.plugins.*;
+import net.runelite.client.ui.*;
+import net.runelite.client.ui.overlay.*;
+import net.runelite.client.ui.overlay.tooltip.TooltipManager;
+import net.runelite.client.util.*;
+import static com.vinnyvangogh.questroute.QuestRouteConfig.GROUP;
+import static java.util.Collections.*;
+import static net.runelite.api.GameState.*;
 
 /**
  * questpath — build-rule-aware quest planning, in the client.
@@ -171,10 +101,10 @@ public class QuestRoutePlugin extends Plugin
 	 * per tick, so the per-tick approach check judges no reachability.
 	 * Client thread.
 	 */
-	private Map<String, List<ShoppingRunList.Line>> lastGroupShopAt = Collections.emptyMap();
+	private Map<String, List<ShoppingRunList.Line>> lastGroupShopAt = emptyMap();
 
 	/** Quest item lines by lower-cased name, for the group list's sources. */
-	private Map<String, QuestGraph.Item> questItemsByName = Collections.emptyMap();
+	private Map<String, QuestGraph.Item> questItemsByName = emptyMap();
 	private QuestGraph questItemsByNameFor;
 
 	/** Gates every message this client sends to the party; see its class doc. */
@@ -184,7 +114,7 @@ public class QuestRoutePlugin extends Plugin
 	 * Lower-cased names of every item any quest asks for -- the only item
 	 * counts ever shared. Rebuilt when the graph changes identity.
 	 */
-	private Set<String> groupRelevantItems = Collections.emptySet();
+	private Set<String> groupRelevantItems = emptySet();
 	private QuestGraph groupRelevantItemsFor;
 
 	/**
@@ -389,7 +319,7 @@ public class QuestRoutePlugin extends Plugin
 	 * refresh -- what a make chain checks its ingredients against. Replaced
 	 * wholesale on the client thread; read from Swing too.
 	 */
-	private volatile Map<String, Long> heldForRoute = Collections.emptyMap();
+	private volatile Map<String, Long> heldForRoute = emptyMap();
 
 	/** The local player's combat level at the last tick; 3 until one is read. */
 	private volatile int cachedCombatLevel = 3;
@@ -404,8 +334,8 @@ public class QuestRoutePlugin extends Plugin
 	private PlayerState cachedShopApproachAccount;
 	private QuestGraph cachedShopApproachGraph;
 	private int cachedShopApproachSkipsVersion = -1;
-	private Map<String, WorldPoint> cachedShopApproachNearby = Collections.emptyMap();
-	private Map<String, List<QuestItems.Total>> cachedShopApproachWanted = Collections.emptyMap();
+	private Map<String, WorldPoint> cachedShopApproachNearby = emptyMap();
+	private Map<String, List<QuestItems.Total>> cachedShopApproachWanted = emptyMap();
 
 	/** The voice's word list and player; built in startUp, the player shut down in shutDown. */
 	private VoiceLines voiceLines = new VoiceLines();
@@ -453,6 +383,8 @@ public class QuestRoutePlugin extends Plugin
 	 * client scripts on every lookup and every varbit tick.
 	 */
 	private final QuestStateCache questStateCache = new QuestStateCache(this::readQuestStates);
+	/** Cached per-skill plans and hard-capped quest XP totals; invalidated on rule, quest, or level change. */
+	private final SkillPlan.Cache planCache = new SkillPlan.Cache();
 
 	/**
 	 * The shop marker, held separately from the panel overlays.
@@ -560,13 +492,13 @@ public class QuestRoutePlugin extends Plugin
 				@Override
 				public String read(String key)
 				{
-					return configManager.getRSProfileConfiguration(QuestRouteConfig.GROUP, key);
+					return configManager.getRSProfileConfiguration(GROUP, key);
 				}
 
 				@Override
 				public void write(String key, String value)
 				{
-					configManager.setRSProfileConfiguration(QuestRouteConfig.GROUP, key, value);
+					configManager.setRSProfileConfiguration(GROUP, key, value);
 				}
 			});
 		}
@@ -595,12 +527,12 @@ public class QuestRoutePlugin extends Plugin
 	 * AGENTS.md is explicit that overlay work is kept to a minimum because it
 	 * runs every frame.
 	 */
-	private volatile List<LampVerdict> lampVerdicts = Collections.emptyList();
+	private volatile List<LampVerdict> lampVerdicts = emptyList();
 	/**
 	 * The local route, as quest names in order. Replaced wholesale, and
 	 * cleared on logout so one account's route is never shown for another.
 	 */
-	private volatile List<String> routeOrder = Collections.emptyList();
+	private volatile List<String> routeOrder = emptyList();
 
 	@Override
 	protected void startUp()
@@ -674,14 +606,14 @@ public class QuestRoutePlugin extends Plugin
 		// The retired "Reset account setup" checkbox: read once, then cleared,
 		// so a box ticked before this update still opens setup rather than
 		// being silently dropped.
-		if (Boolean.parseBoolean(configManager.getConfiguration(QuestRouteConfig.GROUP, "resetAccountSetup")))
+		if (Boolean.parseBoolean(configManager.getConfiguration(GROUP, "resetAccountSetup")))
 		{
 			legacyResetRequested = true;
 		}
-		configManager.unsetConfiguration(QuestRouteConfig.GROUP, "resetAccountSetup");
+		configManager.unsetConfiguration(GROUP, "resetAccountSetup");
 		// The retired "Show what's new" momentary checkbox: the sidebar button
 		// replaced it, so a stale value is cleared rather than left to confuse.
-		configManager.unsetConfiguration(QuestRouteConfig.GROUP, "showWhatsNew");
+		configManager.unsetConfiguration(GROUP, "showWhatsNew");
 		navButton = NavigationButton.builder()
 			.tooltip("Quest Route")
 			.icon(icon())
@@ -771,9 +703,9 @@ public class QuestRoutePlugin extends Plugin
 
 		// Installed or turned on mid-session: no LOGGED_IN is coming, so say it
 		// now. With no stored version that is a fresh install (UpdateNotes).
-		clientThread.invokeLater(() ->
+		onClient(() ->
 		{
-			startedLoggedIn = client.getGameState() == GameState.LOGGED_IN;
+			startedLoggedIn = client.getGameState() == LOGGED_IN;
 			if (startedLoggedIn)
 			{
 				showUpdateNotes();
@@ -812,12 +744,12 @@ public class QuestRoutePlugin extends Plugin
 		}
 		if (UpdateNotes.needsRecord(lastSeen))
 		{
-			configManager.setConfiguration(QuestRouteConfig.GROUP, QuestRouteConfig.LAST_SEEN_VERSION,
+			configManager.setConfiguration(GROUP, QuestRouteConfig.LAST_SEEN_VERSION,
 				UpdateNotes.VERSION);
 		}
 		if (UpdateNotes.buildChanged(lastSeenBuild, build))
 		{
-			configManager.setConfiguration(QuestRouteConfig.GROUP, QuestRouteConfig.LAST_SEEN_BUILD, build);
+			configManager.setConfiguration(GROUP, QuestRouteConfig.LAST_SEEN_BUILD, build);
 		}
 		whatsNew.showAuto(lines, Instant.now());
 	}
@@ -825,9 +757,9 @@ public class QuestRoutePlugin extends Plugin
 	/** The sidebar's "What's new" button: the notes again, on screen, while logged in. Any thread. */
 	void showWhatsNew()
 	{
-		clientThread.invokeLater(() ->
+		onClient(() ->
 		{
-			if (client.getGameState() == GameState.LOGGED_IN)
+			if (client.getGameState() == LOGGED_IN)
 			{
 				whatsNew.showOnDemand(UpdateNotes.replay(), Instant.now());
 			}
@@ -887,25 +819,25 @@ public class QuestRoutePlugin extends Plugin
 	 */
 	private void migrateDiaryRouteToggle()
 	{
-		String oldValue = configManager.getConfiguration(QuestRouteConfig.GROUP, "overlayDiaryRoute");
+		String oldValue = configManager.getConfiguration(GROUP, "overlayDiaryRoute");
 		if (oldValue == null)
 		{
 			return;
 		}
 		if (Boolean.parseBoolean(oldValue)
-			&& configManager.getConfiguration(QuestRouteConfig.GROUP, "questJournalFilter") == null)
+			&& configManager.getConfiguration(GROUP, "questJournalFilter") == null)
 		{
-			configManager.setConfiguration(QuestRouteConfig.GROUP, "questJournalFilter", QuestJournalFilter.ALL);
+			configManager.setConfiguration(GROUP, "questJournalFilter", QuestJournalFilter.ALL);
 			log.debug("quest-route: migrated the old \"Diary route: nearest task\" overlay switch to the new"
 				+ " Quests tab filter (set to All).");
 		}
-		configManager.unsetConfiguration(QuestRouteConfig.GROUP, "overlayDiaryRoute");
+		configManager.unsetConfiguration(GROUP, "overlayDiaryRoute");
 	}
 
 	@Override
 	protected void shutDown()
 	{
-		if (client.getGameState() == GameState.LOGGED_IN)
+		if (client.getGameState() == LOGGED_IN)
 		{
 			bankStore().flush(owned, System.currentTimeMillis());
 		}
@@ -940,6 +872,7 @@ public class QuestRoutePlugin extends Plugin
 		shopApproach.clear();
 		clearShopApproachCache();
 		questStateCache.clear();
+		planCache.clear();
 		questWarnings.reset();
 		questWarning = null;
 		if (voicePlayer != null)
@@ -950,7 +883,7 @@ public class QuestRoutePlugin extends Plugin
 		floorSpawns.clear();
 		floorAnnouncer.clear();
 		lampWatcher.interfaceClosed();
-		lampVerdicts = Collections.emptyList();
+		lampVerdicts = emptyList();
 		if (bankButton != null)
 		{
 			bankButton.detach();
@@ -1016,14 +949,14 @@ public class QuestRoutePlugin extends Plugin
 			partyMembers.put(message.getMemberId(), member);
 			partyHeardAt.put(message.getMemberId(), Instant.now());
 		}
-		clientThread.invokeLater(this::refreshGroup);
+		onClient(this::refreshGroup);
 	}
 
 	/** A newcomer has heard nothing yet: re-announce, if sharing. */
 	@Subscribe
 	public void onUserJoin(UserJoin event)
 	{
-		clientThread.invokeLater(() ->
+		onClient(() ->
 		{
 			offerGroupState(true);
 			refreshGroup();
@@ -1035,7 +968,7 @@ public class QuestRoutePlugin extends Plugin
 	{
 		partyMembers.remove(event.getMemberId());
 		partyHeardAt.remove(event.getMemberId());
-		clientThread.invokeLater(this::refreshGroup);
+		onClient(this::refreshGroup);
 	}
 
 	/** A different party, or none: nothing anyone sent before applies. */
@@ -1044,7 +977,7 @@ public class QuestRoutePlugin extends Plugin
 	{
 		partyMembers.clear();
 		partyHeardAt.clear();
-		clientThread.invokeLater(() ->
+		onClient(() ->
 		{
 			if (groupBroadcaster != null)
 			{
@@ -1087,7 +1020,7 @@ public class QuestRoutePlugin extends Plugin
 				result = null;
 			}
 			LocalProfileStore.Result loaded = result;
-			clientThread.invokeLater(() ->
+			onClient(() ->
 			{
 				if (!key.equals(profileKey))
 				{
@@ -1138,13 +1071,13 @@ public class QuestRoutePlugin extends Plugin
 			? "Welcome. A few questions, then your route appears. Nothing leaves your computer."
 			: "Change any answer and save. Your game progress is not touched.";
 		panel.setSetup(note, current, this::onSetupChosen, current == null ? null : this::closeSetup);
-		clientThread.invokeLater(this::refresh);
+		onClient(this::refresh);
 	}
 
 	private void closeSetup()
 	{
 		panel.setSetup(null, null);
-		clientThread.invokeLater(this::refresh);
+		onClient(this::refresh);
 	}
 
 	/** Swing thread, from the setup panel's button. */
@@ -1158,7 +1091,7 @@ public class QuestRoutePlugin extends Plugin
 		// The limits are the build: written as this account's own rules, which
 		// the verdicts, the lamp advisor and the route all read.
 		localBuildRules.replaceAll(rules);
-		clientThread.invokeLater(this::refresh);
+		onClient(this::refresh);
 	}
 
 	/**
@@ -1175,7 +1108,7 @@ public class QuestRoutePlugin extends Plugin
 		LocalProfile updated = current.toggled(mark, quest);
 		localProfile = updated;
 		saveProfileAsync(updated);
-		clientThread.invokeLater(this::refresh);
+		onClient(this::refresh);
 	}
 
 	private void saveProfileAsync(LocalProfile profile)
@@ -1228,7 +1161,7 @@ public class QuestRoutePlugin extends Plugin
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
-		if (!QuestRouteConfig.GROUP.equals(event.getGroup()))
+		if (!GROUP.equals(event.getGroup()))
 		{
 			return;
 		}
@@ -1250,14 +1183,14 @@ public class QuestRoutePlugin extends Plugin
 		}
 		if ("xpBuffer".equals(event.getKey()))
 		{
-			clientThread.invokeLater(this::refresh);
+			onClient(this::refresh);
 			return;
 		}
 		if (!"partyShare".equals(event.getKey()))
 		{
 			return;
 		}
-		clientThread.invokeLater(() ->
+		onClient(() ->
 		{
 			offerGroupState(false);
 			refreshGroup();
@@ -1288,7 +1221,7 @@ public class QuestRoutePlugin extends Plugin
 	 */
 	private QuestRouteGroupState groupSnapshot()
 	{
-		if (client.getGameState() != GameState.LOGGED_IN)
+		if (client.getGameState() != LOGGED_IN)
 		{
 			return null;
 		}
@@ -1309,7 +1242,7 @@ public class QuestRoutePlugin extends Plugin
 			{
 				continue;
 			}
-			levels.put(skill.getName(), client.getRealSkillLevel(skill));
+			levels.put(skill.getName(), real(skill));
 			experience.put(skill.getName(), client.getSkillExperience(skill));
 		}
 		QuestRouteGroupState message = GroupMember.encode(completed, questStateCache.inProgress(), levels, experience,
@@ -1347,7 +1280,7 @@ public class QuestRoutePlugin extends Plugin
 			groupStorageSeen = questItemCounts(container);
 			groupStorageAt = System.currentTimeMillis();
 			groupStorageLoaded = true;
-			configManager.setRSProfileConfiguration(QuestRouteConfig.GROUP, GroupStorageStore.KEY,
+			configManager.setRSProfileConfiguration(GROUP, GroupStorageStore.KEY,
 				GroupStorageStore.encode(gson, groupStorageSeen, groupStorageAt));
 			refreshPending = true;
 		}
@@ -1361,14 +1294,14 @@ public class QuestRoutePlugin extends Plugin
 	 */
 	private void loadGroupStorage()
 	{
-		if (groupStorageLoaded || client.getGameState() != GameState.LOGGED_IN
+		if (groupStorageLoaded || client.getGameState() != LOGGED_IN
 			|| configManager.getRSProfileKey() == null)
 		{
 			return;
 		}
 		groupStorageLoaded = true;
 		GroupStorageStore.Snapshot stored = GroupStorageStore.decode(gson,
-			configManager.getRSProfileConfiguration(QuestRouteConfig.GROUP, GroupStorageStore.KEY));
+			configManager.getRSProfileConfiguration(GROUP, GroupStorageStore.KEY));
 		if (stored != null && groupStorageSeen == null)
 		{
 			groupStorageSeen = stored.counts;
@@ -1414,7 +1347,7 @@ public class QuestRoutePlugin extends Plugin
 		QuestGraph graph = questGraph;
 		if (graph == null)
 		{
-			return Collections.emptySet();
+			return emptySet();
 		}
 		if (graph != groupRelevantItemsFor)
 		{
@@ -1443,8 +1376,8 @@ public class QuestRoutePlugin extends Plugin
 	private void refreshGroup()
 	{
 		// Rebuilt below only when there is a party to shop for.
-		lastGroupShopAt = Collections.emptyMap();
-		if (panel == null || client.getGameState() != GameState.LOGGED_IN)
+		lastGroupShopAt = emptyMap();
+		if (panel == null || client.getGameState() != LOGGED_IN)
 		{
 			return;
 		}
@@ -1843,18 +1776,18 @@ public class QuestRoutePlugin extends Plugin
 		{
 			return null;
 		}
-		return configManager.getRSProfileConfiguration(QuestRouteConfig.GROUP, LOCKED_GEAR_SELECTED_KEY);
+		return configManager.getRSProfileConfiguration(GROUP, LOCKED_GEAR_SELECTED_KEY);
 	}
 
 	private void setSelectedLoadoutName(String name)
 	{
 		if (name == null)
 		{
-			configManager.unsetRSProfileConfiguration(QuestRouteConfig.GROUP, LOCKED_GEAR_SELECTED_KEY);
+			configManager.unsetRSProfileConfiguration(GROUP, LOCKED_GEAR_SELECTED_KEY);
 		}
 		else
 		{
-			configManager.setRSProfileConfiguration(QuestRouteConfig.GROUP, LOCKED_GEAR_SELECTED_KEY, name);
+			configManager.setRSProfileConfiguration(GROUP, LOCKED_GEAR_SELECTED_KEY, name);
 		}
 	}
 
@@ -2151,13 +2084,13 @@ public class QuestRoutePlugin extends Plugin
 	@Subscribe
 	public void onGameStateChanged(GameStateChanged event)
 	{
-		if (event.getGameState() == GameState.LOGGED_IN)
+		if (event.getGameState() == LOGGED_IN)
 		{
 			showUpdateNotes();
 			refresh();
 			return;
 		}
-		if (event.getGameState() == GameState.LOADING)
+		if (event.getGameState() == LOADING)
 		{
 			// The new scene re-fires ItemSpawned for every item in it, so the
 			// tracked set starts over; the announcer keeps what it has said,
@@ -2169,12 +2102,13 @@ public class QuestRoutePlugin extends Plugin
 				dropTargetOverlay.clear();
 			}
 		}
-		if (event.getGameState() == GameState.LOGIN_SCREEN)
+		if (event.getGameState() == LOGIN_SCREEN)
 		{
 			questWarnings.reset();
 			questWarning = null;
 			whatsNew.dismiss();
 			questStateCache.clear();
+			planCache.clear();
 			clearShopApproachCache();
 			floorSpawns.clear();
 			floorAnnouncer.clear();
@@ -2184,7 +2118,7 @@ public class QuestRoutePlugin extends Plugin
 			panel.showLoggedOut();
 			// The next login may be another account with different limits.
 			// Showing the previous one's would be worse than showing none.
-			routeOrder = Collections.emptyList();
+			routeOrder = emptyList();
 			// Another account may log in next, with its own local profile.
 			localProfile = null;
 			profileKey = null;
@@ -2227,7 +2161,7 @@ public class QuestRoutePlugin extends Plugin
 
 	private void refresh()
 	{
-		if (client.getGameState() != GameState.LOGGED_IN)
+		if (client.getGameState() != LOGGED_IN)
 		{
 			panel.showLoggedOut();
 			// No account, so nothing for an overlay to be about. Cleared
@@ -2240,6 +2174,7 @@ public class QuestRoutePlugin extends Plugin
 			// shortfalls the first time anything changed.
 			completions.reset();
 			accountSnapshot = null;
+			planCache.clear();
 			return;
 		}
 
@@ -2260,8 +2195,9 @@ public class QuestRoutePlugin extends Plugin
 		// passes would let the sidebar and the overlay disagree about the
 		// same account for a frame, which is exactly the kind of small lie
 		// that is impossible to reproduce later.
-		overlaySnapshot = new OverlaySnapshot(stats, xp, route, items, effectiveBuildRules(),
-			characterName(), questPoints());
+		List<BuildRule> rules = effectiveBuildRules();
+		overlaySnapshot = new OverlaySnapshot(stats, xp, route, items, rules,
+			characterName(), questPoints(), cappedQuestXp(account, rules));
 		heldForRoute = lowerCaseCounts(heldIncludingCollected());
 
 		List<ItemCompletionWatcher.Completion> justCompleted = completions.observe(items);
@@ -2275,7 +2211,7 @@ public class QuestRoutePlugin extends Plugin
 		LockedGear lockedGear =
 			LockedGear.resolve(loadoutStore.all(), selectedLoadoutName(), stats, this::itemStatsView);
 
-		panel.update(stats, xp, effectiveBuildRules(),
+		panel.update(stats, xp, rules,
 			questVerdicts, items, route, routeWork(route), lockedGear);
 
 		// The party hears about the same account state the panel just drew,
@@ -2590,7 +2526,7 @@ public class QuestRoutePlugin extends Plugin
 
 	static boolean sellsMembers(GameState state, EnumSet<WorldType> types)
 	{
-		return state != GameState.LOGGED_IN || LampAdvisor.membersWorld(types);
+		return state != LOGGED_IN || LampAdvisor.membersWorld(types);
 	}
 
 	/**
@@ -2717,7 +2653,7 @@ public class QuestRoutePlugin extends Plugin
 			return;
 		}
 		bankTab.removeAdded();
-		clientThread.invokeLater(() ->
+		onClient(() ->
 		{
 			if (on)
 			{
@@ -2895,6 +2831,21 @@ public class QuestRoutePlugin extends Plugin
 		return bankTab != null && bankTab.active();
 	}
 
+	private void onClient(Runnable r)
+	{
+		clientThread.invokeLater(r);
+	}
+
+	private int real(Skill s)
+	{
+		return client.getRealSkillLevel(s);
+	}
+
+	private Map<Skill, Long> cappedQuestXp(PlayerState account, List<BuildRule> rules)
+	{
+		return planCache.cappedQuestXp(questGraph, account, rules, config.xpBuffer());
+	}
+
 	/**
 	 * Prices a target level for the Skills tab.
 	 *
@@ -2909,13 +2860,7 @@ public class QuestRoutePlugin extends Plugin
 	 */
 	private SkillPlan skillPlan(String skill, int targetLevel)
 	{
-		PlayerState account = accountSnapshot;
-		if (questGraph == null || account == null || skill == null)
-		{
-			return null;
-		}
-		return SkillPlan.of(questGraph, account,
-			new QuestClassifier(questGraph, account), skill, targetLevel, config.xpBuffer());
+		return planCache.plan(questGraph, accountSnapshot, skill, targetLevel, config.xpBuffer());
 	}
 
 	/**
@@ -2990,7 +2935,7 @@ public class QuestRoutePlugin extends Plugin
 		Map<String, List<QuestItems.Total>> wantedAt = shopApproachWanted(hasOwn, items);
 		Map<String, WorldPoint> nearby = shopApproachNearby(hasOwn, hasGroup);
 		Map<String, List<ShoppingRunList.Line>> groupAt = hasGroup
-			? groupShopCandidates(nearby) : Collections.emptyMap();
+			? groupShopCandidates(nearby) : emptyMap();
 
 		for (String shopName : shopApproach.observe(nearby, playerLocation()))
 		{
@@ -3003,7 +2948,7 @@ public class QuestRoutePlugin extends Plugin
 	{
 		if (!hasOwn)
 		{
-			return Collections.emptyMap();
+			return emptyMap();
 		}
 		ensureShopApproachCache(items);
 		return cachedShopApproachWanted;
@@ -3013,7 +2958,7 @@ public class QuestRoutePlugin extends Plugin
 	{
 		if (!hasOwn)
 		{
-			return hasGroup ? new HashMap<>() : Collections.emptyMap();
+			return hasGroup ? new HashMap<>() : emptyMap();
 		}
 		return hasGroup ? new HashMap<>(cachedShopApproachNearby) : cachedShopApproachNearby;
 	}
@@ -3043,8 +2988,8 @@ public class QuestRoutePlugin extends Plugin
 		cachedShopApproachAccount = null;
 		cachedShopApproachGraph = null;
 		cachedShopApproachSkipsVersion = -1;
-		cachedShopApproachNearby = Collections.emptyMap();
-		cachedShopApproachWanted = Collections.emptyMap();
+		cachedShopApproachNearby = emptyMap();
+		cachedShopApproachWanted = emptyMap();
 	}
 
 	private boolean voiceShopsOn()
@@ -3117,12 +3062,12 @@ public class QuestRoutePlugin extends Plugin
 	 */
 	void sayShopAgain(String shopName)
 	{
-		clientThread.invokeLater(() ->
+		onClient(() ->
 		{
 			QuestItems items = overlaySnapshot == null ? null : overlaySnapshot.items();
 			List<QuestItems.Total> wanted = items == null ? null
 				: ownShopCandidates(items, new HashMap<>()).get(shopName);
-			List<VoiceLines.Want> wants = wanted == null ? Collections.emptyList() : ShopVoice.wants(wanted);
+			List<VoiceLines.Want> wants = wanted == null ? emptyList() : ShopVoice.wants(wanted);
 			if (wants.isEmpty())
 			{
 				chat("Quest Route: nothing on your list is sold at " + shopName + ".");
@@ -3408,7 +3353,7 @@ public class QuestRoutePlugin extends Plugin
 	 */
 	List<QuestGraph.DiaryTask> diaryGraphTasks()
 	{
-		return questGraph == null ? Collections.emptyList() : questGraph.diaryTasks();
+		return questGraph == null ? emptyList() : questGraph.diaryTasks();
 	}
 
 	/** Shop name to tile and town, for every route, label and stop. */
@@ -3724,7 +3669,7 @@ public class QuestRoutePlugin extends Plugin
 		String name = quest instanceof String ? (String) quest : null;
 		clientThread.invoke(() ->
 		{
-			if (questGraph != null && client.getGameState() == GameState.LOGGED_IN)
+			if (questGraph != null && client.getGameState() == LOGGED_IN)
 			{
 				ensureQuestStates(true);
 				questWarnings.onSelected(name, questGraph,
@@ -3752,7 +3697,7 @@ public class QuestRoutePlugin extends Plugin
 		if (QuestWarningOverlay.MUTE.equals(event.getEntry().getOption()) && shown != null)
 		{
 			String muted = config.questWarningMuted();
-			configManager.setConfiguration(QuestRouteConfig.GROUP, "questWarningMuted",
+			configManager.setConfiguration(GROUP, "questWarningMuted",
 				muted.isEmpty() ? shown.questName : muted + "|" + shown.questName);
 		}
 		questWarning = null;
@@ -3761,7 +3706,7 @@ public class QuestRoutePlugin extends Plugin
 	/** Polls cached quest states on tick; rescans only when dirty and off cooldown (or urgent). */
 	private void checkQuestStarts()
 	{
-		if (client.getGameState() != GameState.LOGGED_IN)
+		if (client.getGameState() != LOGGED_IN)
 		{
 			return;
 		}
@@ -3789,7 +3734,7 @@ public class QuestRoutePlugin extends Plugin
 	/** Every rule that applies to this account: the ones the player wrote here. */
 	List<BuildRule> effectiveBuildRules()
 	{
-		return localBuildRules == null ? Collections.emptyList() : localBuildRules.all();
+		return localBuildRules == null ? emptyList() : localBuildRules.all();
 	}
 
 	/** The store behind the sidebar's build-rules editor. */
@@ -3834,7 +3779,7 @@ public class QuestRoutePlugin extends Plugin
 		if (root == null || root.isHidden())
 		{
 			lampWatcher.interfaceClosed();
-			lampVerdicts = Collections.emptyList();
+			lampVerdicts = emptyList();
 		}
 	}
 
@@ -3863,7 +3808,7 @@ public class QuestRoutePlugin extends Plugin
 		Lamp lamp = lampWatcher.lamp(lampCatalogue);
 		if (lamp == null)
 		{
-			lampVerdicts = Collections.emptyList();
+			lampVerdicts = emptyList();
 			return;
 		}
 
@@ -3879,8 +3824,8 @@ public class QuestRoutePlugin extends Plugin
 		// where the ceiling is. Supplied only when the levels are real:
 		// passing a ceiling derived from a not-yet-loaded account would flag
 		// every Ranged square on a false premise.
-		int attack = client.getRealSkillLevel(Skill.ATTACK);
-		int strength = client.getRealSkillLevel(Skill.STRENGTH);
+		int attack = real(Skill.ATTACK);
+		int strength = real(Skill.STRENGTH);
 		if (attack > 0 && strength > 0)
 		{
 			inputs.freeCeiling(CombatMath.freeRangedCeiling(attack, strength));
@@ -3972,13 +3917,13 @@ public class QuestRoutePlugin extends Plugin
 	private CombatStats currentStats()
 	{
 		return new CombatStats(
-			client.getRealSkillLevel(Skill.ATTACK),
-			client.getRealSkillLevel(Skill.STRENGTH),
-			client.getRealSkillLevel(Skill.DEFENCE),
-			client.getRealSkillLevel(Skill.HITPOINTS),
-			client.getRealSkillLevel(Skill.RANGED),
-			client.getRealSkillLevel(Skill.MAGIC),
-			client.getRealSkillLevel(Skill.PRAYER));
+			real(Skill.ATTACK),
+			real(Skill.STRENGTH),
+			real(Skill.DEFENCE),
+			real(Skill.HITPOINTS),
+			real(Skill.RANGED),
+			real(Skill.MAGIC),
+			real(Skill.PRAYER));
 	}
 
 	/**
@@ -4000,7 +3945,7 @@ public class QuestRoutePlugin extends Plugin
 			{
 				continue;
 			}
-			levels.put(skill, client.getRealSkillLevel(skill));
+			levels.put(skill, real(skill));
 			xp.put(skill, client.getSkillExperience(skill));
 		}
 		return SkillXp.of(levels, xp);
@@ -4017,12 +3962,12 @@ public class QuestRoutePlugin extends Plugin
 	 */
 	private QuestVerdicts verdicts(Set<String> completed, PlayerState account)
 	{
-		if (questGraph == null || client.getGameState() != GameState.LOGGED_IN)
+		if (questGraph == null || client.getGameState() != LOGGED_IN)
 		{
 			return null;
 		}
 
-		if (completed.isEmpty() && client.getGameState() == GameState.LOGGED_IN)
+		if (completed.isEmpty() && client.getGameState() == LOGGED_IN)
 		{
 			// A logged-in account with no finished quests is possible but
 			// rare, and an account whose varbits have not arrived looks
@@ -4055,7 +4000,7 @@ public class QuestRoutePlugin extends Plugin
 		{
 			if (skill.getName() != null)
 			{
-				levels.put(skill.getName(), client.getRealSkillLevel(skill));
+				levels.put(skill.getName(), real(skill));
 				experience.put(skill.getName(), (long) client.getSkillExperience(skill));
 			}
 		}
@@ -4098,7 +4043,7 @@ public class QuestRoutePlugin extends Plugin
 	 */
 	private void ensureQuestStates(boolean refreshIfDirty)
 	{
-		if (client.getGameState() == GameState.LOGGED_IN)
+		if (client.getGameState() == LOGGED_IN)
 		{
 			questStateCache.ensure(client.getTickCount(), refreshIfDirty);
 		}
@@ -4106,7 +4051,7 @@ public class QuestRoutePlugin extends Plugin
 
 	private void readQuestStates(BiConsumer<String, QuestState> sink)
 	{
-		if (client.getGameState() != GameState.LOGGED_IN)
+		if (client.getGameState() != LOGGED_IN)
 		{
 			return;
 		}
@@ -4129,7 +4074,7 @@ public class QuestRoutePlugin extends Plugin
 	 */
 	private NextQuestStatus nextQuest(Set<String> completed)
 	{
-		if (client.getGameState() != GameState.LOGGED_IN || completed.isEmpty())
+		if (client.getGameState() != LOGGED_IN || completed.isEmpty())
 		{
 			return null;
 		}
@@ -4150,7 +4095,7 @@ public class QuestRoutePlugin extends Plugin
 	{
 		if (route == null)
 		{
-			return Collections.emptySet();
+			return emptySet();
 		}
 		Set<String> scope = new HashSet<>();
 		for (NextQuestStatus.Step step : route.upcoming())
@@ -4166,12 +4111,12 @@ public class QuestRoutePlugin extends Plugin
 
 	private QuestItems questItems(PlayerState account, NextQuestStatus route)
 	{
-		if (client.getGameState() == GameState.LOGGED_IN)
+		if (client.getGameState() == LOGGED_IN)
 		{
 			// Before the bank is opened this session, judge against the last one seen.
 			bankStore().load(owned, id -> itemManager.getItemComposition(id).getName());
 		}
-		if (questGraph == null || client.getGameState() != GameState.LOGGED_IN || owned.isEmpty())
+		if (questGraph == null || client.getGameState() != LOGGED_IN || owned.isEmpty())
 		{
 			return null;
 		}

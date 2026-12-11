@@ -26,36 +26,61 @@ public class CostAdviceTest
 	}
 
 	@Test
-	public void noXpSkillIsFlaggedAndSortedLast()
+	public void noXpSkillIsOmitted()
 	{
 		Map<Skill, Integer> deltas = CombatMath.levelsToNextCombat(PURE);
 		assertTrue(deltas.containsKey(Skill.DEFENCE));
 
 		List<CostAdvice.Step> steps = CostAdvice.order(deltas, PURE, SkillXp.unknown(), noDefence());
-		CostAdvice.Step first = steps.get(0);
-		assertTrue(first.allowed());
-		assertFalse(first.skill == Skill.DEFENCE);
-
-		CostAdvice.Step defence = null;
+		assertFalse("allowed combat skills must still be suggested", steps.isEmpty());
 		for (CostAdvice.Step step : steps)
 		{
-			if (step.skill == Skill.DEFENCE)
-			{
-				defence = step;
-			}
+			assertFalse("NO_XP Defence must be omitted", step.skill == Skill.DEFENCE);
 		}
-		assertEquals("no xp rule", defence.blockedBy);
-		assertEquals(Skill.DEFENCE, steps.get(steps.size() - 1).skill);
 	}
 
 	@Test
-	public void withoutRulesNothingIsBlocked()
+	public void withoutRulesNothingIsOmitted()
 	{
-		for (CostAdvice.Step step : CostAdvice.order(CombatMath.levelsToNextCombat(PURE), PURE,
-			SkillXp.unknown(), null))
-		{
-			assertTrue(step.allowed());
-		}
+		Map<Skill, Integer> deltas = CombatMath.levelsToNextCombat(PURE);
+		List<CostAdvice.Step> steps = CostAdvice.order(deltas, PURE, SkillXp.unknown(), null);
+		assertEquals(deltas.size(), steps.size());
+	}
+
+	@Test
+	public void hardCapRespectsSafeLimitAndBufferOverride()
+	{
+		BuildRule defDefault = BuildRule.local("defence", BuildRule.HARD_CAP, 20, "");
+		BuildRule def1500 = BuildRule.local("defence", BuildRule.HARD_CAP, 20, "", 1_500);
+		// Level 16 = 2,746 XP; level 17 = 3,115 XP; safeLimit(20, 2000) = 3,018; safeLimit(20, 1500) = 3,518.
+		assertNull(CostAdvice.blockedBy(Collections.singletonList(defDefault), Skill.DEFENCE, 16, 2_000));
+		assertEquals("capped at 20",
+			CostAdvice.blockedBy(Collections.singletonList(defDefault), Skill.DEFENCE, 17, 2_000));
+		assertNull(CostAdvice.blockedBy(Collections.singletonList(def1500), Skill.DEFENCE, 17, 2_000));
+
+		BuildRule attDefault = BuildRule.local("attack", BuildRule.HARD_CAP, 65, "");
+		BuildRule att1500 = BuildRule.local("attack", BuildRule.HARD_CAP, 65, "", 1_500);
+		assertNull(CostAdvice.blockedBy(Collections.singletonList(attDefault), Skill.ATTACK, 65, 2_000));
+		assertEquals("capped at 65",
+			CostAdvice.blockedBy(Collections.singletonList(attDefault), Skill.ATTACK, 66, 2_000));
+		assertEquals("capped at 65",
+			CostAdvice.blockedBy(Collections.singletonList(att1500), Skill.ATTACK, 66, 2_000));
+	}
+
+	@Test
+	public void allBlockedReturnsEmptyList()
+	{
+		CombatStats stats = new CombatStats(65, 65, 20, 65, 50, 50, 43);
+		List<BuildRule> all = Arrays.asList(
+			BuildRule.local("attack", BuildRule.HARD_CAP, 65, ""),
+			BuildRule.local("strength", BuildRule.HARD_CAP, 65, ""),
+			BuildRule.local("defence", BuildRule.HARD_CAP, 20, ""),
+			BuildRule.local("hitpoints", BuildRule.HARD_CAP, 65, ""),
+			BuildRule.local("ranged", BuildRule.HARD_CAP, 50, ""),
+			BuildRule.local("magic", BuildRule.HARD_CAP, 50, ""),
+			BuildRule.local("prayer", BuildRule.HARD_CAP, 43, ""));
+		assertTrue(CostAdvice.order(CombatMath.levelsToNextCombat(stats), stats, SkillXp.unknown(), all, 2_000)
+			.isEmpty());
 	}
 
 	@Test

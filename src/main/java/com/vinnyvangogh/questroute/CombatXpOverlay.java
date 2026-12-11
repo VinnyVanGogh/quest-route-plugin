@@ -3,10 +3,10 @@ package com.vinnyvangogh.questroute;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import net.runelite.api.Skill;
+import static com.vinnyvangogh.questroute.OverlayTheme.*;
 
 /**
  * The single most consequential readout on a pure: what each combat stat
@@ -61,15 +61,15 @@ class CombatXpOverlay extends QuestRouteOverlay
 			// floors to a real-looking combat level 3. Rendering that would
 			// be a confident, wrong answer rather than an honest "not yet".
 			return Collections.singletonList(OverlayRow.note(
-				"Levels haven't been read yet.", OverlayTheme.MUTED));
+				"Levels haven't been read yet.", MUTED));
 		}
 
 		List<OverlayRow> rows = new ArrayList<>();
 		int level = CombatMath.combatLevel(stats);
 		double progress = CombatMath.combatProgress(stats);
-		rows.add(OverlayRow.hero("Combat level " + level, OverlayTheme.ACCENT));
+		rows.add(OverlayRow.hero("Combat level " + level, ACCENT));
 		rows.add(OverlayRow.bar("Progress to " + (level + 1),
-			Math.round(progress * 100) + "%", progress, OverlayTheme.ACCENT));
+			Math.round(progress * 100) + "%", progress, ACCENT));
 
 		Map<Skill, Integer> deltas = CombatMath.levelsToNextCombat(stats);
 		if (deltas.isEmpty())
@@ -77,28 +77,24 @@ class CombatXpOverlay extends QuestRouteOverlay
 			// The formula genuinely has nothing left to give below 99 in any
 			// combat skill -- distinct from "not known", so it earns its own
 			// sentence rather than an empty list under the bar.
-			rows.add(OverlayRow.note("Nothing raises combat at or below 99.", OverlayTheme.MUTED));
+			rows.add(OverlayRow.note("Nothing raises combat at or below 99.", MUTED));
 			return rows;
 		}
 
-		List<Map.Entry<Skill, Integer>> ordered = new ArrayList<>(deltas.entrySet());
-		ordered.sort(Comparator.comparingLong(entry ->
+		int xpBuffer = config != null ? config.xpBuffer() : BuildRule.DEFAULT_XP_BUFFER;
+		List<CostAdvice.Step> ordered = CostAdvice.order(deltas, stats, xp, snapshot.buildRules(), xpBuffer);
+		if (ordered.isEmpty())
 		{
-			long cost = xp.toLevel(entry.getKey(), stats.get(entry.getKey()) + entry.getValue());
-			// Unknown sorts last, not first: a skill the client hasn't
-			// reported XP for yet is not the cheapest step just because
-			// there is no number to compare it against.
-			return cost < 0 ? Long.MAX_VALUE : cost;
-		}));
+			rows.add(OverlayRow.note("Next combat level needs a capped skill.", MUTED));
+			return rows;
+		}
 
 		rows.add(OverlayRow.header("Cheapest first"));
-		for (Map.Entry<Skill, Integer> entry : ordered)
+		for (CostAdvice.Step step : ordered)
 		{
-			Skill skill = entry.getKey();
-			int delta = entry.getValue();
-			int target = stats.get(skill) + delta;
-			rows.add(OverlayRow.skill(skill, String.valueOf(target), costText(xp, skill, target, delta),
-				OverlayTheme.TEXT, costColor(delta)));
+			rows.add(OverlayRow.skill(step.skill, String.valueOf(step.target),
+				costText(xp, step.skill, step.target, step.delta),
+				TEXT, costColor(step.delta)));
 		}
 
 		return rows;
@@ -135,14 +131,6 @@ class CombatXpOverlay extends QuestRouteOverlay
 	 */
 	private static Color costColor(int delta)
 	{
-		if (delta <= 1)
-		{
-			return OverlayTheme.BAD;
-		}
-		if (delta <= 3)
-		{
-			return OverlayTheme.WARN;
-		}
-		return OverlayTheme.GOOD;
+		return delta <= 1 ? BAD : delta <= 3 ? WARN : GOOD;
 	}
 }

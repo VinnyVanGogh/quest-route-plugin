@@ -1,11 +1,6 @@
 package com.vinnyvangogh.questroute;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Everything the verdict engine needs to know about one account.
@@ -224,5 +219,11 @@ class PlayerState
 	boolean hasRules()
 	{
 		return !rules.isEmpty();
+	}
+
+	/** Value key covering levels, quest state, rules, quest points, and locks (excludes within-level XP). */
+	Object planKey()
+	{
+		return Arrays.asList(levels, completed, inProgress, rules, questPoints, locked);
 	}
 }

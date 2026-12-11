@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.ToString;
 import lombok.experimental.Accessors;
 
 /**
@@ -80,6 +81,7 @@ import lombok.experimental.Accessors;
 @Getter
 @Accessors(fluent = true)
 @EqualsAndHashCode
+@ToString
 public final class Loadout
 {
 	/** A {@link #weaponStyles()} token: the weapon can produce a melee style. */
@@ -315,16 +317,5 @@ public final class Loadout
 			ids.add(item.itemId());
 		}
 		return Collections.unmodifiableList(ids);
-	}
-
-	@Override
-	public String toString()
-	{
-		return "Loadout{name='" + name + "', items=" + items
-			+ ", meleeStyle=" + meleeStyle + ", strengthPrayer=" + strengthPrayer
-			+ ", meleePotion=" + meleePotion
-			+ ", rangedStyle=" + rangedStyle + ", rangedPrayer=" + rangedPrayer
-			+ ", spell=" + spell + ", magicPrayer=" + magicPrayer
-			+ ", savedAtEpochMillis=" + savedAtEpochMillis + ", weaponStyles=" + weaponStyles + "}";
 	}
 }

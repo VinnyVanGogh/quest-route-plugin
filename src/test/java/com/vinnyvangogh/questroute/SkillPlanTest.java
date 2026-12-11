@@ -6,9 +6,12 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import net.runelite.api.Skill;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -351,5 +354,129 @@ public class SkillPlanTest
 		assertEquals(99, SkillPlan.defaultTarget(96, null));
 		assertEquals(99, SkillPlan.defaultTarget(99, null));
 		assertEquals(2, SkillPlan.defaultTarget(1, lowCap));
+	}
+
+	@Test
+	public void capVerdictsBufferOverrideAndCrossingQuest() throws Exception
+	{
+		QuestGraph graph = graph();
+		java.util.Set<String> keep = new HashSet<>(Arrays.asList(
+			"Vampyre Slayer", "Death Plateau", "The Fremennik Trials",
+			"Heroes' Quest", "Underground Pass", "Fairytale I - Growing Pains"));
+		java.util.Set<String> done = new HashSet<>();
+		for (QuestGraph.Quest q : graph.quests())
+		{
+			for (QuestGraph.Reward r : q.rewards())
+			{
+				if ("Attack".equalsIgnoreCase(r.skill()) && !keep.contains(q.name()))
+				{
+					done.add(q.name());
+				}
+			}
+		}
+
+		// Attack 65 at 491,000 XP, cap 65, default buffer 2,000 -> safeLimit 494,254, 66 at 496,254.
+		BuildRule cap65 = BuildRule.local("Attack", BuildRule.HARD_CAP, 65, "");
+		Map<String, Integer> lv = new HashMap<>();
+		lv.put("Attack", 65);
+		Map<String, Long> xp = new HashMap<>();
+		xp.put("Attack", 491_000L);
+		PlayerState st = new PlayerState(lv, xp, done, Collections.singletonList(cap65));
+		SkillPlan p = SkillPlan.of(graph, st, new QuestClassifier(graph, st), "Attack", 65, 2_000);
+
+		assertEquals(3_254L, p.rawSafeXp());
+		assertEquals(SkillPlan.BudgetState.NORMAL, p.verdictState(2_000L));
+		assertNull(p.safeLimitWarning(2_000L));
+		assertEquals("+2,000 Attack -> 493,000 / 494,254 safe (66 at 496,254)", p.verdictText(2_000L));
+		// Inside the 2,000 buffer [494,254, 496,254): AMBER with explicit over-limit warning.
+		assertEquals(SkillPlan.BudgetState.AMBER, p.verdictState(3_500L));
+		assertEquals("Takes you past your safe limit (246 XP over)", p.safeLimitWarning(3_500L));
+		assertEquals("+3,500 Attack -> 494,500 / 494,254 safe (66 at 496,254)"
+			+ " - Takes you past your safe limit (246 XP over)", p.verdictText(3_500L));
+		// Crossing into 66 (>= 496,254): RED (no amber safe-limit warning).
+		assertEquals(SkillPlan.BudgetState.RED, p.verdictState(5_500L));
+		assertNull(p.safeLimitWarning(5_500L));
+		assertEquals("+5,500 Attack -> would take you to 66: over your cap", p.verdictText(5_500L));
+		// Vampyre Slayer (+4,825) alone crosses safeLimit 494,254 (491,000 + 4,825 = 495,825).
+		assertEquals("Vampyre Slayer", p.crossingQuest());
+		// Cumulative ready (4,825 + 3,000 + 2,812 = 10,637) crosses into 66 -> RED.
+		assertEquals(SkillPlan.BudgetState.RED, p.verdictState(p.readyXp()));
+
+		// Per-rule buffer 1500 shifts safeLimit to 494,754 -> +3,500 (494,500) flips from AMBER to NORMAL.
+		BuildRule cap1500 = BuildRule.local("Attack", BuildRule.HARD_CAP, 65, "", 1_500);
+		PlayerState st1500 = new PlayerState(lv, xp, done, Collections.singletonList(cap1500));
+		SkillPlan p1500 = SkillPlan.of(graph, st1500, new QuestClassifier(graph, st1500), "Attack", 65, 2_000);
+		assertEquals(SkillPlan.BudgetState.NORMAL, p1500.verdictState(3_500L));
+		assertNull(p1500.safeLimitWarning(3_500L));
+		assertEquals("+3,500 Attack -> 494,500 / 494,754 safe (66 at 496,254)", p1500.verdictText(3_500L));
+	}
+
+	@Test
+	public void planCacheReusesPlansAndInvalidatesOnRuleQuestOrLevelChange() throws Exception
+	{
+		QuestGraph graph = graph();
+		SkillPlan.Cache cache = new SkillPlan.Cache();
+		java.util.List<BuildRule> rules = Collections.singletonList(
+			BuildRule.local("Attack", BuildRule.HARD_CAP, 65, ""));
+
+		Map<String, Integer> lv = new HashMap<>();
+		lv.put("Attack", 65);
+		Map<String, Long> xp = new HashMap<>();
+		xp.put("Attack", 450_000L);
+		PlayerState s1 = new PlayerState(lv, xp, new HashSet<>(), rules);
+
+		// First cappedQuestXp builds Attack's plan once; repeat call and matching skillPlan hit cache.
+		Map<Skill, Long> first = cache.cappedQuestXp(graph, s1, rules, 2_000);
+		assertTrue(first.get(Skill.ATTACK) > 0L);
+		assertEquals(1, cache.builds());
+
+		PlayerState s1Copy = new PlayerState(new HashMap<>(lv), new HashMap<>(xp), new HashSet<>(),
+			Collections.singletonList(BuildRule.local("Attack", BuildRule.HARD_CAP, 65, "")));
+		assertSame("unchanged rules/quests/levels must return cached map",
+			first, cache.cappedQuestXp(graph, s1Copy, rules, 2_000));
+		assertEquals(1, cache.builds());
+
+		SkillPlan atkPlan = cache.plan(graph, s1Copy, "Attack", 65, 2_000);
+		assertEquals("matching skillPlan must reuse plan built by cappedQuestXp", 1, cache.builds());
+		assertSame(atkPlan, cache.plan(graph, s1Copy, "Attack", 65, 2_000));
+		assertEquals(1, cache.builds());
+
+		// Within-level XP gain does not rebuild cappedQuestXp, but skillPlan updates for the viewed skill.
+		Map<String, Long> xp2 = new HashMap<>(xp);
+		xp2.put("Attack", 451_000L);
+		PlayerState sXp = new PlayerState(lv, xp2, new HashSet<>(), rules);
+		assertSame(first, cache.cappedQuestXp(graph, sXp, rules, 2_000));
+		assertEquals(1, cache.builds());
+		SkillPlan updatedAtk = cache.plan(graph, sXp, "Attack", 65, 2_000);
+		assertEquals(451_000L, updatedAtk.currentXp());
+		assertEquals(2, cache.builds());
+
+		// Completing a quest invalidates and recomputes cappedQuestXp.
+		PlayerState sQuest = new PlayerState(lv, xp2,
+			new HashSet<>(Collections.singleton("Vampyre Slayer")), rules);
+		Map<Skill, Long> afterQuest = cache.cappedQuestXp(graph, sQuest, rules, 2_000);
+		assertTrue(afterQuest.get(Skill.ATTACK) < first.get(Skill.ATTACK));
+		assertEquals(3, cache.builds());
+
+		// Changing a build rule invalidates and recomputes.
+		java.util.List<BuildRule> rules2 = Collections.singletonList(
+			BuildRule.local("Attack", BuildRule.HARD_CAP, 60, ""));
+		PlayerState sRule = new PlayerState(lv, xp2,
+			new HashSet<>(Collections.singleton("Vampyre Slayer")), rules2);
+		cache.cappedQuestXp(graph, sRule, rules2, 2_000);
+		assertEquals(4, cache.builds());
+
+		// Changing a skill level invalidates and recomputes.
+		Map<String, Integer> lv2 = new HashMap<>(lv);
+		lv2.put("Strength", 50);
+		PlayerState sLevel = new PlayerState(lv2, xp2,
+			new HashSet<>(Collections.singleton("Vampyre Slayer")), rules2);
+		cache.cappedQuestXp(graph, sLevel, rules2, 2_000);
+		assertEquals(5, cache.builds());
+
+		// clear() drops cached entries.
+		cache.clear();
+		cache.cappedQuestXp(graph, sLevel, rules2, 2_000);
+		assertEquals(6, cache.builds());
 	}
 }

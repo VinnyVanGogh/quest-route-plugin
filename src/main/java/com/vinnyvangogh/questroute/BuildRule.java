@@ -4,6 +4,7 @@ import com.google.gson.annotations.SerializedName;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import lombok.EqualsAndHashCode;
 import net.runelite.api.Skill;
 
 /**
@@ -15,6 +16,7 @@ import net.runelite.api.Skill;
  * your account", and the second warning stops meaning anything if it fires for
  * the first.
  */
+@EqualsAndHashCode
 class BuildRule
 {
 	/** Rule types, verbatim as stored. */
