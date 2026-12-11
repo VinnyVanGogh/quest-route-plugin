@@ -887,6 +887,40 @@ public class QuestRoutePanelUiTest
 			anyLabelContains(panel, "Next combat level needs a capped skill"));
 	}
 
+	@Test
+	public void combatTabRebuildsAfterLogoutAndRelogWithIdenticalInputs() throws Exception
+	{
+		QuestRoutePanel panel = BuildRulesEditorTest.newTestPanel(null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+
+		CombatStats stats = new CombatStats(65, 65, 20, 65, 50, 50, 43);
+		Map<Skill, Integer> lv = new EnumMap<>(Skill.class);
+		Map<Skill, Integer> xp = new EnumMap<>(Skill.class);
+		for (Skill s : CombatStats.COMBAT_SKILLS)
+		{
+			lv.put(s, stats.get(s));
+			xp.put(s, (int) XpTable.xpFor(stats.get(s)));
+		}
+		SkillXp skillXp = SkillXp.of(lv, xp);
+		List<BuildRule> rules = Collections.singletonList(
+			BuildRule.local("Attack", BuildRule.HARD_CAP, 65, ""));
+
+		panel.update(stats, skillXp, rules, null, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+		assertFalse(anyLabelContains(panel, "Log in to see your levels"));
+
+		panel.showLoggedOut();
+		SwingUtilities.invokeAndWait(() -> {});
+		assertTrue(anyLabelContains(panel, "Log in to see your levels"));
+
+		// Same inputs as before logout: the render cache must not swallow them.
+		panel.update(stats, skillXp, rules, null, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+		assertFalse("Combat tab must leave the logged-out message after relog",
+			anyLabelContains(panel, "Log in to see your levels"));
+		assertTrue(anyLabelContains(panel, "Strength 66"));
+	}
+
 	@SuppressWarnings("unchecked")
 	private static JComboBox<String> findSkillChoice(Container root)
 	{
