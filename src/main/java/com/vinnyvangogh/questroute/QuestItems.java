@@ -1,19 +1,9 @@
 package com.vinnyvangogh.questroute;
 
 import com.vinnyvangogh.questroute.shop.ReusableTools;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
+import java.util.*;
 import static java.util.Collections.*;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
+import lombok.*;
 import lombok.experimental.Accessors;
 import net.runelite.api.gameval.ItemID;
 
@@ -68,15 +58,11 @@ class QuestItems
 	/** One quest's item list, each line ticked against what is held. */
 	@Getter(AccessLevel.PACKAGE)
 	@Accessors(fluent = true)
+	@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 	static class QuestNeeds
 	{
 		private final String questName;
 		private final List<Line> lines = new ArrayList<>();
-
-		QuestNeeds(String questName)
-		{
-			this.questName = questName;
-		}
 
 		/** How many required lines are satisfied. Optional ones and recommended ones do not count. */
 		int have()
@@ -137,6 +123,7 @@ class QuestItems
 	/** One item line, and whether the account holds it. */
 	@Getter(AccessLevel.PACKAGE)
 	@Accessors(fluent = true)
+	@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 	static class Line
 	{
 		private final String name;
@@ -218,24 +205,6 @@ class QuestItems
 		{
 			this(name, itemId, wanted, owned, optional, unresolved, sources, shopNames,
 				dropSourceNames, groupName, notes, false);
-		}
-
-		Line(String name, int itemId, int wanted, long owned, boolean optional, boolean unresolved,
-			List<String> sources, List<String> shopNames, List<String> dropSourceNames,
-			String groupName, List<String> notes, boolean recommended)
-		{
-			this.groupName = groupName;
-			this.notes = notes;
-			this.name = name;
-			this.itemId = itemId;
-			this.wanted = wanted;
-			this.owned = owned;
-			this.optional = optional;
-			this.unresolved = unresolved;
-			this.sources = sources;
-			this.shopNames = shopNames;
-			this.dropSourceNames = dropSourceNames;
-			this.recommended = recommended;
 		}
 
 		/**

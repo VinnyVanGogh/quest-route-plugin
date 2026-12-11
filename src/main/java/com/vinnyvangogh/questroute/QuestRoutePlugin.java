@@ -1,113 +1,40 @@
 package com.vinnyvangogh.questroute;
 
-import java.awt.image.BufferedImage;
-import java.util.EnumMap;
-import java.util.EnumSet;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.function.BiConsumer;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
-import java.util.function.UnaryOperator;
-import net.runelite.api.Item;
-import net.runelite.api.ItemContainer;
-import net.runelite.api.WorldType;
-import net.runelite.api.events.GameObjectDespawned;
-import net.runelite.api.events.GameObjectSpawned;
-import net.runelite.api.events.NpcDespawned;
-import net.runelite.api.events.NpcSpawned;
-import net.runelite.api.gameval.InventoryID;
-import net.runelite.api.vars.AccountType;
-import net.runelite.client.chat.ChatMessageManager;
-import net.runelite.client.game.ItemEquipmentStats;
-import net.runelite.client.game.ItemManager;
-import net.runelite.client.game.ItemStats;
-import net.runelite.client.game.SpriteManager;
-import net.runelite.client.ui.overlay.Overlay;
-import net.runelite.client.ui.overlay.tooltip.TooltipManager;
 import com.google.gson.Gson;
 import com.google.inject.Provides;
-import com.vinnyvangogh.questroute.shop.AccountKind;
-import com.vinnyvangogh.questroute.shop.ShoppingRunAlert;
-import com.vinnyvangogh.questroute.shop.ShoppingRunList;
-import com.vinnyvangogh.questroute.shop.GroupStorage;
-import com.vinnyvangogh.questroute.shop.ItemSources;
+import com.vinnyvangogh.questroute.shop.*;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.*;
+import javax.inject.Inject;
+import lombok.extern.slf4j.Slf4j;
+import net.runelite.api.*;
+import net.runelite.api.coords.WorldPoint;
+import net.runelite.api.events.*;
+import net.runelite.api.gameval.*;
+import net.runelite.api.gameval.InventoryID;
+import net.runelite.api.vars.AccountType;
+import net.runelite.api.widgets.Widget;
+import net.runelite.client.audio.AudioPlayer;
+import net.runelite.client.callback.ClientThread;
+import net.runelite.client.chat.*;
+import net.runelite.client.config.ConfigManager;
+import net.runelite.client.eventbus.*;
+import net.runelite.client.events.*;
+import net.runelite.client.game.*;
+import net.runelite.client.party.*;
+import net.runelite.client.party.events.*;
+import net.runelite.client.plugins.*;
+import net.runelite.client.ui.*;
+import net.runelite.client.ui.overlay.*;
+import net.runelite.client.ui.overlay.tooltip.TooltipManager;
+import net.runelite.client.util.*;
 import static com.vinnyvangogh.questroute.QuestRouteConfig.GROUP;
 import static java.util.Collections.*;
 import static net.runelite.api.GameState.*;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import javax.inject.Inject;
-import lombok.extern.slf4j.Slf4j;
-import net.runelite.api.Client;
-import net.runelite.api.ChatMessageType;
-import net.runelite.api.GameState;
-import net.runelite.api.MenuAction;
-import net.runelite.api.MenuEntry;
-import net.runelite.api.Quest;
-import net.runelite.api.QuestState;
-import net.runelite.api.Skill;
-import net.runelite.api.Actor;
-import net.runelite.api.NPC;
-import net.runelite.api.coords.WorldPoint;
-import net.runelite.api.GrandExchangeOffer;
-import net.runelite.api.ItemComposition;
-import net.runelite.api.events.ChatMessage;
-import net.runelite.api.events.GameStateChanged;
-import net.runelite.api.events.GrandExchangeOfferChanged;
-import net.runelite.api.events.GrandExchangeSearched;
-import net.runelite.client.audio.AudioPlayer;
-import net.runelite.client.chat.ChatColorType;
-import net.runelite.client.chat.ChatMessageBuilder;
-import net.runelite.client.chat.QueuedMessage;
-import net.runelite.api.events.GameTick;
-import net.runelite.api.events.ItemDespawned;
-import net.runelite.api.events.ItemSpawned;
-import net.runelite.api.ScriptID;
-import net.runelite.api.VarClientStr;
-import net.runelite.api.events.MenuOptionClicked;
-import net.runelite.api.events.PostMenuSort;
-import net.runelite.api.events.ScriptPostFired;
-import net.runelite.api.events.WidgetLoaded;
-import net.runelite.api.gameval.InterfaceID;
-import net.runelite.api.gameval.VarbitID;
-import net.runelite.api.events.ItemContainerChanged;
-import net.runelite.api.events.StatChanged;
-import net.runelite.api.events.VarbitChanged;
-import net.runelite.api.widgets.Widget;
-import net.runelite.client.callback.ClientThread;
-import net.runelite.client.config.ConfigManager;
-import net.runelite.client.events.ConfigChanged;
-import net.runelite.client.events.OverlayMenuClicked;
-import net.runelite.client.events.PartyChanged;
-import net.runelite.client.events.PluginMessage;
-import net.runelite.client.game.SkillIconManager;
-import net.runelite.client.party.PartyMember;
-import net.runelite.client.party.PartyService;
-import net.runelite.client.party.WSClient;
-import net.runelite.client.party.events.UserJoin;
-import net.runelite.client.party.events.UserPart;
-import net.runelite.client.eventbus.EventBus;
-import net.runelite.client.eventbus.Subscribe;
-import net.runelite.client.plugins.Plugin;
-import net.runelite.client.plugins.PluginDescriptor;
-import net.runelite.client.plugins.PluginManager;
-import net.runelite.api.gameval.VarPlayerID;
-import net.runelite.client.ui.ClientToolbar;
-import net.runelite.client.ui.NavigationButton;
-import net.runelite.client.ui.overlay.OverlayManager;
-import net.runelite.client.util.ImageUtil;
-import net.runelite.client.util.Text;
 
 /**
  * questpath — build-rule-aware quest planning, in the client.
@@ -456,6 +383,8 @@ public class QuestRoutePlugin extends Plugin
 	 * client scripts on every lookup and every varbit tick.
 	 */
 	private final QuestStateCache questStateCache = new QuestStateCache(this::readQuestStates);
+	/** Cached per-skill plans and hard-capped quest XP totals; invalidated on rule, quest, or level change. */
+	private final SkillPlan.Cache planCache = new SkillPlan.Cache();
 
 	/**
 	 * The shop marker, held separately from the panel overlays.
@@ -943,6 +872,7 @@ public class QuestRoutePlugin extends Plugin
 		shopApproach.clear();
 		clearShopApproachCache();
 		questStateCache.clear();
+		planCache.clear();
 		questWarnings.reset();
 		questWarning = null;
 		if (voicePlayer != null)
@@ -2178,6 +2108,7 @@ public class QuestRoutePlugin extends Plugin
 			questWarning = null;
 			whatsNew.dismiss();
 			questStateCache.clear();
+			planCache.clear();
 			clearShopApproachCache();
 			floorSpawns.clear();
 			floorAnnouncer.clear();
@@ -2243,6 +2174,7 @@ public class QuestRoutePlugin extends Plugin
 			// shortfalls the first time anything changed.
 			completions.reset();
 			accountSnapshot = null;
+			planCache.clear();
 			return;
 		}
 
@@ -2279,7 +2211,7 @@ public class QuestRoutePlugin extends Plugin
 		LockedGear lockedGear =
 			LockedGear.resolve(loadoutStore.all(), selectedLoadoutName(), stats, this::itemStatsView);
 
-		panel.update(stats, xp, effectiveBuildRules(),
+		panel.update(stats, xp, rules,
 			questVerdicts, items, route, routeWork(route), lockedGear);
 
 		// The party hears about the same account state the panel just drew,
@@ -2899,18 +2831,6 @@ public class QuestRoutePlugin extends Plugin
 		return bankTab != null && bankTab.active();
 	}
 
-	/**
-	 * Prices a target level for the Skills tab.
-	 *
-	 * <p>Null rather than an empty plan when the graph or the account is
-	 * missing: an empty plan reads as "nothing to train", which is the
-	 * opposite of "nobody has told me anything yet". The panel renders the
-	 * two differently and has to be able to tell them apart.
-	 *
-	 * <p>Runs on the event thread, from the panel. Everything it touches --
-	 * the bundled graph, the account snapshot -- is already read, so it does
-	 * no client work; the classifier memoises within one call.
-	 */
 	private void onClient(Runnable r)
 	{
 		clientThread.invokeLater(r);
@@ -2923,42 +2843,24 @@ public class QuestRoutePlugin extends Plugin
 
 	private Map<Skill, Long> cappedQuestXp(PlayerState account, List<BuildRule> rules)
 	{
-		if (questGraph == null || account == null || rules == null)
-		{
-			return emptyMap();
-		}
-		Map<Skill, Long> out = new EnumMap<>(Skill.class);
-		QuestClassifier qc = null;
-		for (BuildRule r : rules)
-		{
-			Skill s = r.skill();
-			if (s == null || !BuildRule.HARD_CAP.equals(r.type()) || !r.hasValue())
-			{
-				continue;
-			}
-			if (qc == null)
-			{
-				qc = new QuestClassifier(questGraph, account);
-			}
-			SkillPlan p = SkillPlan.of(questGraph, account, qc, s.getName(), r.value(), config.xpBuffer());
-			long q = p.readyXp() + p.laterXp();
-			if (q > 0L)
-			{
-				out.put(s, q);
-			}
-		}
-		return out;
+		return planCache.cappedQuestXp(questGraph, account, rules, config.xpBuffer());
 	}
 
+	/**
+	 * Prices a target level for the Skills tab.
+	 *
+	 * <p>Null rather than an empty plan when the graph or the account is
+	 * missing: an empty plan reads as "nothing to train", which is the
+	 * opposite of "nobody has told me anything yet". The panel renders the
+	 * two differently and has to be able to tell them apart.
+	 *
+	 * <p>Runs on the event thread, from the panel. Everything it touches --
+	 * the bundled graph, the account snapshot -- is already read, so it does
+	 * no client work; the classifier memoises within one call.
+	 */
 	private SkillPlan skillPlan(String skill, int targetLevel)
 	{
-		PlayerState account = accountSnapshot;
-		if (questGraph == null || account == null || skill == null)
-		{
-			return null;
-		}
-		return SkillPlan.of(questGraph, account,
-			new QuestClassifier(questGraph, account), skill, targetLevel, config.xpBuffer());
+		return planCache.plan(questGraph, accountSnapshot, skill, targetLevel, config.xpBuffer());
 	}
 
 	/**

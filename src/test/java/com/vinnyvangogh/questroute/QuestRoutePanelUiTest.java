@@ -716,6 +716,135 @@ public class QuestRoutePanelUiTest
 	}
 
 	@Test
+	public void perQuestRowColorMatchesNormalAmberWithWarningAndRed() throws Exception
+	{
+		QuestGraph graph = QuestGraph.load(GSON);
+		// Attack 65 at 491,200 XP, cap 65, buffer 2,000 -> safeLimit 494,254, 66 at 496,254:
+		// - Death Plateau (+3,000 -> 494,200): under safe limit -> NORMAL
+		// - Vampyre Slayer (+4,825 -> 496,025): past safe limit only (1,771 over) -> AMBER + warning + tooltip
+		// - Heroes' Quest (+3,075 -> 494,275, Later with blockers): past safe limit (21 over) -> AMBER + warning + combined tooltip
+		// - Waterfall Quest (+13,750 -> 504,950): up to level 66 -> RED
+		java.util.Set<String> done = completeAttackExcept(graph,
+			"Death Plateau", "Vampyre Slayer", "Heroes' Quest", "Waterfall Quest");
+		List<BuildRule> rules = Collections.singletonList(
+			BuildRule.local("Attack", BuildRule.HARD_CAP, 65, ""));
+		Map<String, Integer> lvls = new HashMap<>();
+		lvls.put("Attack", 65);
+		Map<String, Long> xps = new HashMap<>();
+		xps.put("Attack", 491_200L);
+		PlayerState account = new PlayerState(lvls, xps, done, rules);
+
+		QuestRoutePanel panel = BuildRulesEditorTest.newTestPanel(null,
+			(skill, target) -> SkillPlan.of(graph, account, new QuestClassifier(graph, account),
+				skill, target, BuildRule.DEFAULT_XP_BUFFER));
+		SwingUtilities.invokeAndWait(() -> {});
+
+		Map<Skill, Integer> sLv = new EnumMap<>(Skill.class);
+		Map<Skill, Integer> sXp = new EnumMap<>(Skill.class);
+		sLv.put(Skill.ATTACK, 65);
+		sXp.put(Skill.ATTACK, 491_200);
+		panel.update(combatStats(65, 1), SkillXp.of(sLv, sXp), rules, null, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+
+		JComboBox<String> skillChoice = findSkillChoice(panel);
+		JPanel skillsTabBody = (JPanel) skillChoice.getParent();
+		JSpinner targetSpinner = findAll(skillsTabBody, JSpinner.class).get(0);
+		SwingUtilities.invokeAndWait(() ->
+		{
+			skillChoice.setSelectedItem("Attack");
+			targetSpinner.setValue(65);
+		});
+
+		JLabel deathXp = null;
+		JLabel deathVerdict = null;
+		JLabel vampyreName = null;
+		JLabel vampyreXp = null;
+		JLabel vampyreVerdict = null;
+		JLabel heroesVerdict = null;
+		JLabel waterfallXp = null;
+		JLabel waterfallVerdict = null;
+		for (JLabel label : findAll(skillsTabBody, JLabel.class))
+		{
+			String t = label.getText();
+			if (t == null)
+			{
+				continue;
+			}
+			if ("+3,000".equals(t))
+			{
+				deathXp = label;
+			}
+			else if (t.contains("+3,000 Attack") && t.contains("494,200"))
+			{
+				deathVerdict = label;
+			}
+			else if ("Vampyre Slayer".equals(t))
+			{
+				vampyreName = label;
+			}
+			else if ("+4,825".equals(t))
+			{
+				vampyreXp = label;
+			}
+			else if (t.contains("+4,825 Attack") && t.contains("496,025"))
+			{
+				vampyreVerdict = label;
+			}
+			else if (t.contains("+3,075 Attack") && t.contains("494,275"))
+			{
+				heroesVerdict = label;
+			}
+			else if ("+13.8k".equals(t))
+			{
+				waterfallXp = label;
+			}
+			else if (t.contains("+13,750 Attack") && t.contains("would take you to 66"))
+			{
+				waterfallVerdict = label;
+			}
+		}
+
+		// Under safe limit -> NORMAL (LIGHT_GRAY_COLOR), no over-limit warning.
+		assertNotNull("Death Plateau XP label must render", deathXp);
+		assertNotNull("Death Plateau verdict must render", deathVerdict);
+		assertEquals(ColorScheme.LIGHT_GRAY_COLOR, deathXp.getForeground());
+		assertEquals(ColorScheme.LIGHT_GRAY_COLOR, deathVerdict.getForeground());
+		assertFalse(deathVerdict.getText().contains("Takes you past your safe limit"));
+
+		// Past safe limit only (Ready) -> AMBER (PROGRESS_INPROGRESS_COLOR) + visible warning + tooltip.
+		assertNotNull("Vampyre Slayer name label must render", vampyreName);
+		assertNotNull("Vampyre Slayer XP label must render", vampyreXp);
+		assertNotNull("Vampyre Slayer verdict must render", vampyreVerdict);
+		assertEquals(ColorScheme.PROGRESS_INPROGRESS_COLOR, vampyreXp.getForeground());
+		assertEquals(ColorScheme.PROGRESS_INPROGRESS_COLOR, vampyreVerdict.getForeground());
+		String vampWarn = "Takes you past your safe limit (1,771 XP over)";
+		assertTrue("amber row must show visible warning text", vampyreVerdict.getText().contains(vampWarn));
+		assertNotNull("amber quest name must carry warning tooltip", vampyreName.getToolTipText());
+		assertTrue(vampyreName.getToolTipText().contains(vampWarn));
+		assertNotNull("amber XP label must carry warning tooltip", vampyreXp.getToolTipText());
+		assertTrue(vampyreXp.getToolTipText().contains(vampWarn));
+		assertNotNull("amber verdict must carry warning tooltip", vampyreVerdict.getToolTipText());
+		assertTrue(vampyreVerdict.getToolTipText().contains(vampWarn));
+
+		// Past safe limit only (Later, with blockers) -> AMBER + combined warning & blocker tooltip.
+		assertNotNull("Heroes' Quest verdict must render", heroesVerdict);
+		assertEquals(ColorScheme.PROGRESS_INPROGRESS_COLOR, heroesVerdict.getForeground());
+		String heroesWarn = "Takes you past your safe limit (21 XP over)";
+		assertTrue(heroesVerdict.getText().contains(heroesWarn));
+		assertNotNull(heroesVerdict.getToolTipText());
+		assertTrue(heroesVerdict.getToolTipText().contains(heroesWarn));
+		assertTrue("blocker tooltip must remain intact alongside safe-limit warning",
+			heroesVerdict.getToolTipText().contains("Heroes' Quest"));
+
+		// Up a level past cap -> RED (PROGRESS_ERROR_COLOR).
+		assertNotNull("Waterfall Quest XP label must render", waterfallXp);
+		assertNotNull("Waterfall Quest verdict must render", waterfallVerdict);
+		assertEquals(ColorScheme.PROGRESS_ERROR_COLOR, waterfallXp.getForeground());
+		assertEquals(ColorScheme.PROGRESS_ERROR_COLOR, waterfallVerdict.getForeground());
+		assertTrue(waterfallVerdict.getText().contains("would take you to 66: over your cap"));
+	}
+
+	@Test
 	public void sidebarCombatCostHidesCappedSkillsAndShowsSingleLineWhenAllCapped() throws Exception
 	{
 		QuestRoutePanel panel = BuildRulesEditorTest.newTestPanel(null, null);

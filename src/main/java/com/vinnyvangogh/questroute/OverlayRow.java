@@ -27,8 +27,6 @@ import static com.vinnyvangogh.questroute.OverlayTheme.*;
  */
 abstract class OverlayRow
 {
-	/** The vertical gap between stacked rows, matching the panel's own. */
-
 	/** How tall this row will be once drawn into the given width. */
 	abstract int height(Graphics2D g, OverlayContext ctx, int width);
 

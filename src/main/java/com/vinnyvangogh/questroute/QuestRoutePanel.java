@@ -4217,6 +4217,8 @@ class QuestRoutePanel extends PluginPanel
 	{
 		if (plan.lostXp() > 0)
 		{
+			// The one number only this plugin can produce, and the reason the
+			// training figure above is bigger than a skill guide would say.
 			panel.add(gap(6));
 			panel.add(note(format(plan.lostXp()) + " is off the table for this build, across "
 				+ plan.lost().size() + " quest(s).", ERR));
@@ -4322,7 +4324,13 @@ class QuestRoutePanel extends PluginPanel
 		if (plan.hardCap() && cumulative)
 		{
 			long rXp = plan.readyXp();
-			panel.add(note("All ready: " + plan.verdictText(rXp), budgetColor(plan.verdictState(rXp))));
+			JLabel all = note("All ready: " + plan.verdictText(rXp), budgetColor(plan.verdictState(rXp)));
+			String cw = plan.safeLimitWarning(rXp);
+			if (cw != null)
+			{
+				all.setToolTipText(cw);
+			}
+			panel.add(all);
 		}
 
 		JPanel rows = grid();
@@ -4335,8 +4343,9 @@ class QuestRoutePanel extends PluginPanel
 			if (plan.hardCap())
 			{
 				Color vc = budgetColor(plan.verdictState(grant));
-				addRow(rows, entry.questName(), "+" + format(grant), vc, tip);
-				addSubNote(rows, plan.verdictText(grant), vc, tip);
+				String rowTip = withWarningTooltip(tip, plan.safeLimitWarning(grant));
+				addRow(rows, entry.questName(), "+" + format(grant), vc, rowTip);
+				addSubNote(rows, plan.verdictText(grant), vc, rowTip);
 			}
 			else
 			{
@@ -4348,9 +4357,21 @@ class QuestRoutePanel extends PluginPanel
 		int remaining = entries.size() - shown;
 		if (remaining > 0)
 		{
+			// The biggest payouts are listed; the tail is counted rather than
+			// dropped, so the totals above never look unaccounted for.
 			panel.add(muted("...and " + remaining + " more, worth "
 				+ format(tail(entries, shown)) + "."));
 		}
+	}
+
+	private static String withWarningTooltip(String tip, String warn)
+	{
+		if (warn == null)
+		{
+			return tip;
+		}
+		return tip == null ? warn
+			: tip.replace("</body></html>", "<br><br>" + escape(warn) + "</body></html>");
 	}
 
 	private static void addSubNote(JPanel grid, String text, Color color, String tooltip)
@@ -4630,6 +4651,14 @@ class QuestRoutePanel extends PluginPanel
 			return panel;
 		}
 
+		// Ordered by what the step actually costs. At a pure's stats almost
+		// everything is "+1 level", which discriminates nothing; the XP is
+		// what separates a Defence level that ends the build from a Strength
+		// level that is a week of work. A skill whose XP is not known yet
+		// sorts last rather than sorting as free.
+		// Steps a blocking build rule forbids (no-xp, at/past a hard cap, or
+		// reaching its safe XP limit) are omitted so the list only offers
+		// skills that can legally take the next combat level.
 		List<CostAdvice.Step> steps = CostAdvice.order(deltas, stats, xp, rules, xpBuffer);
 		if (steps.isEmpty())
 		{

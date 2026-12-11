@@ -74,6 +74,9 @@ class CombatXpOverlay extends QuestRouteOverlay
 		Map<Skill, Integer> deltas = CombatMath.levelsToNextCombat(stats);
 		if (deltas.isEmpty())
 		{
+			// The formula genuinely has nothing left to give below 99 in any
+			// combat skill -- distinct from "not known", so it earns its own
+			// sentence rather than an empty list under the bar.
 			rows.add(OverlayRow.note("Nothing raises combat at or below 99.", MUTED));
 			return rows;
 		}
