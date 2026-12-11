@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -919,6 +920,144 @@ public class QuestRoutePanelUiTest
 		assertFalse("Combat tab must leave the logged-out message after relog",
 			anyLabelContains(panel, "Log in to see your levels"));
 		assertTrue(anyLabelContains(panel, "Strength 66"));
+	}
+
+	private static final String QUESTS_LOGGED_OUT = "Log in to judge your quests.";
+	private static final String ITEMS_LOGGED_OUT = "Log in to check your bank.";
+	private static final String SKILLS_LOGGED_OUT = "Log in, and Quest Route will price this out.";
+	private static final String COMBAT_LOGGED_OUT = "Log in to see your levels.";
+
+	/**
+	 * One logged-in set of inputs, reused verbatim before logout and after relog,
+	 * so every render-skip cache sees an identical signature the second time.
+	 * The skill planner answers null while loggedIn is false, like the real one.
+	 */
+	private static final class Session
+	{
+		final AtomicBoolean loggedIn = new AtomicBoolean(true);
+		final QuestRoutePanel panel;
+		final CombatStats stats = new CombatStats(65, 65, 20, 65, 50, 50, 43);
+		final SkillXp skillXp;
+		final List<BuildRule> rules = Collections.singletonList(
+			BuildRule.local("Attack", BuildRule.HARD_CAP, 65, ""));
+		final QuestVerdicts verdicts;
+		final QuestItems items;
+
+		Session() throws Exception
+		{
+			QuestGraph graph = QuestGraph.load(GSON);
+			Map<String, Integer> levels = new HashMap<>();
+			Map<String, Long> xpMap = new HashMap<>();
+			Map<Skill, Integer> lv = new EnumMap<>(Skill.class);
+			Map<Skill, Integer> xp = new EnumMap<>(Skill.class);
+			for (Skill s : CombatStats.COMBAT_SKILLS)
+			{
+				levels.put(s.getName(), stats.get(s));
+				xpMap.put(s.getName(), XpTable.xpFor(stats.get(s)));
+				lv.put(s, stats.get(s));
+				xp.put(s, (int) XpTable.xpFor(stats.get(s)));
+			}
+			skillXp = SkillXp.of(lv, xp);
+			PlayerState account = new PlayerState(levels, xpMap, new HashSet<>(), rules);
+			verdicts = QuestVerdicts.of(graph, account);
+			items = QuestItems.of(graph, account, Collections.<String, Long>emptyMap(), true);
+			panel = BuildRulesEditorTest.newTestPanel(null, (skill, target) -> loggedIn.get()
+				? SkillPlan.of(graph, account, new QuestClassifier(graph, account), skill, target)
+				: null);
+		}
+
+		void login() throws Exception
+		{
+			loggedIn.set(true);
+			panel.update(stats, skillXp, rules, verdicts, items, null, null, null);
+			SwingUtilities.invokeAndWait(() -> {});
+		}
+
+		void logout() throws Exception
+		{
+			loggedIn.set(false);
+			panel.showLoggedOut();
+			SwingUtilities.invokeAndWait(() -> {});
+		}
+	}
+
+	private static void assertTabSurvivesRelog(String loggedOutText) throws Exception
+	{
+		Session s = new Session();
+		SwingUtilities.invokeAndWait(() -> {});
+
+		s.login();
+		assertFalse("logged in, tab must not show: " + loggedOutText,
+			anyLabelContains(s.panel, loggedOutText));
+
+		s.logout();
+		assertTrue("logged out, tab must show: " + loggedOutText,
+			anyLabelContains(s.panel, loggedOutText));
+
+		// Identical inputs to the first login: no cache may swallow them.
+		s.login();
+		assertFalse("after relog with identical inputs, tab must leave: " + loggedOutText,
+			anyLabelContains(s.panel, loggedOutText));
+	}
+
+	@Test
+	public void combatTabLeavesLoggedOutLineAfterRelogWithSharedFixture() throws Exception
+	{
+		assertTabSurvivesRelog(COMBAT_LOGGED_OUT);
+	}
+
+	@Test
+	public void questsTabRebuildsAfterLogoutAndRelogWithIdenticalInputs() throws Exception
+	{
+		assertTabSurvivesRelog(QUESTS_LOGGED_OUT);
+	}
+
+	@Test
+	public void itemsTabRebuildsAfterLogoutAndRelogWithIdenticalInputs() throws Exception
+	{
+		assertTabSurvivesRelog(ITEMS_LOGGED_OUT);
+	}
+
+	@Test
+	public void skillsTabRebuildsAfterLogoutAndRelogWithIdenticalInputs() throws Exception
+	{
+		assertTabSurvivesRelog(SKILLS_LOGGED_OUT);
+	}
+
+	/**
+	 * Every render-skip cache is a private field named last*Signature. This
+	 * finds them by reflection (test code only), proves a normal render fills
+	 * each one, then proves showLoggedOut empties each one. A new cache added
+	 * without a reset in showLoggedOut makes this fail.
+	 */
+	@Test
+	public void showLoggedOutNullsEveryLastSignatureField() throws Exception
+	{
+		List<java.lang.reflect.Field> caches = new ArrayList<>();
+		for (java.lang.reflect.Field f : QuestRoutePanel.class.getDeclaredFields())
+		{
+			if (f.getName().startsWith("last") && f.getName().endsWith("Signature"))
+			{
+				f.setAccessible(true);
+				caches.add(f);
+			}
+		}
+		assertFalse("expected at least one last*Signature field", caches.isEmpty());
+
+		Session s = new Session();
+		SwingUtilities.invokeAndWait(() -> {});
+		s.login();
+		for (java.lang.reflect.Field f : caches)
+		{
+			assertNotNull(f.getName() + " must be filled by a logged-in render, or this test proves nothing",
+				f.get(s.panel));
+		}
+
+		s.logout();
+		for (java.lang.reflect.Field f : caches)
+		{
+			assertEquals(f.getName() + " must be null after showLoggedOut", null, f.get(s.panel));
+		}
 	}
 
 	@SuppressWarnings("unchecked")
