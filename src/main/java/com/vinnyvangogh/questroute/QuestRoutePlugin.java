@@ -517,6 +517,9 @@ public class QuestRoutePlugin extends Plugin
 	 * part that prevents an irreversible mistake survives a broken bundle.
 	 */
 	private volatile LampCatalogue lampCatalogue = LampCatalogue.empty();
+	/** Why the bundled lamp catalogue failed to load, or null when it loaded. */
+	private volatile String lampCatalogueError;
+	private volatile List<LampGuide.Line> lampGuide = emptyList();
 	private final LampWatcher lampWatcher = new LampWatcher();
 	/**
 	 * What the lamp overlay draws, recomputed when the interface opens rather
@@ -640,8 +643,9 @@ public class QuestRoutePlugin extends Plugin
 		}
 		catch (IOException e)
 		{
-			log.debug("lamp catalogue unavailable; every lamp will read as unmodelled", e);
+			log.warn("lamp catalogue unavailable; the lamp guide will say so", e);
 			lampCatalogue = LampCatalogue.empty();
+			lampCatalogueError = e.getMessage() == null ? "unreadable" : e.getMessage();
 		}
 		shopOverlay = new ShopItemOverlay(this, config, itemManager, client, tooltipManager);
 		groundOverlay = new GroundItemOverlay(this, config, client, tooltipManager);
@@ -884,6 +888,7 @@ public class QuestRoutePlugin extends Plugin
 		floorAnnouncer.clear();
 		lampWatcher.interfaceClosed();
 		lampVerdicts = emptyList();
+		lampGuide = emptyList();
 		if (bankButton != null)
 		{
 			bankButton.detach();
@@ -3780,6 +3785,7 @@ public class QuestRoutePlugin extends Plugin
 		{
 			lampWatcher.interfaceClosed();
 			lampVerdicts = emptyList();
+			lampGuide = emptyList();
 		}
 	}
 
@@ -3809,6 +3815,7 @@ public class QuestRoutePlugin extends Plugin
 		if (lamp == null)
 		{
 			lampVerdicts = emptyList();
+			lampGuide = emptyList();
 			return;
 		}
 
@@ -3833,6 +3840,13 @@ public class QuestRoutePlugin extends Plugin
 		inputs.routeNeeds(routeSkillNeeds());
 
 		lampVerdicts = LampAdvisor.advise(lamp, account, LampSkillWidgets.skills(), inputs);
+		lampGuide = LampGuide.build(lamp, lampCatalogueError, lampVerdicts);
+	}
+
+	/** What {@link LampOverlay} lists beside the open lamp interface. */
+	List<LampGuide.Line> lampGuide()
+	{
+		return lampGuide;
 	}
 
 	/**

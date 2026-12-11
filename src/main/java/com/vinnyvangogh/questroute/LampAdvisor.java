@@ -144,13 +144,13 @@ class LampAdvisor
 		lockBehind(out, account, "sailing", "Pandemonium");
 		if (houseLocation == 0 && account.experienceIn("construction") == 0)
 		{
-			out.put("construction", "needs a player-owned house");
+			out.put("construction", "Needs a player-owned house");
 		}
 		if (!membersWorld)
 		{
 			for (String skill : MEMBERS_SKILLS)
 			{
-				out.put(skill, "members worlds only");
+				out.put(skill, "Members only");
 			}
 		}
 		return out;
@@ -160,7 +160,7 @@ class LampAdvisor
 	{
 		if (!account.isComplete(quest))
 		{
-			out.put(skill, "needs " + quest);
+			out.put(skill, "Needs " + quest);
 		}
 	}
 
@@ -179,7 +179,7 @@ class LampAdvisor
 		{
 			return verdict(skill, LampVerdict.State.BLOCKED, LampVerdict.Block.NO_XP,
 				LampVerdict.Risk.NONE, xp, xpKnown, level, levelAfter, 0,
-				"this build keeps it at NO_XP -- any lamp xp here breaks it");
+				"Build rule: NO_XP, any lamp xp here breaks it");
 		}
 
 		String locked = account.lockedReason(skill);
@@ -194,13 +194,13 @@ class LampAdvisor
 		{
 			return verdict(skill, LampVerdict.State.BLOCKED, LampVerdict.Block.NOT_ALLOWED,
 				LampVerdict.Risk.NONE, xp, xpKnown, level, levelAfter, 0,
-				"this lamp cannot be spent here at all");
+				"This lamp cannot be used on " + LampGuide.skillName(skill));
 		}
 		if (lamp.minLevel() > 0 && level < lamp.minLevel())
 		{
 			return verdict(skill, LampVerdict.State.BLOCKED, LampVerdict.Block.BELOW_MINIMUM,
 				LampVerdict.Risk.NONE, xp, xpKnown, level, levelAfter, 0,
-				"below this lamp's level " + lamp.minLevel() + " minimum (currently " + level + ")");
+				"This lamp needs level " + lamp.minLevel() + " (you have " + level + ")");
 		}
 
 		// 3. An unmodelled lamp against a capped skill is unanswerable. GOAL
@@ -212,7 +212,9 @@ class LampAdvisor
 		{
 			return verdict(skill, LampVerdict.State.UNKNOWN, LampVerdict.Block.NONE,
 				LampVerdict.Risk.NONE, xp, false, level, levelAfter, 0,
-				"Quest Route does not know this lamp's xp, and this skill is capped");
+				rule.hasValue()
+					? "Capped at " + LampGuide.skillName(skill) + " " + rule.value() + " (build rule)"
+					: "Has a build rule (" + rule.type() + ")");
 		}
 
 		// 4. The caps. Guarded rather than an early return, because the
@@ -227,20 +229,21 @@ class LampAdvisor
 				{
 					return verdict(skill, LampVerdict.State.BLOCKED, LampVerdict.Block.AT_CAP,
 						LampVerdict.Risk.NONE, xp, xpKnown, level, levelAfter, 0,
-						"already at its cap (level " + rule.value() + ") -- the xp would be wasted");
+						"Capped at " + LampGuide.skillName(skill) + " " + rule.value() + " (build rule)");
 				}
 				if (xpKnown && levelAfter > rule.value())
 				{
 					return verdict(skill, LampVerdict.State.BLOCKED, LampVerdict.Block.HARD_CAP,
 						LampVerdict.Risk.NONE, xp, xpKnown, level, levelAfter, 0,
-						"this lamp would push it past its cap of level " + rule.value());
+						"Capped at " + LampGuide.skillName(skill) + " " + rule.value()
+							+ " (build rule): this lamp would reach " + levelAfter);
 				}
 			}
 			else if (BuildRule.SOFT_CAP.equals(rule.type()))
 			{
 				return verdict(skill, LampVerdict.State.RISKY, LampVerdict.Block.NONE,
 					LampVerdict.Risk.SOFT_CAP, xp, xpKnown, level, levelAfter, 0,
-					"you asked to be warned about any xp here");
+					"Build rule: you asked to be warned about any xp here");
 			}
 		}
 
@@ -252,7 +255,7 @@ class LampAdvisor
 		{
 			return verdict(skill, LampVerdict.State.RISKY, LampVerdict.Block.NONE,
 				LampVerdict.Risk.FREE_CEILING, xp, xpKnown, level, levelAfter, 0,
-				"this would carry it to " + levelAfter + ", past your free ceiling of "
+				"Would reach " + levelAfter + ", past your free ceiling of "
 					+ in.freeCeiling + ", and raise your combat level");
 		}
 

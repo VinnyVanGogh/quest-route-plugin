@@ -3,9 +3,11 @@ package com.vinnyvangogh.questroute;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.Stroke;
+import java.util.ArrayList;
 import java.util.List;
 import net.runelite.api.Client;
 import net.runelite.api.Point;
@@ -66,6 +68,9 @@ class LampOverlay extends Overlay
 	 */
 	private static final Color RISKY_TINT = new Color(255, 170, 0, 70);
 
+	/** Wide enough for a full reason without truncation; the wrap does the rest. */
+	private static final int GUIDE_WIDTH = 225;
+
 	private final QuestRoutePlugin plugin;
 	private final QuestRouteConfig config;
 	private final Client client;
@@ -119,6 +124,7 @@ class LampOverlay extends Overlay
 		int suggestLimit = mode.count();
 
 		OverlayTheme.prepare(graphics);
+		Rectangle union = null;
 		for (LampVerdict verdict : verdicts)
 		{
 			int component = LampSkillWidgets.componentFor(verdict.skill());
@@ -136,8 +142,89 @@ class LampOverlay extends Overlay
 			{
 				continue;
 			}
+			union = union == null ? new Rectangle(bounds) : union.union(bounds);
 			drawVerdict(graphics, bounds, verdict, suggestLimit);
 			describeOnHover(bounds, verdict);
+		}
+		if (union != null)
+		{
+			drawGuide(graphics, union);
+		}
+	}
+
+	/**
+	 * The guide panel: what the lamp gives and why skills are closed, in full
+	 * words. It sits beside the interface rather than over it, so no square is
+	 * covered, and wraps at {@link #GUIDE_WIDTH} so nothing is cut off.
+	 */
+	private void drawGuide(Graphics2D graphics, Rectangle interfaceBounds)
+	{
+		List<LampGuide.Line> lines = plugin.lampGuide();
+		if (lines == null || lines.isEmpty())
+		{
+			return;
+		}
+		int inner = GUIDE_WIDTH - 2 * OverlayTheme.PAD;
+		graphics.setFont(OverlayTheme.font());
+		FontMetrics metrics = graphics.getFontMetrics();
+		int lineHeight = metrics.getHeight();
+
+		List<String> text = new ArrayList<>();
+		List<Color> colours = new ArrayList<>();
+		for (LampGuide.Line line : lines)
+		{
+			for (String piece : OverlayTheme.wrap(metrics, line.text(), inner))
+			{
+				text.add(piece);
+				colours.add(colourFor(line.kind()));
+			}
+		}
+		int height = 2 * OverlayTheme.PAD + text.size() * lineHeight;
+
+		int canvasWidth = client.getCanvasWidth();
+		int x = interfaceBounds.x - GUIDE_WIDTH - 8;
+		if (x < 4)
+		{
+			x = interfaceBounds.x + interfaceBounds.width + 8;
+		}
+		if (x + GUIDE_WIDTH > canvasWidth)
+		{
+			x = Math.max(4, canvasWidth - GUIDE_WIDTH - 4);
+		}
+		int y = Math.max(4, interfaceBounds.y);
+
+		Graphics2D g = (Graphics2D) graphics.create();
+		try
+		{
+			g.translate(x, y);
+			OverlayTheme.panel(g, GUIDE_WIDTH, height);
+			g.setFont(OverlayTheme.font());
+			int baseline = OverlayTheme.PAD + metrics.getAscent();
+			for (int i = 0; i < text.size(); i++)
+			{
+				OverlayTheme.shadowed(g, text.get(i), OverlayTheme.PAD, baseline + i * lineHeight, colours.get(i));
+			}
+		}
+		finally
+		{
+			g.dispose();
+		}
+	}
+
+	private static Color colourFor(LampGuide.Kind kind)
+	{
+		switch (kind)
+		{
+			case TITLE:
+				return OverlayTheme.ACCENT;
+			case GOOD:
+				return OverlayTheme.GOOD;
+			case BLOCKED:
+				return OverlayTheme.BAD;
+			case WARN:
+				return OverlayTheme.WARN;
+			default:
+				return OverlayTheme.MUTED;
 		}
 	}
 
@@ -221,25 +308,14 @@ class LampOverlay extends Overlay
 
 	private String tooltipFor(LampVerdict verdict)
 	{
-		if (!verdict.reason().isEmpty())
+		String base = LampGuide.tooltip(verdict);
+		if (verdict.rank() > 0 && !base.isEmpty())
 		{
-			return verdict.reason();
-		}
-		if (verdict.state() == LampVerdict.State.UNKNOWN)
-		{
-			return "amount unknown";
-		}
-		if (verdict.rank() > 0)
-		{
-			String levels = String.format("%.1f", verdict.levelsGained());
 			String tier = verdict.tier() == LampVerdict.Tier.ROUTE
 				? " -- a level your route is waiting on"
 				: verdict.tier() == LampVerdict.Tier.GOAL ? " -- towards your goal" : "";
-			String badge = verdict.gainBadge();
-			return "#" + verdict.rank() + ": " + (badge.isEmpty() ? "" : badge + " level -- ")
-				+ levels + " levels here"
-				+ " (" + verdict.levelNow() + " to " + verdict.levelAfter() + ")" + tier;
+			return "#" + verdict.rank() + " " + base + tier;
 		}
-		return "";
+		return base;
 	}
 }
