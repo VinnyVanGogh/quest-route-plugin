@@ -227,6 +227,162 @@
         "magic",
         "prayer"
       ]
+    },
+    {
+      "item_id": 34755,
+      "name": "Antique lamp",
+      "source": "Shield of Arrav",
+      "modelled": true,
+      "xp": 500
+    },
+    {
+      "item_id": 34754,
+      "name": "Antique lamp",
+      "source": "Romeo & Juliet",
+      "modelled": true,
+      "xp": 500
+    },
+    {
+      "item_id": 34750,
+      "name": "Antique lamp",
+      "source": "Ernest the Chicken",
+      "modelled": true,
+      "xp": 500
+    },
+    {
+      "item_id": 34749,
+      "name": "Antique lamp",
+      "source": "Demon Slayer",
+      "modelled": true,
+      "xp": 1000,
+      "skills": ["attack", "strength", "defence", "hitpoints", "ranged", "magic", "prayer"]
+    },
+    {
+      "item_id": 34748,
+      "name": "Antique lamp",
+      "source": "Black Knights' Fortress",
+      "modelled": true,
+      "xp": 1000,
+      "skills": ["attack", "strength", "defence", "hitpoints", "ranged", "magic", "prayer"]
+    },
+    {
+      "item_id": 34751,
+      "name": "Antique lamp",
+      "source": "Mudfoot's Big Adventure",
+      "modelled": true,
+      "xp": 500,
+      "skills": ["attack", "strength", "defence", "hitpoints", "ranged", "magic", "prayer"]
+    },
+    {
+      "item_id": 34812,
+      "name": "Antique lamp",
+      "source": "A New Leaf",
+      "modelled": true,
+      "xp": 2500,
+      "skills": ["attack", "strength", "defence", "hitpoints", "ranged", "magic", "prayer"]
+    },
+    {
+      "item_id": 11137,
+      "name": "Antique lamp",
+      "source": "Karamja Diary (easy)",
+      "modelled": true,
+      "xp": 1000
+    },
+    {
+      "item_id": 11139,
+      "name": "Antique lamp",
+      "source": "Karamja Diary (medium)",
+      "modelled": true,
+      "xp": 5000,
+      "min_level": 30
+    },
+    {
+      "item_id": 11141,
+      "name": "Antique lamp",
+      "source": "Karamja Diary (hard)",
+      "modelled": true,
+      "xp": 10000,
+      "min_level": 40
+    },
+    {
+      "item_id": 13145,
+      "name": "Antique lamp",
+      "source": "Achievement Diary (easy)",
+      "modelled": true,
+      "xp": 2500,
+      "min_level": 30
+    },
+    {
+      "item_id": 13146,
+      "name": "Antique lamp",
+      "source": "Achievement Diary (medium)",
+      "modelled": true,
+      "xp": 7500,
+      "min_level": 40
+    },
+    {
+      "item_id": 13147,
+      "name": "Antique lamp",
+      "source": "Achievement Diary (hard)",
+      "modelled": true,
+      "xp": 15000,
+      "min_level": 50
+    },
+    {
+      "item_id": 13148,
+      "name": "Antique lamp",
+      "source": "Achievement Diary (elite)",
+      "modelled": true,
+      "xp": 50000,
+      "min_level": 70
+    },
+    {
+      "item_id": 25920,
+      "name": "Antique lamp",
+      "source": "Combat Achievements (easy)",
+      "modelled": true,
+      "xp": 5000,
+      "min_level": 20
+    },
+    {
+      "item_id": 25921,
+      "name": "Antique lamp",
+      "source": "Combat Achievements (medium)",
+      "modelled": true,
+      "xp": 10000,
+      "min_level": 30
+    },
+    {
+      "item_id": 25922,
+      "name": "Antique lamp",
+      "source": "Combat Achievements (hard)",
+      "modelled": true,
+      "xp": 15000,
+      "min_level": 40
+    },
+    {
+      "item_id": 25923,
+      "name": "Antique lamp",
+      "source": "Combat Achievements (elite)",
+      "modelled": true,
+      "xp": 25000,
+      "min_level": 50
+    },
+    {
+      "item_id": 25924,
+      "name": "Antique lamp",
+      "source": "Combat Achievements (master)",
+      "modelled": true,
+      "xp": 35000,
+      "min_level": 60
+    },
+    {
+      "item_id": 25925,
+      "name": "Antique lamp",
+      "source": "Combat Achievements (grandmaster)",
+      "modelled": true,
+      "xp": 50000,
+      "min_level": 70
     }
   ]
 }

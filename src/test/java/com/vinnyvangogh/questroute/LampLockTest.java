@@ -45,10 +45,10 @@ public class LampLockTest
 		PlayerState a = account(0);
 		Map<String, LampVerdict> v = advise(a.withLocked(LampAdvisor.locks(a, 0, true)));
 		Map<String, String> why = new HashMap<>();
-		why.put("herblore", "needs Druidic Ritual");
-		why.put("runecraft", "needs Rune Mysteries");
-		why.put("sailing", "needs Pandemonium");
-		why.put("construction", "needs a player-owned house");
+		why.put("herblore", "Needs Druidic Ritual");
+		why.put("runecraft", "Needs Rune Mysteries");
+		why.put("sailing", "Needs Pandemonium");
+		why.put("construction", "Needs a player-owned house");
 		why.forEach((skill, reason) ->
 		{
 			assertEquals(skill, LampVerdict.State.BLOCKED, v.get(skill).state());
@@ -92,11 +92,11 @@ public class LampLockTest
 		Map<String, String> locks = LampAdvisor.locks(a, 1, false);
 		assertEquals(new HashSet<>(Arrays.asList("agility", "herblore", "thieving", "fletching", "slayer",
 			"farming", "construction", "hunter", "sailing")), locks.keySet());
-		assertEquals(Collections.singleton("members worlds only"), new HashSet<>(locks.values()));
+		assertEquals(Collections.singleton("Members only"), new HashSet<>(locks.values()));
 		assertTrue("every key is a square on the lamp",
 			LampSkillWidgets.skills().stream().map(Lamp::normalise).collect(java.util.stream.Collectors.toSet())
 				.containsAll(locks.keySet()));
-		assertEquals("runecraft is free to play, still behind its quest", "needs Rune Mysteries",
+		assertEquals("runecraft is free to play, still behind its quest", "Needs Rune Mysteries",
 			LampAdvisor.locks(account(0), 0, false).get("runecraft"));
 	}
 }
