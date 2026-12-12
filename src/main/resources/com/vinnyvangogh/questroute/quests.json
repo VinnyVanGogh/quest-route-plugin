@@ -171,9 +171,23 @@
         {
           "name": "A water container, such as a bucket of water",
           "obtainable": true,
-          "unresolved": true,
           "notes": [
             "obtainable during the quest"
+          ],
+          "group_name": "Water container",
+          "alternatives": [
+            {
+              "name": "Bucket of water",
+              "item_id": 1929
+            },
+            {
+              "name": "Jug of water",
+              "item_id": 1937
+            },
+            {
+              "name": "Bowl of water",
+              "item_id": 1921
+            }
           ]
         },
         {
@@ -216,16 +230,23 @@
       "start_y": 3495,
       "items": [
         {
-          "name": "Black Arm Gang: 2 Phoenix crossbows",
+          "name": "Phoenix crossbow",
+          "item_id": 767,
+          "quantity": 2,
+          "optional": true,
           "obtainable": true,
-          "unresolved": true,
           "notes": [
-            "obtained during the quest"
+            "Black Arm Gang only; obtained during the quest"
           ]
         },
         {
-          "name": "Phoenix Gang: 20 coins",
-          "unresolved": true
+          "name": "Coins",
+          "item_id": 995,
+          "quantity": 20,
+          "optional": true,
+          "notes": [
+            "Phoenix Gang only"
+          ]
         }
       ]
     },
@@ -271,10 +292,34 @@
           ]
         },
         {
-          "name": "Shears if obtaining wool to spin into balls of wool",
+          "name": "Shears",
+          "item_id": 1735,
+          "optional": true,
           "obtainable": true,
-          "unresolved": true,
+          "sources": [
+            "Shop: Artima's Crafting Supplies (1 Coins)",
+            "Shop: Quetzacalli Gorge General Store (1 Coins)"
+          ],
+          "shop_names": [
+            "Artima's Crafting Supplies",
+            "Quetzacalli Gorge General Store",
+            "Quartermaster's Stores",
+            "Al Kharid General Store",
+            "Bolkoy's Village Shop",
+            "Burthorpe Supplies",
+            "Dwarven shopping store",
+            "Edgeville General Store",
+            "Falador General Store",
+            "Jennifer's General Supplies",
+            "Karamja General Store",
+            "Khazard General Store",
+            "Little Shop of Horace",
+            "Lletya General Store",
+            "Lumbridge General Store",
+            "Miscellanian General Store"
+          ],
           "notes": [
+            "if obtaining wool to spin into balls of wool",
             "obtained during the quest"
           ]
         }
@@ -1272,10 +1317,6 @@
           ]
         },
         {
-          "name": "Offer 20 coins to Wyson the gardener and he will give you two woad leaves",
-          "unresolved": true
-        },
-        {
           "name": "Orange dye",
           "item_id": 1769,
           "quantity": 1,
@@ -1490,10 +1531,6 @@
           ]
         },
         {
-          "name": "Free-to-play: Buy from Sawmill operator at the sawmill or pick up the spawns in the Graveyard of Shadows, level 19 Wilderness",
-          "unresolved": true
-        },
-        {
           "name": "Hammer",
           "item_id": 2347,
           "sources": [
@@ -1551,15 +1588,11 @@
           ]
         },
         {
-          "name": "Magic/ranged weapon as well as a law rune and air rune or 10,000 coins",
-          "unresolved": true,
+          "name": "Magic/ranged weapon + Telekinetic Grab runes, or 10,000 coins",
+          "optional": true,
           "notes": [
             "to cast Telekinetic Grab if your Magic level is 33 or higher"
           ]
-        },
-        {
-          "name": "Member: Plank#Spawns or buy them at the sawmill",
-          "unresolved": true
         },
         {
           "name": "Plank",
@@ -2475,10 +2508,9 @@
           ]
         },
         {
-          "name": "Harralander potion",
-          "unresolved": true,
+          "name": "Harralander potion (unf)",
+          "item_id": 97,
           "notes": [
-            "unf",
             "or a harralander and a vial of water"
           ]
         },
@@ -2700,8 +2732,8 @@
           ]
         },
         {
-          "name": "Some form of Ranged or Magic attack method",
-          "unresolved": true
+          "name": "Ranged or Magic attack method",
+          "optional": true
         }
       ]
     },
@@ -2778,10 +2810,44 @@
       "items": [
         {
           "name": "Any poison cure",
-          "unresolved": true,
           "notes": [
             "you will lose this item",
             "Does not need to contain full doses"
+          ],
+          "group_name": "Poison cure",
+          "alternatives": [
+            {
+              "name": "Antipoison(1)",
+              "item_id": 179
+            },
+            {
+              "name": "Antipoison(2)",
+              "item_id": 177
+            },
+            {
+              "name": "Antipoison(3)",
+              "item_id": 175
+            },
+            {
+              "name": "Antipoison(4)",
+              "item_id": 2446
+            },
+            {
+              "name": "Superantipoison(1)",
+              "item_id": 185
+            },
+            {
+              "name": "Superantipoison(2)",
+              "item_id": 183
+            },
+            {
+              "name": "Superantipoison(3)",
+              "item_id": 181
+            },
+            {
+              "name": "Superantipoison(4)",
+              "item_id": 2448
+            }
           ]
         },
         {
@@ -2802,7 +2868,7 @@
         },
         {
           "name": "Means to cast all 4 Blast spells",
-          "unresolved": true
+          "optional": true
         },
         {
           "name": "Necklace mould",
@@ -3339,10 +3405,28 @@
       ],
       "items": [
         {
-          "name": "Any bow capable of firing ice arrows or any Ranged#Weapons",
-          "unresolved": true,
+          "name": "Any bow capable of firing ice arrows",
           "notes": [
             "yew bow or better"
+          ],
+          "group_name": "Bow",
+          "alternatives": [
+            {
+              "name": "Yew shortbow",
+              "item_id": 857
+            },
+            {
+              "name": "Yew longbow",
+              "item_id": 855
+            },
+            {
+              "name": "Magic shortbow",
+              "item_id": 861
+            },
+            {
+              "name": "Magic longbow",
+              "item_id": 859
+            }
           ]
         },
         {
@@ -3370,8 +3454,8 @@
           ]
         },
         {
-          "name": "Other forms of weight-reducing clothing such as the graceful outfit",
-          "unresolved": true
+          "name": "Weight-reducing clothing (e.g. Graceful outfit)",
+          "optional": true
         }
       ]
     },
@@ -3405,6 +3489,7 @@
         {
           "name": "Smiths gloves",
           "item_id": 27029,
+          "optional": true,
           "sources": [
             "Shop: Giants' Foundry Reward Shop (3500 Foundry Reputation)"
           ],
@@ -3412,7 +3497,7 @@
             "Giants' Foundry Reward Shop"
           ],
           "notes": [
-            "i"
+            "Smiths gloves (i) or Ice gloves -- optional alternative to Bucket of water"
           ]
         }
       ]
@@ -3466,11 +3551,11 @@
       "items": [
         {
           "name": "Combat equipment",
-          "unresolved": true
+          "optional": true
         },
         {
           "name": "Food",
-          "unresolved": true
+          "optional": true
         },
         {
           "name": "Logs",
@@ -3702,10 +3787,11 @@
           ]
         },
         {
-          "name": "Picture of Elena",
-          "unresolved": true,
+          "name": "Picture",
+          "item_id": 1510,
+          "obtainable": true,
           "notes": [
-            "Inside Alrena and Edmond's house"
+            "Picture of Elena, inside Alrena and Edmond's house"
           ]
         },
         {
@@ -4065,7 +4151,33 @@
       "items": [
         {
           "name": "Bow",
-          "unresolved": true
+          "group_name": "Bow",
+          "alternatives": [
+            {
+              "name": "Shortbow",
+              "item_id": 841
+            },
+            {
+              "name": "Oak shortbow",
+              "item_id": 843
+            },
+            {
+              "name": "Willow shortbow",
+              "item_id": 849
+            },
+            {
+              "name": "Maple shortbow",
+              "item_id": 853
+            },
+            {
+              "name": "Yew shortbow",
+              "item_id": 857
+            },
+            {
+              "name": "Magic shortbow",
+              "item_id": 861
+            }
+          ]
         },
         {
           "name": "Bucket",
@@ -4191,11 +4303,37 @@
           ]
         },
         {
-          "name": "arrows",
+          "name": "Arrows",
           "quantity": 5,
-          "unresolved": true,
           "notes": [
             "only non-poisoned arrows with metal arrowtips will work. Craw's bow does not work. Crossbows and bolts will not work. Broad arrows, Ogre arrows, Ice arrows, and Training Arrows will also not work."
+          ],
+          "group_name": "Arrows",
+          "alternatives": [
+            {
+              "name": "Bronze arrow",
+              "item_id": 882
+            },
+            {
+              "name": "Iron arrow",
+              "item_id": 884
+            },
+            {
+              "name": "Steel arrow",
+              "item_id": 886
+            },
+            {
+              "name": "Mithril arrow",
+              "item_id": 888
+            },
+            {
+              "name": "Adamant arrow",
+              "item_id": 890
+            },
+            {
+              "name": "Rune arrow",
+              "item_id": 892
+            }
           ]
         }
       ]
@@ -4304,8 +4442,40 @@
           ]
         },
         {
-          "name": "Desert shirt, Desert robe, and Desert boots",
-          "unresolved": true,
+          "name": "Desert shirt",
+          "item_id": 1833,
+          "sources": [
+            "Shop: Raetul and Co's Cloth Store. (40 Coins)",
+            "Shop: Shantay Pass Shop (40 Coins)"
+          ],
+          "shop_names": [
+            "Raetul and Co's Cloth Store.",
+            "Bandit Bargains",
+            "Ali's Discount Wares.",
+            "Pollnivneach general store."
+          ],
+          "notes": [
+            "black versions do not work"
+          ]
+        },
+        {
+          "name": "Desert robe",
+          "item_id": 1835,
+          "sources": [
+            "Shop: Raetul and Co's Cloth Store. (40 Coins)",
+            "Shop: Shantay Pass Shop (40 Coins)"
+          ],
+          "shop_names": [
+            "Raetul and Co's Cloth Store.",
+            "Bandit Bargains"
+          ],
+          "notes": [
+            "black versions do not work"
+          ]
+        },
+        {
+          "name": "Desert boots",
+          "item_id": 1837,
           "notes": [
             "black versions do not work"
           ]
@@ -4343,17 +4513,43 @@
         {
           "name": "Pharaoh's sceptre",
           "item_id": 26948,
+          "optional": true,
           "sources": [
             "Drop: Grand Gold Chest#Room 7 (1/650)",
             "Drop: Sarcophagus (Pyramid Plunder)#Room 7 (1/650)"
           ],
           "notes": [
-            "item"
+            "optional desert teleport; a Shantay pass works too"
           ]
         },
         {
-          "name": "Ten feathers",
-          "unresolved": true,
+          "name": "Feather",
+          "item_id": 314,
+          "quantity": 10,
+          "sources": [
+            "Shop: Fishing Guild Shop. (2 Coins)",
+            "Shop: Ava's Odds and Ends (2 Coins)"
+          ],
+          "shop_names": [
+            "Fishing Guild Shop.",
+            "Ava's Odds and Ends",
+            "Elder Krill's Fishing Stall",
+            "Etceteria Fish",
+            "Fremennik Fish Monger",
+            "Gerrant's Fishy Business.",
+            "Henderson's Catch of the Day",
+            "Ishmael's Fish He Sells",
+            "Island Fishmonger",
+            "Lovecraft's Tackle",
+            "Picaria's Fishing Shop",
+            "Sulisal's Superb Fishing Store",
+            "Warrens Fish Monger",
+            "Fernahei's Fishing Hut."
+          ],
+          "drop_source_names": [
+            "H.A.M. Guard",
+            "Guard (H.A.M. Storerooms)"
+          ],
           "notes": [
             "30-50+ recommended at lower Fletching levels"
           ]
@@ -4548,21 +4744,8 @@
               ]
             },
             {
-              "name": "Fire of Eternal Light",
-              "requirements": [
-                {
-                  "skill": "Firemaking",
-                  "level": 66
-                }
-              ]
-            },
-            {
               "name": "Glowing fungus",
               "item_id": 4075
-            },
-            {
-              "name": "Clue compass",
-              "item_id": 30363
             }
           ]
         },
@@ -4660,18 +4843,10 @@
           ]
         },
         {
-          "name": "Guam leaf and vial of water if making your own potion",
-          "obtainable": true,
-          "unresolved": true,
-          "notes": [
-            "vial obtainable during the quest"
-          ]
-        },
-        {
           "name": "Guam potion (unf)",
           "item_id": 91,
           "notes": [
-            "unf"
+            "or a guam leaf and vial of water (vial obtainable during the quest)"
           ]
         },
         {
@@ -5623,8 +5798,150 @@
           ]
         },
         {
-          "name": "Infernal axe",
-          "item_id": 13241
+          "name": "Any axe",
+          "group_name": "Axe",
+          "alternatives": [
+            {
+              "name": "Bronze axe",
+              "item_id": 1351,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 1
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Iron axe",
+              "item_id": 1349,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 1
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Steel axe",
+              "item_id": 1353,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 5
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 6
+                }
+              ]
+            },
+            {
+              "name": "Black axe",
+              "item_id": 1361,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 10
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 11
+                }
+              ]
+            },
+            {
+              "name": "Mithril axe",
+              "item_id": 1355,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 20
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 21
+                }
+              ]
+            },
+            {
+              "name": "Adamant axe",
+              "item_id": 1357,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 30
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 31
+                }
+              ]
+            },
+            {
+              "name": "Rune axe",
+              "item_id": 1359,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 40
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 41
+                }
+              ]
+            },
+            {
+              "name": "Dragon axe",
+              "item_id": 6739,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 60
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 61
+                }
+              ]
+            },
+            {
+              "name": "Crystal axe",
+              "item_id": 23673,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 70
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 71
+                }
+              ]
+            },
+            {
+              "name": "Infernal axe",
+              "item_id": 13241,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 60
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 61
+                }
+              ]
+            }
+          ]
         },
         {
           "name": "Jade",
@@ -6064,10 +6381,41 @@
           ]
         },
         {
-          "name": "Unpowered orb and runes to cast any Charge Orb once",
-          "unresolved": true,
+          "name": "Unpowered orb",
+          "item_id": 567,
+          "sources": [
+            "Drop: Chest (Dorgesh-Kaan Average)#Oldak's chests (1/20)",
+            "Drop: Skeleton (Tarn's Lair)#Low level (3/128)"
+          ],
+          "drop_source_names": [
+            "Chest (Dorgesh-Kaan Average)#Oldak's chests",
+            "Skeleton (Tarn's Lair)#Low level"
+          ],
           "notes": [
-            "requires the standard spellbook equipped - note that at Magic level 56 you can only cast the Charge Water Orb spell - two casts are needed if taking the \"long path\" during the second fight with the demon"
+            "plus runes to cast any Charge Orb spell once (standard spellbook; at 56 Magic only Charge Water Orb works; two casts needed if taking the long path)"
+          ]
+        },
+        {
+          "name": "Cosmic rune",
+          "item_id": 564,
+          "quantity": 3,
+          "sources": [
+            "Shop: Amlodd's Magical Supplies (50 Coins)",
+            "Shop: Tal Teklan Rune Shop (50 Coins)"
+          ],
+          "shop_names": [
+            "Amlodd's Magical Supplies",
+            "Tal Teklan Rune Shop",
+            "Lundail's Arena-side Rune Shop.",
+            "Ali's Discount Wares.",
+            "Durrik's Goods"
+          ],
+          "drop_source_names": [
+            "Shadow warrior",
+            "Chest (Dorgesh-Kaan Average)#Oldak's chests"
+          ],
+          "notes": [
+            "plus 30 elemental runes to cast a Charge Orb spell"
           ]
         },
         {
@@ -6256,9 +6604,12 @@
           ]
         },
         {
-          "name": "unnoted cooked trout",
+          "name": "Trout",
+          "item_id": 333,
           "quantity": 10,
-          "unresolved": true
+          "notes": [
+            "unnoted"
+          ]
         }
       ]
     },
@@ -6794,10 +7145,6 @@
               ]
             }
           ]
-        },
-        {
-          "name": "Bringing 50 to buy 25 feathers from Fycie also works",
-          "unresolved": true
         },
         {
           "name": "Cabbage",
@@ -7489,11 +7836,6 @@
             "Efaritay's Supplies",
             "Old Man Ral's Supplies"
           ]
-        },
-        {
-          "name": "empty inventory spaces",
-          "quantity": 6,
-          "unresolved": true
         }
       ]
     },
@@ -7596,10 +7938,69 @@
       ],
       "items": [
         {
-          "name": "Bow and some arrows",
-          "unresolved": true,
+          "name": "Bow",
           "notes": [
             "or lit fire arrows if you already have some."
+          ],
+          "group_name": "Bow",
+          "alternatives": [
+            {
+              "name": "Shortbow",
+              "item_id": 841
+            },
+            {
+              "name": "Oak shortbow",
+              "item_id": 843
+            },
+            {
+              "name": "Willow shortbow",
+              "item_id": 849
+            },
+            {
+              "name": "Maple shortbow",
+              "item_id": 853
+            },
+            {
+              "name": "Yew shortbow",
+              "item_id": 857
+            },
+            {
+              "name": "Magic shortbow",
+              "item_id": 861
+            }
+          ]
+        },
+        {
+          "name": "Arrows",
+          "notes": [
+            "or lit fire arrows if you already have some."
+          ],
+          "group_name": "Arrows",
+          "alternatives": [
+            {
+              "name": "Bronze arrow",
+              "item_id": 882
+            },
+            {
+              "name": "Iron arrow",
+              "item_id": 884
+            },
+            {
+              "name": "Steel arrow",
+              "item_id": 886
+            },
+            {
+              "name": "Mithril arrow",
+              "item_id": 888
+            },
+            {
+              "name": "Adamant arrow",
+              "item_id": 890
+            },
+            {
+              "name": "Rune arrow",
+              "item_id": 892
+            }
           ]
         },
         {
@@ -7611,8 +8012,61 @@
           ]
         },
         {
-          "name": "Gloves, the list on Quicklime shows all gloves that work",
-          "unresolved": true
+          "name": "Gloves",
+          "notes": [
+            "the list on Quicklime shows all gloves that work"
+          ],
+          "group_name": "Gloves",
+          "alternatives": [
+            {
+              "name": "Leather gloves",
+              "item_id": 1059
+            },
+            {
+              "name": "Ice gloves",
+              "item_id": 1580
+            },
+            {
+              "name": "Barrows gloves",
+              "item_id": 7462
+            },
+            {
+              "name": "Graceful gloves",
+              "item_id": 11858
+            },
+            {
+              "name": "Bronze gloves",
+              "item_id": 7454
+            },
+            {
+              "name": "Iron gloves",
+              "item_id": 7455
+            },
+            {
+              "name": "Steel gloves",
+              "item_id": 7456
+            },
+            {
+              "name": "Black gloves",
+              "item_id": 7457
+            },
+            {
+              "name": "Mithril gloves",
+              "item_id": 7458
+            },
+            {
+              "name": "Adamant gloves",
+              "item_id": 7459
+            },
+            {
+              "name": "Rune gloves",
+              "item_id": 7460
+            },
+            {
+              "name": "Dragon gloves",
+              "item_id": 7461
+            }
+          ]
         },
         {
           "name": "Limestone",
@@ -7779,11 +8233,28 @@
           ]
         },
         {
-          "name": "coal in the bank",
+          "name": "Coal",
+          "item_id": 453,
           "quantity": 5,
-          "unresolved": true,
+          "sources": [
+            "Shop: Drogo's Mining Emporium. (45 Coins)",
+            "Shop: Hendor's Awesome Ores (45 Coins)"
+          ],
+          "shop_names": [
+            "Deepfin Point Ore Exchange",
+            "Ore store",
+            "Port Roberts Ore Stall",
+            "TzHaar-Hur-Rin's Ore and Gem Store",
+            "Petrified Pete's Ore Shop",
+            "Ore seller.",
+            "TzHaar-Hur-Rin's Ore and Gem Store"
+          ],
+          "drop_source_names": [
+            "Frost Nagua",
+            "Amoxliatl#Post-quest"
+          ],
           "notes": [
-            "although at least 25 is recommended; you may bring the coal noted to save you a bank trip"
+            "in the bank; although at least 25 is recommended; you may bring the coal noted to save you a bank trip"
           ]
         }
       ]
@@ -7834,15 +8305,44 @@
       ],
       "items": [
         {
-          "name": "Agility potion",
-          "unresolved": true,
+          "name": "Agility potion(4)",
+          "item_id": 3032,
           "notes": [
             "must be 4 doses"
           ]
         },
         {
-          "name": "Iron spear, Steel spear, Mithril spear, Adamant spear, Rune spear or Dragon spear which will be consumed during the quest",
-          "unresolved": true
+          "name": "Any spear (iron or better)",
+          "notes": [
+            "consumed during the quest"
+          ],
+          "group_name": "Spear",
+          "alternatives": [
+            {
+              "name": "Iron spear",
+              "item_id": 1239
+            },
+            {
+              "name": "Steel spear",
+              "item_id": 1241
+            },
+            {
+              "name": "Mithril spear",
+              "item_id": 1243
+            },
+            {
+              "name": "Adamant spear",
+              "item_id": 1245
+            },
+            {
+              "name": "Rune spear",
+              "item_id": 1247
+            },
+            {
+              "name": "Dragon spear",
+              "item_id": 1249
+            }
+          ]
         },
         {
           "name": "Jogre bones",
@@ -7902,9 +8402,20 @@
           ]
         },
         {
-          "name": "Logs to quickly make Poison karambwan at fishing site and to cook Pasty jogre bones later in the quest",
+          "name": "Logs",
+          "item_id": 1511,
           "quantity": 2,
-          "unresolved": true
+          "sources": [
+            "Drop: Dead tree (2021 Christmas event) (Always)",
+            "Drop: Jungle tree (Always)"
+          ],
+          "drop_source_names": [
+            "Brutus",
+            "H.A.M. Guard"
+          ],
+          "notes": [
+            "to quickly make Poison karambwan at fishing site and to cook Pasty jogre bones later in the quest"
+          ]
         },
         {
           "name": "Pestle and mortar",
@@ -7937,10 +8448,10 @@
           ]
         },
         {
-          "name": "Ranged equipment, Magic equipment, or a halberd to kill a monkey for a monkey corpse",
-          "unresolved": true,
+          "name": "Ranged, Magic, or halberd weapon",
+          "optional": true,
           "notes": [
-            "adjacent melee does 0 damage to monkeys"
+            "to kill a monkey for a monkey corpse; adjacent melee does 0 damage to monkeys"
           ]
         },
         {
@@ -8175,12 +8686,12 @@
           ]
         },
         {
-          "name": "Tarromin potion OR 2 vials of water and 2 tarromins",
+          "name": "Tarromin potion (unf)",
+          "item_id": 95,
           "quantity": 2,
           "obtainable": true,
-          "unresolved": true,
           "notes": [
-            "unf",
+            "or 2 vials of water and 2 tarromins",
             "both obtainable during the quest"
           ]
         },
@@ -8212,13 +8723,6 @@
           "drop_source_names": [
             "Cave goblin (monster)",
             "Wall beast"
-          ]
-        },
-        {
-          "name": "Using a Flamtaer hammer is highly recommended in case the minigame is unpopulated, as a regular hammer is insufficient to build the temple alone. An additional 13,000 coins allows you to buy a Flamtaer hammer from Razmire",
-          "unresolved": true,
-          "notes": [
-            "or 5,154 on the Grand Exchange"
           ]
         }
       ]
@@ -8327,14 +8831,6 @@
           "drop_source_names": [
             "Borrokar",
             "Freidir"
-          ]
-        },
-        {
-          "name": "Fletching, 40 Woodcutting, and 40 Crafting",
-          "quantity": 25,
-          "unresolved": true,
-          "notes": [
-            "all boostable"
           ]
         },
         {
@@ -8851,14 +9347,40 @@
         },
         {
           "name": "Any arrow",
-          "unresolved": true,
           "notes": [
             "except ogre arrows and training arrows"
+          ],
+          "group_name": "Arrows",
+          "alternatives": [
+            {
+              "name": "Bronze arrow",
+              "item_id": 882
+            },
+            {
+              "name": "Iron arrow",
+              "item_id": 884
+            },
+            {
+              "name": "Steel arrow",
+              "item_id": 886
+            },
+            {
+              "name": "Mithril arrow",
+              "item_id": 888
+            },
+            {
+              "name": "Adamant arrow",
+              "item_id": 890
+            },
+            {
+              "name": "Rune arrow",
+              "item_id": 892
+            }
           ]
         },
         {
-          "name": "At least one combat style to defeat the Dagannoth Mother",
-          "unresolved": true,
+          "name": "Combat style for Dagannoth Mother",
+          "optional": true,
           "notes": [
             "she cycles every 18 seconds between only being vulnerable to one of six different types of attack"
           ]
@@ -8954,8 +9476,8 @@
           ]
         },
         {
-          "name": "Highly recommended to bring means to deal damage with all of the elemental Magic types",
-          "unresolved": true,
+          "name": "Elemental Magic spells (air, water, earth, fire)",
+          "optional": true,
           "notes": [
             "air, water, earth, and fire spells"
           ]
@@ -9014,10 +9536,40 @@
           ]
         },
         {
-          "name": "Sword",
-          "item_id": 33757,
+          "name": "Any sword",
           "notes": [
             "except rusty sword and prop sword"
+          ],
+          "group_name": "Sword",
+          "alternatives": [
+            {
+              "name": "Bronze sword",
+              "item_id": 1277
+            },
+            {
+              "name": "Iron sword",
+              "item_id": 1279
+            },
+            {
+              "name": "Steel sword",
+              "item_id": 1281
+            },
+            {
+              "name": "Black sword",
+              "item_id": 1283
+            },
+            {
+              "name": "Mithril sword",
+              "item_id": 1285
+            },
+            {
+              "name": "Adamant sword",
+              "item_id": 1287
+            },
+            {
+              "name": "Rune sword",
+              "item_id": 1289
+            }
           ]
         },
         {
@@ -9081,8 +9633,8 @@
           ]
         },
         {
-          "name": "You may also bring means to deal Ranged and Melee damage",
-          "unresolved": true,
+          "name": "Ranged and Melee gear",
+          "optional": true,
           "notes": [
             "she has high resistance to melee"
           ]
@@ -9102,31 +9654,286 @@
       ],
       "items": [
         {
-          "name": "A pickaxe and 35 Mining to mine coal",
-          "unresolved": true
-        },
-        {
-          "name": "A rake and 10 Farming to rake flax",
-          "unresolved": true
-        },
-        {
-          "name": "An axe and 45 Woodcutting to cut maple trees",
-          "unresolved": true,
+          "name": "Any pickaxe",
+          "optional": true,
           "notes": [
-            "slower, but more AFK than buying flowers manually, since one click yields multiple logs and therefore multiple instances of favour"
+            "with 35 Mining to mine coal (one of four favour methods)"
+          ],
+          "group_name": "Pickaxe",
+          "alternatives": [
+            {
+              "name": "Bronze pickaxe",
+              "item_id": 1265,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 1
+                },
+                {
+                  "skill": "Mining",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Iron pickaxe",
+              "item_id": 1267,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 1
+                },
+                {
+                  "skill": "Mining",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Steel pickaxe",
+              "item_id": 1269,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 5
+                },
+                {
+                  "skill": "Mining",
+                  "level": 6
+                }
+              ]
+            },
+            {
+              "name": "Black pickaxe",
+              "item_id": 12297,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 10
+                },
+                {
+                  "skill": "Mining",
+                  "level": 11
+                }
+              ]
+            },
+            {
+              "name": "Mithril pickaxe",
+              "item_id": 1273,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 20
+                },
+                {
+                  "skill": "Mining",
+                  "level": 21
+                }
+              ]
+            },
+            {
+              "name": "Adamant pickaxe",
+              "item_id": 1271,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 30
+                },
+                {
+                  "skill": "Mining",
+                  "level": 31
+                }
+              ]
+            },
+            {
+              "name": "Rune pickaxe",
+              "item_id": 1275,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 40
+                },
+                {
+                  "skill": "Mining",
+                  "level": 41
+                }
+              ]
+            },
+            {
+              "name": "Dragon pickaxe",
+              "item_id": 11920,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 60
+                },
+                {
+                  "skill": "Mining",
+                  "level": 61
+                }
+              ]
+            }
           ]
         },
         {
-          "name": "Any common, non-silver ring that you're willing to lose",
-          "unresolved": true,
+          "name": "Rake",
+          "item_id": 5341,
+          "optional": true,
+          "sources": [
+            "Shop: Alice's Farming shop. (6 Coins)",
+            "Shop: Branwen's Farming Shop (6 Coins)"
+          ],
+          "shop_names": [
+            "Alice's Farming shop.",
+            "Branwen's Farming Shop",
+            "Richard's Farming shop.",
+            "Sarah's Farming shop.",
+            "Vanessa's Farming shop.",
+            "Agelus' Farm Shop",
+            "Elder Reggle's Farming Shop",
+            "Allanna's Farming Shop",
+            "Kastori Farming Supplies",
+            "Vannah's Farming Stall",
+            "Alain",
+            "Alan (Farming Guild)",
+            "Alexandra",
+            "Argo",
+            "Aub",
+            "Ayesha"
+          ],
           "notes": [
-            "such as a gold ring",
+            "with 10 Farming to rake flax (one of four favour methods)"
+          ]
+        },
+        {
+          "name": "Any axe",
+          "optional": true,
+          "notes": [
+            "with 45 Woodcutting to cut maple trees (slower, more AFK favour method)"
+          ],
+          "group_name": "Axe",
+          "alternatives": [
+            {
+              "name": "Bronze axe",
+              "item_id": 1351,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 1
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Iron axe",
+              "item_id": 1349,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 1
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Steel axe",
+              "item_id": 1353,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 5
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 6
+                }
+              ]
+            },
+            {
+              "name": "Black axe",
+              "item_id": 1361,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 10
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 11
+                }
+              ]
+            },
+            {
+              "name": "Mithril axe",
+              "item_id": 1355,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 20
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 21
+                }
+              ]
+            },
+            {
+              "name": "Adamant axe",
+              "item_id": 1357,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 30
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 31
+                }
+              ]
+            },
+            {
+              "name": "Rune axe",
+              "item_id": 1359,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 40
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 41
+                }
+              ]
+            },
+            {
+              "name": "Dragon axe",
+              "item_id": 6739,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 60
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 61
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Gold ring",
+          "item_id": 1635,
+          "notes": [
+            "or any common, non-silver ring you're willing to lose",
             "not onyx/dragonstone/explorer/beacon/'perfect' ring/nature/pineapple/Charos/fremennik/ancient/key"
           ]
-        },
-        {
-          "name": "At least one of the following to gain favour during the quest",
-          "unresolved": true
         },
         {
           "name": "Harpoon",
@@ -9181,11 +9988,12 @@
           ]
         },
         {
-          "name": "to buy flowers from Flower Girl",
+          "name": "Coins",
+          "item_id": 995,
           "quantity": 1875,
-          "unresolved": true,
+          "optional": true,
           "notes": [
-            "fastest method, but click intensive"
+            "to buy flowers from Flower Girl (fastest favour method, click intensive)"
           ]
         }
       ]
@@ -9244,10 +10052,6 @@
           "notes": [
             "obtainable during quest"
           ]
-        },
-        {
-          "name": "Five empty inventory slots",
-          "unresolved": true
         },
         {
           "name": "Gold bar",
@@ -9518,17 +10322,19 @@
       ],
       "items": [
         {
-          "name": "A Druid pouch containing at least 5 charges",
-          "unresolved": true,
+          "name": "Druid pouch",
+          "item_id": 2958,
           "notes": [
+            "containing at least 5 charges",
             "3 charges must be added per fill"
           ]
         },
         {
-          "name": "A Silver sickle to collect these items for the charges if not buying from the Grand Exchange",
-          "unresolved": true,
+          "name": "Silver sickle(b)",
+          "item_id": 2963,
+          "optional": true,
           "notes": [
-            "b"
+            "to collect items for Druid pouch charges if not buying from the Grand Exchange"
           ]
         },
         {
@@ -10003,8 +10809,53 @@
       ],
       "items": [
         {
-          "name": "A tinderbox and a log of which you have the Firemaking level to light. Tinderbox can be purchased from the general store during quest",
-          "unresolved": true
+          "name": "Tinderbox",
+          "item_id": 590,
+          "obtainable": true,
+          "sources": [
+            "Shop: Ali's Discount Wares. (1 Coins)",
+            "Shop: Aurel's Supplies (1 Coins)"
+          ],
+          "shop_names": [
+            "Ali's Discount Wares.",
+            "Aurel's Supplies",
+            "Miltog's Lamps",
+            "Auburnvale General Store",
+            "Cam Torum General Store",
+            "Darkmeyer General Store",
+            "Darkmeyer Lantern Shop",
+            "Fortis General Store",
+            "Kastori General Store",
+            "Outer Fortis General Store",
+            "Port Roberts General Store",
+            "Quetzacalli Gorge General Store",
+            "Salvager Overlook General Store",
+            "Sunset Coast General Store",
+            "Tal Teklan General Store",
+            "The Lighthouse Store"
+          ],
+          "drop_source_names": [
+            "Cave goblin (monster)",
+            "Wall beast"
+          ],
+          "notes": [
+            "can be purchased from the general store during quest"
+          ]
+        },
+        {
+          "name": "Logs",
+          "item_id": 1511,
+          "sources": [
+            "Drop: Dead tree (2021 Christmas event) (Always)",
+            "Drop: Jungle tree (Always)"
+          ],
+          "drop_source_names": [
+            "Brutus",
+            "H.A.M. Guard"
+          ],
+          "notes": [
+            "any log you have the Firemaking level to light"
+          ]
         },
         {
           "name": "Bowl of water",
@@ -10054,10 +10905,69 @@
           ]
         },
         {
-          "name": "Costume needle",
-          "item_id": 29920,
+          "name": "Needle",
+          "item_id": 1733,
+          "sources": [
+            "Shop: Moon Clan Fine Clothes. (1 Coins)",
+            "Shop: Raetul and Co's Cloth Store. (1 Coins)"
+          ],
+          "shop_names": [
+            "Moon Clan Fine Clothes.",
+            "Raetul and Co's Cloth Store.",
+            "Neitiznot supplies.",
+            "Darkmeyer Seamstress",
+            "Artima's Crafting Supplies",
+            "Auburnvale General Store",
+            "Cam Torum General Store",
+            "Darkmeyer General Store",
+            "Elder Coco's Crafting Stall",
+            "Fortis General Store",
+            "Fortis Silk Stall",
+            "Kastori General Store",
+            "Outer Fortis General Store",
+            "Port Roberts General Store",
+            "Port Roberts Silk Stall",
+            "Supplies's Supplies"
+          ],
+          "drop_source_names": [
+            "Baby impling",
+            "H.A.M. Guard"
+          ],
           "notes": [
-            "can be purchased from the Canifis general store"
+            "can be purchased from the Canifis general store; a Costume needle also works"
+          ]
+        },
+        {
+          "name": "Thread",
+          "item_id": 1734,
+          "sources": [
+            "Shop: Moon Clan Fine Clothes. (1 Coins)",
+            "Shop: Carefree Crafting Stall (1 Coins)"
+          ],
+          "shop_names": [
+            "Moon Clan Fine Clothes.",
+            "Carefree Crafting Stall",
+            "Dommik's Crafting Store.",
+            "Fancy Clothes Store",
+            "Fortis Silk Stall",
+            "Hamab's Crafting Emporium",
+            "Jamila's Craft Stall.",
+            "Pellem's Fur Store",
+            "Port Roberts Silk Stall",
+            "Prifddinas' Seamstress",
+            "Rommik's Crafty Supplies.",
+            "Artima's Crafting Supplies",
+            "Darkmeyer Seamstress",
+            "Elder Coco's Crafting Stall",
+            "Raetul and Co's Cloth Store.",
+            "Little Shop of Horace"
+          ],
+          "drop_source_names": [
+            "Baby impling",
+            "H.A.M. Guard"
+          ],
+          "notes": [
+            "not needed if using a Costume needle; can be purchased from the Canifis general store"
           ]
         },
         {
@@ -10065,16 +10975,8 @@
           "item_id": 4278,
           "quantity": 31,
           "notes": [
-            "a",
-            "16 with Ring of Charos"
-          ]
-        },
-        {
-          "name": "Ecto-tokens using charter ships",
-          "quantity": 25,
-          "unresolved": true,
-          "notes": [
-            "10 with ring"
+            "16 with Ring of Charos (a)",
+            "25 (10 with Ring of Charos (a)) if using charter ships"
           ]
         },
         {
@@ -10331,10 +11233,11 @@
           ]
         },
         {
-          "name": "One extra bucket of slime for colouring the bed sheet",
-          "unresolved": true,
+          "name": "Bucket of slime",
+          "item_id": 4286,
+          "quantity": 1,
           "notes": [
-            "can be purchased from a Charter ship crewmember at the port"
+            "for colouring the bed sheet; can be purchased from a Charter ship crewmember at the port"
           ]
         },
         {
@@ -10384,17 +11287,9 @@
           ]
         },
         {
-          "name": "bone, 1 pot, and 1 bucket for every 5 ecto-tokens required",
-          "quantity": 1,
-          "unresolved": true,
-          "notes": [
-            "see Pre-quest for more info"
-          ]
-        },
-        {
-          "name": "colours of dye",
+          "name": "Dyes (3 random colours)",
           "quantity": 3,
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "The dye colours you will need are random. If you want to save a trip, have 3 red, 3 blue, and 3 yellow dyes. That way, you can mix whatever colours you end up needing."
           ]
@@ -10539,10 +11434,6 @@
           ]
         },
         {
-          "name": "Note: The pigeons do not need to be let out of the cages",
-          "unresolved": true
-        },
-        {
           "name": "Opal",
           "item_id": 1609,
           "sources": [
@@ -10653,14 +11544,6 @@
           "drop_source_names": [
             "Skeleton thug",
             "Skeleton brute"
-          ]
-        },
-        {
-          "name": "Two of each of the following cut gems, or a chisel to cut the uncut gems received during the quest",
-          "obtainable": true,
-          "unresolved": true,
-          "notes": [
-            "high chance to crush them, up to 2 replacements available for 500 coins each during the quest"
           ]
         }
       ]
@@ -12092,10 +12975,6 @@
           ]
         },
         {
-          "name": "If you have the snake charm in your bank already, you will need to retrieve it",
-          "unresolved": true
-        },
-        {
           "name": "Kharidian headpiece",
           "item_id": 4591,
           "sources": [
@@ -12162,10 +13041,11 @@
       ],
       "items": [
         {
-          "name": "Means to enter the desert",
-          "unresolved": true,
+          "name": "Shantay pass",
+          "item_id": 1854,
+          "optional": true,
           "notes": [
-            "such as the Shantay pass, Teleport tablets or scrolls, Fairy rings or the Pharaoh's sceptre"
+            "or another means to enter the desert (teleport tablets/scrolls, Fairy rings, or Pharaoh's sceptre)"
           ]
         },
         {
@@ -12315,10 +13195,32 @@
       "items": [
         {
           "name": "A sweet",
-          "unresolved": true,
           "notes": [
             "part cakes are accepted",
-            "cake, chocolate cake , chocolate bar, cooking apple, or pineapple pizza"
+            "cake, chocolate cake, chocolate bar, cooking apple, or pineapple pizza"
+          ],
+          "group_name": "Sweet",
+          "alternatives": [
+            {
+              "name": "Cake",
+              "item_id": 1891
+            },
+            {
+              "name": "Chocolate cake",
+              "item_id": 1897
+            },
+            {
+              "name": "Chocolate bar",
+              "item_id": 1973
+            },
+            {
+              "name": "Cooking apple",
+              "item_id": 1955
+            },
+            {
+              "name": "Pineapple pizza",
+              "item_id": 2301
+            }
           ]
         },
         {
@@ -12631,10 +13533,10 @@
           ]
         },
         {
-          "name": "Full waterskin to give away",
-          "unresolved": true,
+          "name": "Waterskin(4)",
+          "item_id": 1823,
           "notes": [
-            "can be bought for 30 coins at Shantay pass"
+            "full waterskin to give away; can be bought for 30 coins at Shantay pass"
           ]
         },
         {
@@ -12647,10 +13549,11 @@
           ]
         },
         {
-          "name": "Means to enter the desert",
-          "unresolved": true,
+          "name": "Shantay pass",
+          "item_id": 1854,
+          "optional": true,
           "notes": [
-            "Such as the Shantay pass, Teleport tablets or scrolls, Fairy rings or the Pharaoh's sceptre"
+            "or another means to enter the desert (teleport tablets/scrolls, Fairy rings, or Pharaoh's sceptre)"
           ]
         },
         {
@@ -12692,8 +13595,11 @@
           ]
         },
         {
-          "name": "cat or overgrown cat, hellcat, or kitten. No food is required as the kitten can stay in your inventory for the most part, or automatically go in/out of your inventory",
-          "unresolved": true
+          "name": "Cat, overgrown cat, hellcat, or kitten",
+          "optional": true,
+          "notes": [
+            "No food is required as the kitten can stay in your inventory for the most part, or automatically go in/out of your inventory"
+          ]
         }
       ]
     },
@@ -12770,12 +13676,37 @@
           ]
         },
         {
-          "name": "Cut sapphire",
-          "unresolved": true
+          "name": "Sapphire",
+          "item_id": 1607,
+          "sources": [
+            "Shop: Conara's Jewels (250 Coins)",
+            "Shop: Toci's Gem Store (250 Coins)"
+          ],
+          "shop_names": [
+            "Conara's Jewels",
+            "Toci's Gem Store",
+            "Elder Coco's Crafting Stall",
+            "Kourend Castle Gem Stall.",
+            "Prifddinas Gem Stall",
+            "Gem Trader.",
+            "Herquin's Gems.",
+            "Green Gemstone Gems",
+            "Ardougne Gem Stall.",
+            "Fortis Gem Stall",
+            "Port Roberts Gem Stall"
+          ],
+          "drop_source_names": [
+            "Baby impling",
+            "Duke Sucellus"
+          ]
         },
         {
-          "name": "Lit sapphire lantern or the materials to make one",
-          "unresolved": true
+          "name": "Sapphire lantern",
+          "item_id": 4702,
+          "optional": true,
+          "notes": [
+            "lit sapphire lantern, or craft one from the bullseye lantern, sapphire, chisel, and tinderbox"
+          ]
         },
         {
           "name": "Pickaxe",
@@ -13222,21 +14153,8 @@
               ]
             },
             {
-              "name": "Fire of Eternal Light",
-              "requirements": [
-                {
-                  "skill": "Firemaking",
-                  "level": 66
-                }
-              ]
-            },
-            {
               "name": "Glowing fungus",
               "item_id": 4075
-            },
-            {
-              "name": "Clue compass",
-              "item_id": 30363
             }
           ]
         },
@@ -13562,10 +14480,62 @@
           ]
         },
         {
-          "name": "Means to cast Telekinetic Grab",
-          "unresolved": true,
+          "name": "Air rune",
+          "item_id": 556,
+          "quantity": 1,
+          "sources": [
+            "Shop: Amlodd's Magical Supplies (4 Coins)",
+            "Shop: Aubury's Rune Shop. (4 Coins)"
+          ],
+          "shop_names": [
+            "Amlodd's Magical Supplies",
+            "Aubury's Rune Shop.",
+            "Baba Yaga's Magic Shop.",
+            "Betty's Magic Emporium",
+            "Magic Guild Store (Runes and Staves)",
+            "Tal Teklan Rune Shop",
+            "The Runic Emporium",
+            "Thyria's Wares",
+            "Void Knight Magic Store",
+            "Battle Runes",
+            "Tutab's Magical Market",
+            "Lundail's Arena-side Rune Shop.",
+            "TzHaar-Mej-Roh's Rune Store",
+            "Regath's Wares",
+            "Battle Runes",
+            "Ali's Discount Wares."
+          ],
+          "drop_source_names": [
+            "Brutus",
+            "Thermonuclear smoke devil"
+          ],
           "notes": [
-            "air and law rune"
+            "for Telekinetic Grab"
+          ]
+        },
+        {
+          "name": "Law rune",
+          "item_id": 563,
+          "quantity": 1,
+          "sources": [
+            "Shop: The Runic Emporium (240 Coins)",
+            "Shop: Amlodd's Magical Supplies (240 Coins)"
+          ],
+          "shop_names": [
+            "The Runic Emporium",
+            "Amlodd's Magical Supplies",
+            "Baba Yaga's Magic Shop.",
+            "Lundail's Arena-side Rune Shop.",
+            "Magic Guild Store (Runes and Staves)",
+            "Tutab's Magical Market",
+            "Ali's Discount Wares."
+          ],
+          "drop_source_names": [
+            "Chest (Dorgesh-Kaan Average)#Oldak's chests",
+            "Phantom Muspah"
+          ],
+          "notes": [
+            "for Telekinetic Grab"
           ]
         },
         {
@@ -13612,16 +14582,37 @@
         },
         {
           "name": "Various ores and bars",
+          "optional": true,
           "obtainable": true,
-          "unresolved": true,
           "notes": [
-            "mostly obtainable during the quest, see below"
+            "mostly obtainable during the quest, see wiki"
           ]
         },
         {
-          "name": "cut sapphires",
+          "name": "Sapphire",
+          "item_id": 1607,
           "quantity": 3,
-          "unresolved": true
+          "sources": [
+            "Shop: Conara's Jewels (250 Coins)",
+            "Shop: Toci's Gem Store (250 Coins)"
+          ],
+          "shop_names": [
+            "Conara's Jewels",
+            "Toci's Gem Store",
+            "Elder Coco's Crafting Stall",
+            "Kourend Castle Gem Stall.",
+            "Prifddinas Gem Stall",
+            "Gem Trader.",
+            "Herquin's Gems.",
+            "Green Gemstone Gems",
+            "Ardougne Gem Stall.",
+            "Fortis Gem Stall",
+            "Port Roberts Gem Stall"
+          ],
+          "drop_source_names": [
+            "Baby impling",
+            "Duke Sucellus"
+          ]
         }
       ]
     },
@@ -13730,11 +14721,62 @@
           ]
         },
         {
-          "name": "Each of these dyes: red dye, yellow dye, green dye, and blue dye",
+          "name": "Red dye",
+          "item_id": 1763,
           "obtainable": true,
-          "unresolved": true,
+          "sources": [
+            "Shop: Dyes to Die For (6 Coins)",
+            "Shop: Guinevere's Dyes (6 Coins)"
+          ],
+          "shop_names": [
+            "Dyes to Die For",
+            "Guinevere's Dyes",
+            "Lletya Seamstress"
+          ],
           "notes": [
-            "can be bought during the quest for 6 coins each at the Lletya Seamstress"
+            "can be bought during the quest for 6 coins each at the Lletya Seamstress; bring extras in case you miss"
+          ]
+        },
+        {
+          "name": "Yellow dye",
+          "item_id": 1765,
+          "obtainable": true,
+          "sources": [
+            "Shop: Dyes to Die For (6 Coins)",
+            "Shop: Guinevere's Dyes (6 Coins)"
+          ],
+          "shop_names": [
+            "Dyes to Die For",
+            "Guinevere's Dyes",
+            "Lletya Seamstress"
+          ],
+          "notes": [
+            "can be bought during the quest for 6 coins each at the Lletya Seamstress; bring extras in case you miss"
+          ]
+        },
+        {
+          "name": "Green dye",
+          "item_id": 1771,
+          "obtainable": true,
+          "notes": [
+            "can be bought during the quest for 6 coins each at the Lletya Seamstress; bring extras in case you miss"
+          ]
+        },
+        {
+          "name": "Blue dye",
+          "item_id": 1767,
+          "obtainable": true,
+          "sources": [
+            "Shop: Dyes to Die For (6 Coins)",
+            "Shop: Guinevere's Dyes (6 Coins)"
+          ],
+          "shop_names": [
+            "Dyes to Die For",
+            "Guinevere's Dyes",
+            "Lletya Seamstress"
+          ],
+          "notes": [
+            "can be bought during the quest for 6 coins each at the Lletya Seamstress; bring extras in case you miss"
           ]
         },
         {
@@ -13841,15 +14883,6 @@
           "drop_source_names": [
             "Tortoise#With riders"
           ]
-        },
-        {
-          "name": "You may want to bring additional dyes to collect multiple coloured toads in case you miss when firing the device",
-          "unresolved": true
-        },
-        {
-          "name": "empty inventory spaces for the Mourner gear",
-          "quantity": 7,
-          "unresolved": true
         }
       ]
     },
@@ -13888,10 +14921,10 @@
       ],
       "items": [
         {
-          "name": "A random item from the list below",
-          "unresolved": true,
+          "name": "Random dwarf quest item (check wiki)",
+          "optional": true,
           "notes": [
-            "see list for details"
+            "see list on wiki for details"
           ]
         },
         {
@@ -14101,12 +15134,18 @@
       ],
       "items": [
         {
-          "name": "A rune essence/pure essence",
-          "unresolved": true
-        },
-        {
-          "name": "All tool leprechaun tools",
-          "unresolved": true
+          "name": "Rune or pure essence",
+          "group_name": "Essence",
+          "alternatives": [
+            {
+              "name": "Rune essence",
+              "item_id": 1436
+            },
+            {
+              "name": "Pure essence",
+              "item_id": 7936
+            }
+          ]
         },
         {
           "name": "Cabbage seed",
@@ -14436,11 +15475,25 @@
           ]
         },
         {
-          "name": "ultracompost/supercompost/compost",
+          "name": "Compost",
           "quantity": 2,
-          "unresolved": true,
           "notes": [
-            "note: Bottomless compost bucket will not work for these two required composts. The quality of these 2 composts do not matter."
+            "Bottomless compost bucket will not work for these two required composts. The quality of these 2 composts does not matter."
+          ],
+          "group_name": "Compost",
+          "alternatives": [
+            {
+              "name": "Compost",
+              "item_id": 6032
+            },
+            {
+              "name": "Supercompost",
+              "item_id": 6034
+            },
+            {
+              "name": "Ultracompost",
+              "item_id": 21483
+            }
           ]
         }
       ]
@@ -14478,7 +15531,7 @@
         },
         {
           "name": "Cat or kitten",
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "hellcats work. Be sure to bring fish for your kitten if you're using one."
           ]
@@ -14942,21 +15995,8 @@
               ]
             },
             {
-              "name": "Fire of Eternal Light",
-              "requirements": [
-                {
-                  "skill": "Firemaking",
-                  "level": 66
-                }
-              ]
-            },
-            {
               "name": "Glowing fungus",
               "item_id": 4075
-            },
-            {
-              "name": "Clue compass",
-              "item_id": 30363
             }
           ]
         },
@@ -14990,10 +16030,6 @@
           "notes": [
             "you'll get them back"
           ]
-        },
-        {
-          "name": "The player must deliver all 20 rune essence at once",
-          "unresolved": true
         }
       ]
     },
@@ -15015,8 +16051,11 @@
       ],
       "items": [
         {
-          "name": "A death talisman/death tiara, catalytic talisman/catalytic tiara, Runecraft cape or Mourning's End Part II#The Death Altar",
-          "unresolved": true
+          "name": "Death/Catalytic talisman or tiara, Runecraft cape, or 50-item list",
+          "optional": true,
+          "notes": [
+            "to enter the Death Altar (see Mourning's End Part II wiki for the 50-item dwarf list)"
+          ]
         },
         {
           "name": "Chisel",
@@ -15051,8 +16090,36 @@
           ]
         },
         {
-          "name": "Full mourner gear",
-          "unresolved": true
+          "name": "Gas mask",
+          "item_id": 1506,
+          "sources": [
+            "Drop: Mourner#Level 11 (Always)",
+            "Drop: Mourner#Level 108 (Always)"
+          ],
+          "drop_source_names": [
+            "Mourner#Level 11",
+            "Mourner#Level 108"
+          ]
+        },
+        {
+          "name": "Mourner top",
+          "item_id": 6065
+        },
+        {
+          "name": "Mourner trousers",
+          "item_id": 6067
+        },
+        {
+          "name": "Mourner boots",
+          "item_id": 6069
+        },
+        {
+          "name": "Mourner gloves",
+          "item_id": 6068
+        },
+        {
+          "name": "Mourner cloak",
+          "item_id": 6070
         },
         {
           "name": "Rope",
@@ -15227,11 +16294,6 @@
           "notes": [
             "obtainable during the quest"
           ]
-        },
-        {
-          "name": "prayer points for the Rum Deal#Evil spirits part of the quest",
-          "quantity": 47,
-          "unresolved": true
         }
       ]
     },
@@ -15255,10 +16317,10 @@
       ],
       "items": [
         {
-          "name": "Any black outfit",
-          "unresolved": true,
+          "name": "Any black outfit (3+ pieces)",
+          "optional": true,
           "notes": [
-            "minimum of 3 pieces, see below for the allowed gear — the dyed Silverlight does not count as a piece of black clothing"
+            "minimum of 3 pieces, see wiki for allowed gear — dyed Silverlight does not count; you can dye a desert robe and desert shirt black during the quest"
           ]
         },
         {
@@ -15269,15 +16331,12 @@
           ]
         },
         {
-          "name": "Means to enter the desert",
-          "unresolved": true,
+          "name": "Shantay pass",
+          "item_id": 1854,
+          "optional": true,
           "notes": [
-            "such as the Shantay pass, Desert amulet 2, Teleport tablets or scrolls, Fairy rings or the Pharaoh's sceptre"
+            "or another means to enter the desert (Desert amulet 2, teleport tablets/scrolls, Fairy rings, or Pharaoh's sceptre)"
           ]
-        },
-        {
-          "name": "Note: You can make a black desert robe and black desert shirt during the quest if you brought a desert robe and desert shirt",
-          "unresolved": true
         },
         {
           "name": "Silver bar",
@@ -15337,14 +16396,6 @@
       ],
       "items": [
         {
-          "name": "A way to enter Port Phasmatys",
-          "unresolved": true
-        },
-        {
-          "name": "Completion of Ghosts Ahoy or",
-          "unresolved": true
-        },
-        {
           "name": "Ghostspeak amulet",
           "item_id": 552
         },
@@ -15383,25 +16434,12 @@
           ]
         },
         {
-          "name": "bone, 1 pot and 1 bucket to earn 5 ecto-tokens or",
-          "quantity": 1,
-          "unresolved": true,
-          "notes": [
-            "you still only need two"
-          ]
-        },
-        {
-          "name": "ecto-token or",
+          "name": "Ecto-token",
+          "item_id": 4278,
           "quantity": 2,
-          "unresolved": true
-        },
-        {
-          "name": "gold for a Charter ship to Port Phasmatys",
-          "quantity": 5200,
-          "unresolved": true,
+          "optional": true,
           "notes": [
-            "a",
-            "cheaper depending upon where you travel from and if you use Ring of Charos"
+            "to enter Port Phasmatys (not needed after Ghosts Ahoy; or bring up to 5,200 coins for a charter ship)"
           ]
         }
       ]
@@ -15425,7 +16463,7 @@
       "items": [
         {
           "name": "Any type of cat or hellcat",
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "for most of the quest, a cat with a high successful rat catch rate is recommended, and overgrown cats cannot be used there -- during the Hooknosed Jack part of the quest, any cat with strong combat stats is recommended"
           ]
@@ -15448,8 +16486,11 @@
           ]
         },
         {
-          "name": "Catspeak amulet, even if Dragon Slayer II is completed",
-          "unresolved": true
+          "name": "Catspeak amulet",
+          "item_id": 4677,
+          "notes": [
+            "even if Dragon Slayer II is completed"
+          ]
         },
         {
           "name": "Cheese",
@@ -15480,15 +16521,19 @@
           ]
         },
         {
-          "name": "Cleaned kwuarm",
-          "unresolved": true,
+          "name": "Kwuarm",
+          "item_id": 263,
           "notes": [
             "grimy will not work; Zahur in Nardah cleans grimy herbs for 200 coins"
           ]
         },
         {
-          "name": "Cleaned marrentill",
-          "unresolved": true,
+          "name": "Marrentill",
+          "item_id": 251,
+          "sources": [
+            "Drop: Sorceress's Garden/Winter (14/54)",
+            "Drop: Sorceress's Garden/Spring (14/75)"
+          ],
           "notes": [
             "grimy will not work"
           ]
@@ -15610,11 +16655,6 @@
             "Borrokar",
             "Freidir"
           ]
-        },
-        {
-          "name": "free inventory space",
-          "quantity": 1,
-          "unresolved": true
         }
       ]
     },
@@ -15870,7 +16910,7 @@
         },
         {
           "name": "Crush weapon",
-          "unresolved": true
+          "optional": true
         },
         {
           "name": "Knife",
@@ -16048,21 +17088,8 @@
               ]
             },
             {
-              "name": "Fire of Eternal Light",
-              "requirements": [
-                {
-                  "skill": "Firemaking",
-                  "level": 66
-                }
-              ]
-            },
-            {
               "name": "Glowing fungus",
               "item_id": 4075
-            },
-            {
-              "name": "Clue compass",
-              "item_id": 30363
             }
           ]
         },
@@ -16126,27 +17153,79 @@
           ]
         },
         {
-          "name": "Runes for Telekinetic Grab",
-          "unresolved": true,
+          "name": "Air rune",
+          "item_id": 556,
+          "quantity": 1,
+          "sources": [
+            "Shop: Amlodd's Magical Supplies (4 Coins)",
+            "Shop: Aubury's Rune Shop. (4 Coins)"
+          ],
+          "shop_names": [
+            "Amlodd's Magical Supplies",
+            "Aubury's Rune Shop.",
+            "Baba Yaga's Magic Shop.",
+            "Betty's Magic Emporium",
+            "Magic Guild Store (Runes and Staves)",
+            "Tal Teklan Rune Shop",
+            "The Runic Emporium",
+            "Thyria's Wares",
+            "Void Knight Magic Store",
+            "Battle Runes",
+            "Tutab's Magical Market",
+            "Lundail's Arena-side Rune Shop.",
+            "TzHaar-Mej-Roh's Rune Store",
+            "Regath's Wares",
+            "Battle Runes",
+            "Ali's Discount Wares."
+          ],
+          "drop_source_names": [
+            "Brutus",
+            "Thermonuclear smoke devil"
+          ],
           "notes": [
-            "One law and one air rune"
+            "for Telekinetic Grab"
+          ]
+        },
+        {
+          "name": "Law rune",
+          "item_id": 563,
+          "quantity": 1,
+          "sources": [
+            "Shop: The Runic Emporium (240 Coins)",
+            "Shop: Amlodd's Magical Supplies (240 Coins)"
+          ],
+          "shop_names": [
+            "The Runic Emporium",
+            "Amlodd's Magical Supplies",
+            "Baba Yaga's Magic Shop.",
+            "Lundail's Arena-side Rune Shop.",
+            "Magic Guild Store (Runes and Staves)",
+            "Tutab's Magical Market",
+            "Ali's Discount Wares."
+          ],
+          "drop_source_names": [
+            "Chest (Dorgesh-Kaan Average)#Oldak's chests",
+            "Phantom Muspah"
+          ],
+          "notes": [
+            "for Telekinetic Grab"
           ]
         },
         {
           "name": "Slash weapon",
-          "unresolved": true
+          "optional": true
         },
         {
-          "name": "Some form of Ranged or Magic attack method",
+          "name": "Ranged or Magic attack method",
+          "optional": true,
           "obtainable": true,
-          "unresolved": true,
           "notes": [
             "a shortbow and bronze arrows can be obtained during the quest"
           ]
         },
         {
           "name": "Stab weapon",
-          "unresolved": true
+          "optional": true
         },
         {
           "name": "Thread",
@@ -16236,8 +17315,25 @@
           ]
         },
         {
-          "name": "Colossal pouch",
-          "item_id": 26784
+          "name": "Large pouch",
+          "notes": [
+            "Large pouch is consumed; Giant or Colossal pouch also works"
+          ],
+          "group_name": "Essence pouch",
+          "alternatives": [
+            {
+              "name": "Large pouch",
+              "item_id": 5512
+            },
+            {
+              "name": "Giant pouch",
+              "item_id": 5514
+            },
+            {
+              "name": "Colossal pouch",
+              "item_id": 26784
+            }
+          ]
         },
         {
           "name": "Mithril 2h sword",
@@ -16386,9 +17482,35 @@
           ]
         },
         {
-          "name": "Empty vial",
-          "item_id": 9085,
-          "quantity": 1
+          "name": "Vial",
+          "item_id": 229,
+          "quantity": 2,
+          "sources": [
+            "Shop: Jatix's Herblore Shop. (2 Coins)",
+            "Shop: Elder Raley's Herblore Stall (2 Coins)"
+          ],
+          "shop_names": [
+            "Jatix's Herblore Shop.",
+            "Elder Raley's Herblore Stall",
+            "Huito's Herbal Supplies",
+            "Prifddinas Herbal Supplies",
+            "The Lighthouse Store",
+            "Frincos' Fabulous Herb Store.",
+            "Grud's Herblore Stall.",
+            "Myths' Guild Herbalist",
+            "Port Roberts General Store",
+            "Salvager Overlook General Store",
+            "Auburnvale General Store",
+            "Tal Teklan General Store",
+            "Gunslik's Assorted Items",
+            "Jiminua's Jungle Store.",
+            "Obli's General Store.",
+            "Prifddinas General Store"
+          ],
+          "drop_source_names": [
+            "Borrokar",
+            "Freidir"
+          ]
         },
         {
           "name": "Lantern lens",
@@ -16534,10 +17656,6 @@
           ]
         },
         {
-          "name": "Enough remaining Prayer points to maintain Protect from Melee for about five seconds",
-          "unresolved": true
-        },
-        {
           "name": "Lit candle",
           "item_id": 33,
           "notes": [
@@ -16579,10 +17697,28 @@
           ]
         },
         {
-          "name": "One of the following: bread, any kind of pie, cake or chocolate cake, any kind of pizza, or a baked potato with topping",
-          "unresolved": true,
+          "name": "Bread, pie, cake, pizza, or topped baked potato",
           "notes": [
             "partial pies, cakes and pizzas do not work, and neither will burnt versions"
+          ],
+          "group_name": "Baked food",
+          "alternatives": [
+            {
+              "name": "Bread",
+              "item_id": 2309
+            },
+            {
+              "name": "Cake",
+              "item_id": 1891
+            },
+            {
+              "name": "Chocolate cake",
+              "item_id": 1897
+            },
+            {
+              "name": "Pineapple pizza",
+              "item_id": 2301
+            }
           ]
         },
         {
@@ -16792,18 +17928,18 @@
         },
         {
           "name": "Runes to cast Crumble Undead",
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "multiple casts recommended in case of splashing"
           ]
         },
         {
-          "name": "Runes to cast Fire Bolt, Fire Blast or Fire Wave",
-          "unresolved": true
+          "name": "Runes to cast Fire Bolt, Fire Blast, or Fire Wave",
+          "optional": true
         },
         {
-          "name": "Runes to cast Wind Bolt, Wind Blast or Wind Wave",
-          "unresolved": true
+          "name": "Runes to cast Wind Bolt, Wind Blast, or Wind Wave",
+          "optional": true
         },
         {
           "name": "Soft clay",
@@ -16852,11 +17988,11 @@
           ]
         },
         {
-          "name": "Two Granite",
+          "name": "Granite (5kg)",
+          "item_id": 6983,
+          "quantity": 2,
           "obtainable": true,
-          "unresolved": true,
           "notes": [
-            "5kg",
             "obtainable during quest with level 45 Mining [boostable]"
           ]
         },
@@ -16869,12 +18005,11 @@
           ]
         },
         {
-          "name": "kg of sandstone",
-          "quantity": 52,
+          "name": "Sandstone (52 kg total)",
+          "optional": true,
           "obtainable": true,
-          "unresolved": true,
           "notes": [
-            "obtainable during quest with level 35 Mining [boostable]"
+            "32 kg + 20 kg of any sandstone sizes (e.g. five 10kg and one 2kg); obtainable during quest with level 35 Mining [boostable]"
           ]
         }
       ]
@@ -16950,10 +18085,10 @@
       ],
       "items": [
         {
-          "name": "A combination of three items picked for you at random, see Fairytale I",
-          "unresolved": true,
+          "name": "Three random items (check wiki)",
+          "optional": true,
           "notes": [
-            "Growing Pains#Blessed secateurs"
+            "Fairytale I - Growing Pains#Blessed secateurs"
           ]
         },
         {
@@ -17453,7 +18588,7 @@
         },
         {
           "name": "Any cat except an overgrown cat",
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "you'll be chasing rats, so a wily cat is recommended"
           ]
@@ -17881,8 +19016,12 @@
           ]
         },
         {
-          "name": "Dramen staff and Dramen branch",
-          "unresolved": true
+          "name": "Dramen staff",
+          "item_id": 772
+        },
+        {
+          "name": "Dramen branch",
+          "item_id": 771
         },
         {
           "name": "Egg",
@@ -18292,8 +19431,13 @@
           ]
         },
         {
-          "name": "Ogre bow and several ogre arrows",
-          "unresolved": true,
+          "name": "Ogre bow",
+          "item_id": 2883
+        },
+        {
+          "name": "Ogre arrow",
+          "item_id": 2866,
+          "quantity": 10,
           "notes": [
             "10 is enough"
           ]
@@ -18573,9 +19717,25 @@
           ]
         },
         {
-          "name": "gorilla greegree, ninja greegree and zombie greegree",
+          "name": "Gorilla greegree",
+          "item_id": 4026,
           "obtainable": true,
-          "unresolved": true,
+          "notes": [
+            "or 3000 coins and combat equipment if making the greegrees during the quest"
+          ]
+        },
+        {
+          "name": "Ninja monkey greegree",
+          "item_id": 4024,
+          "obtainable": true,
+          "notes": [
+            "or 3000 coins and combat equipment if making the greegrees during the quest"
+          ]
+        },
+        {
+          "name": "Zombie monkey greegree",
+          "item_id": 4029,
+          "obtainable": true,
           "notes": [
             "or 3000 coins and combat equipment if making the greegrees during the quest"
           ]
@@ -18958,15 +20118,52 @@
           ]
         },
         {
-          "name": "Efaritay's aid equipped in combination with any weapon OR",
-          "unresolved": true
+          "name": "Efaritay's aid",
+          "item_id": 21140,
+          "optional": true,
+          "notes": [
+            "optional alternative to a silver weapon; wear with any weapon"
+          ]
         },
         {
-          "name": "Emberlight",
-          "item_id": 29589,
+          "name": "Silver weapon",
           "notes": [
-            "obtained during Demon Slayer",
-            "obtained during Shadow of the Storm"
+            "any silver weapon to fight vampyres, or wear Efaritay's aid"
+          ],
+          "group_name": "Silver weapon",
+          "alternatives": [
+            {
+              "name": "Silverlight",
+              "item_id": 2402
+            },
+            {
+              "name": "Darklight",
+              "item_id": 6746
+            },
+            {
+              "name": "Arclight",
+              "item_id": 19675
+            },
+            {
+              "name": "Emberlight",
+              "item_id": 29589
+            },
+            {
+              "name": "Wolfbane",
+              "item_id": 2952
+            },
+            {
+              "name": "Silver sickle",
+              "item_id": 2961
+            },
+            {
+              "name": "Silver sickle(b)",
+              "item_id": 2963
+            },
+            {
+              "name": "Blessed axe",
+              "item_id": 10491
+            }
           ]
         },
         {
@@ -19332,10 +20529,6 @@
           ]
         },
         {
-          "name": "Wolfbane dagger",
-          "unresolved": true
-        },
-        {
           "name": "nails",
           "quantity": 44,
           "obtainable": true,
@@ -19379,9 +20572,12 @@
           ]
         },
         {
-          "name": "piece of any food to enter Burgh de Rott for the first time",
+          "name": "Any food (1 piece)",
           "quantity": 1,
-          "unresolved": true
+          "optional": true,
+          "notes": [
+            "to enter Burgh de Rott for the first time"
+          ]
         }
       ]
     },
@@ -19405,7 +20601,7 @@
       "items": [
         {
           "name": "A weapon",
-          "unresolved": true
+          "optional": true
         },
         {
           "name": "Rope",
@@ -19527,11 +20723,37 @@
           ]
         },
         {
-          "name": "logs of any type",
+          "name": "Logs of any type",
           "quantity": 8,
-          "unresolved": true,
           "notes": [
             "or an axe to obtain them"
+          ],
+          "group_name": "Logs",
+          "alternatives": [
+            {
+              "name": "Logs",
+              "item_id": 1511
+            },
+            {
+              "name": "Oak logs",
+              "item_id": 1521
+            },
+            {
+              "name": "Willow logs",
+              "item_id": 1519
+            },
+            {
+              "name": "Maple logs",
+              "item_id": 1517
+            },
+            {
+              "name": "Yew logs",
+              "item_id": 1515
+            },
+            {
+              "name": "Magic logs",
+              "item_id": 1513
+            }
           ]
         }
       ]
@@ -19747,10 +20969,11 @@
           ]
         },
         {
-          "name": "Soft clay if making your own pot lid during the quest , or a pickaxe to obtain the clay during the quest",
-          "unresolved": true,
+          "name": "Soft clay",
+          "item_id": 1761,
+          "optional": true,
           "notes": [
-            "2 if also making the pot"
+            "if making your own pot lid during the quest (2 if also making the pot), or bring a pickaxe"
           ]
         },
         {
@@ -19788,30 +21011,265 @@
           ]
         },
         {
-          "name": "a pickaxe if mining your own iron during quest",
+          "name": "Any pickaxe",
+          "optional": true,
           "obtainable": true,
-          "unresolved": true,
           "notes": [
-            "obtainable during the quest"
+            "if mining your own iron during quest; obtainable during the quest"
+          ],
+          "group_name": "Pickaxe",
+          "alternatives": [
+            {
+              "name": "Bronze pickaxe",
+              "item_id": 1265,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 1
+                },
+                {
+                  "skill": "Mining",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Iron pickaxe",
+              "item_id": 1267,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 1
+                },
+                {
+                  "skill": "Mining",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Steel pickaxe",
+              "item_id": 1269,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 5
+                },
+                {
+                  "skill": "Mining",
+                  "level": 6
+                }
+              ]
+            },
+            {
+              "name": "Mithril pickaxe",
+              "item_id": 1273,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 20
+                },
+                {
+                  "skill": "Mining",
+                  "level": 21
+                }
+              ]
+            },
+            {
+              "name": "Adamant pickaxe",
+              "item_id": 1271,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 30
+                },
+                {
+                  "skill": "Mining",
+                  "level": 31
+                }
+              ]
+            },
+            {
+              "name": "Rune pickaxe",
+              "item_id": 1275,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 40
+                },
+                {
+                  "skill": "Mining",
+                  "level": 41
+                }
+              ]
+            },
+            {
+              "name": "Dragon pickaxe",
+              "item_id": 11920,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 60
+                },
+                {
+                  "skill": "Mining",
+                  "level": 61
+                }
+              ]
+            }
           ]
         },
         {
-          "name": "an axe if chopping your own logs during quest",
+          "name": "Any axe",
+          "optional": true,
           "obtainable": true,
-          "unresolved": true,
           "notes": [
-            "obtainable during quest"
+            "if chopping your own logs during quest; obtainable during quest"
+          ],
+          "group_name": "Axe",
+          "alternatives": [
+            {
+              "name": "Bronze axe",
+              "item_id": 1351,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 1
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Iron axe",
+              "item_id": 1349,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 1
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Steel axe",
+              "item_id": 1353,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 5
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 6
+                }
+              ]
+            },
+            {
+              "name": "Mithril axe",
+              "item_id": 1355,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 20
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 21
+                }
+              ]
+            },
+            {
+              "name": "Adamant axe",
+              "item_id": 1357,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 30
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 31
+                }
+              ]
+            },
+            {
+              "name": "Rune axe",
+              "item_id": 1359,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 40
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 41
+                }
+              ]
+            },
+            {
+              "name": "Dragon axe",
+              "item_id": 6739,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 60
+                },
+                {
+                  "skill": "Woodcutting",
+                  "level": 61
+                }
+              ]
+            }
           ]
         },
         {
-          "name": "iron bars, or",
+          "name": "Iron bar",
+          "item_id": 2351,
           "quantity": 5,
-          "unresolved": true
+          "sources": [
+            "Shop: Drogo's Mining Emporium. (28 Coins)",
+            "Drop: Iron dragon#Standard (Always)"
+          ],
+          "notes": [
+            "or mine and smelt your own during the quest"
+          ]
         },
         {
-          "name": "set of logs of any kind, or",
+          "name": "Logs of any kind",
           "quantity": 1,
-          "unresolved": true
+          "group_name": "Logs",
+          "alternatives": [
+            {
+              "name": "Logs",
+              "item_id": 1511
+            },
+            {
+              "name": "Oak logs",
+              "item_id": 1521
+            },
+            {
+              "name": "Willow logs",
+              "item_id": 1519
+            },
+            {
+              "name": "Maple logs",
+              "item_id": 1517
+            },
+            {
+              "name": "Yew logs",
+              "item_id": 1515
+            },
+            {
+              "name": "Magic logs",
+              "item_id": 1513
+            }
+          ]
         }
       ]
     },
@@ -20110,21 +21568,8 @@
               ]
             },
             {
-              "name": "Fire of Eternal Light",
-              "requirements": [
-                {
-                  "skill": "Firemaking",
-                  "level": 66
-                }
-              ]
-            },
-            {
               "name": "Glowing fungus",
               "item_id": 4075
-            },
-            {
-              "name": "Clue compass",
-              "item_id": 30363
             }
           ]
         },
@@ -20335,14 +21780,49 @@
           ]
         },
         {
-          "name": "full sets of H.A.M. robes",
+          "name": "Ham hood",
+          "item_id": 4302,
           "quantity": 2,
           "obtainable": true,
-          "unresolved": true,
           "notes": [
-            "all 7 pieces",
             "chance to receive robes is significantly higher during the quest"
           ]
+        },
+        {
+          "name": "Ham shirt",
+          "item_id": 4298,
+          "quantity": 2,
+          "obtainable": true
+        },
+        {
+          "name": "Ham robe",
+          "item_id": 4300,
+          "quantity": 2,
+          "obtainable": true
+        },
+        {
+          "name": "Ham cloak",
+          "item_id": 4304,
+          "quantity": 2,
+          "obtainable": true
+        },
+        {
+          "name": "Ham logo",
+          "item_id": 4306,
+          "quantity": 2,
+          "obtainable": true
+        },
+        {
+          "name": "Ham gloves",
+          "item_id": 4308,
+          "quantity": 2,
+          "obtainable": true
+        },
+        {
+          "name": "Ham boots",
+          "item_id": 4310,
+          "quantity": 2,
+          "obtainable": true
         }
       ]
     },
@@ -20508,34 +21988,94 @@
       ],
       "items": [
         {
-          "name": "A few coins",
-          "unresolved": true,
+          "name": "Coins",
+          "item_id": 995,
+          "quantity": 1000,
           "notes": [
-            "1,000 is enough"
+            "a few coins; 1,000 is enough"
           ]
         },
         {
-          "name": "A finished bullseye lantern",
+          "name": "Bullseye lantern",
+          "item_id": 4548,
           "obtainable": true,
-          "unresolved": true,
           "notes": [
-            "unf",
-            "empty",
-            "NOT NOR . If you cannot obtain one, bring Swamp tar to a lamp oil still instead. Swamp tar can be obtained during the quest."
+            "must be filled with oil (not unf or empty); or bring Swamp tar to a lamp oil still (obtainable during the quest)"
           ]
         },
         {
-          "name": "A needle and 2 spools of thread",
-          "unresolved": true,
+          "name": "Needle",
+          "item_id": 1733,
+          "sources": [
+            "Shop: Moon Clan Fine Clothes. (1 Coins)",
+            "Shop: Raetul and Co's Cloth Store. (1 Coins)"
+          ],
+          "shop_names": [
+            "Moon Clan Fine Clothes.",
+            "Raetul and Co's Cloth Store.",
+            "Neitiznot supplies.",
+            "Darkmeyer Seamstress",
+            "Artima's Crafting Supplies",
+            "Auburnvale General Store",
+            "Cam Torum General Store",
+            "Darkmeyer General Store",
+            "Elder Coco's Crafting Stall",
+            "Fortis General Store",
+            "Fortis Silk Stall",
+            "Kastori General Store",
+            "Outer Fortis General Store",
+            "Port Roberts General Store",
+            "Port Roberts Silk Stall",
+            "Supplies's Supplies"
+          ],
+          "drop_source_names": [
+            "Baby impling",
+            "H.A.M. Guard"
+          ],
           "notes": [
             "a costume needle will also work"
           ]
         },
         {
-          "name": "All elemental talismans or their respective tiaras , or access to the Abyss or the Guardians of the Rift minigame",
-          "unresolved": true,
+          "name": "Thread",
+          "item_id": 1734,
+          "quantity": 2,
+          "sources": [
+            "Shop: Moon Clan Fine Clothes. (1 Coins)",
+            "Shop: Carefree Crafting Stall (1 Coins)"
+          ],
+          "shop_names": [
+            "Moon Clan Fine Clothes.",
+            "Carefree Crafting Stall",
+            "Dommik's Crafting Store.",
+            "Fancy Clothes Store",
+            "Fortis Silk Stall",
+            "Hamab's Crafting Emporium",
+            "Jamila's Craft Stall.",
+            "Pellem's Fur Store",
+            "Port Roberts Silk Stall",
+            "Prifddinas' Seamstress",
+            "Rommik's Crafty Supplies.",
+            "Artima's Crafting Supplies",
+            "Darkmeyer Seamstress",
+            "Elder Coco's Crafting Stall",
+            "Raetul and Co's Cloth Store.",
+            "Little Shop of Horace"
+          ],
+          "drop_source_names": [
+            "Baby impling",
+            "H.A.M. Guard"
+          ],
           "notes": [
-            "Air, Water, Earth, and Fire, or an Elemental talisman"
+            "a costume needle will also work"
+          ]
+        },
+        {
+          "name": "Elemental talisman",
+          "item_id": 5516,
+          "optional": true,
+          "notes": [
+            "or Air, Water, Earth, and Fire talismans/tiaras, Abyss access, or Guardians of the Rift"
           ]
         },
         {
@@ -21074,7 +22614,7 @@
         },
         {
           "name": "Combat equipment",
-          "unresolved": true
+          "optional": true
         },
         {
           "name": "Dramen staff",
@@ -21498,11 +23038,64 @@
           ]
         },
         {
-          "name": "Means to cast Telekinetic Grab",
+          "name": "Air rune",
+          "item_id": 556,
+          "quantity": 1,
           "obtainable": true,
-          "unresolved": true,
+          "sources": [
+            "Shop: Amlodd's Magical Supplies (4 Coins)",
+            "Shop: Aubury's Rune Shop. (4 Coins)"
+          ],
+          "shop_names": [
+            "Amlodd's Magical Supplies",
+            "Aubury's Rune Shop.",
+            "Baba Yaga's Magic Shop.",
+            "Betty's Magic Emporium",
+            "Magic Guild Store (Runes and Staves)",
+            "Tal Teklan Rune Shop",
+            "The Runic Emporium",
+            "Thyria's Wares",
+            "Void Knight Magic Store",
+            "Battle Runes",
+            "Tutab's Magical Market",
+            "Lundail's Arena-side Rune Shop.",
+            "TzHaar-Mej-Roh's Rune Store",
+            "Regath's Wares",
+            "Battle Runes",
+            "Ali's Discount Wares."
+          ],
+          "drop_source_names": [
+            "Brutus",
+            "Thermonuclear smoke devil"
+          ],
           "notes": [
-            "air and law rune; both obtainable during the quest"
+            "for Telekinetic Grab; obtainable during the quest"
+          ]
+        },
+        {
+          "name": "Law rune",
+          "item_id": 563,
+          "quantity": 1,
+          "obtainable": true,
+          "sources": [
+            "Shop: The Runic Emporium (240 Coins)",
+            "Shop: Amlodd's Magical Supplies (240 Coins)"
+          ],
+          "shop_names": [
+            "The Runic Emporium",
+            "Amlodd's Magical Supplies",
+            "Baba Yaga's Magic Shop.",
+            "Lundail's Arena-side Rune Shop.",
+            "Magic Guild Store (Runes and Staves)",
+            "Tutab's Magical Market",
+            "Ali's Discount Wares."
+          ],
+          "drop_source_names": [
+            "Chest (Dorgesh-Kaan Average)#Oldak's chests",
+            "Phantom Muspah"
+          ],
+          "notes": [
+            "for Telekinetic Grab; obtainable during the quest"
           ]
         },
         {
@@ -21603,14 +23196,6 @@
       ],
       "items": [
         {
-          "name": "Access to Guardians of the Rift",
-          "unresolved": true
-        },
-        {
-          "name": "Access to the Air Altar, Water Altar, Earth Altar, Fire Altar, and Mind Altars",
-          "unresolved": true
-        },
-        {
           "name": "Chisel",
           "item_id": 1755,
           "sources": [
@@ -21691,14 +23276,6 @@
           ]
         },
         {
-          "name": "OR",
-          "unresolved": true
-        },
-        {
-          "name": "OR",
-          "unresolved": true
-        },
-        {
           "name": "Swamp paste",
           "item_id": 1941,
           "sources": [
@@ -21718,20 +23295,21 @@
           ]
         },
         {
-          "name": "Travelling through the Abyss or using a Runecraft cape",
-          "unresolved": true
-        },
-        {
-          "name": "open inventory slots",
+          "name": "Rune or pure essence",
           "quantity": 5,
-          "unresolved": true
-        },
-        {
-          "name": "rune essence/pure essence",
-          "quantity": 5,
-          "unresolved": true,
           "notes": [
             "bring 15–20 in case they shatter; succeeding with 5 is very unlikely"
+          ],
+          "group_name": "Essence",
+          "alternatives": [
+            {
+              "name": "Rune essence",
+              "item_id": 1436
+            },
+            {
+              "name": "Pure essence",
+              "item_id": 7936
+            }
           ]
         }
       ]
@@ -22048,8 +23626,11 @@
           ]
         },
         {
-          "name": "The battered key from Elemental Workshop I",
-          "unresolved": true
+          "name": "Battered key",
+          "item_id": 2887,
+          "notes": [
+            "from Elemental Workshop I"
+          ]
         }
       ]
     },
@@ -22090,6 +23671,7 @@
         {
           "name": "Bucket",
           "item_id": 1925,
+          "quantity": 4,
           "obtainable": true,
           "sources": [
             "Shop: Tynan's Fishing Supplies (2 Coins)",
@@ -22118,7 +23700,7 @@
             "Freidir"
           ],
           "notes": [
-            "can be obtained during the quest, south of the cooking pot on Death Plateau"
+            "1 obtainable south of the cooking pot on Death Plateau; 3 additional buckets for Ugthanki dung"
           ]
         },
         {
@@ -22293,17 +23875,13 @@
           ]
         },
         {
-          "name": "Supercompost Note: Bottomless compost bucket will not work, even one that is containing supercompost",
+          "name": "Supercompost",
+          "item_id": 6034,
           "quantity": 7,
-          "unresolved": true,
           "notes": [
+            "Bottomless compost bucket will not work, even one containing supercompost",
             "must be supercompost; one extra can be used instead of plant cure, making 8 total"
           ]
-        },
-        {
-          "name": "additional buckets",
-          "quantity": 3,
-          "unresolved": true
         }
       ]
     },
@@ -22351,11 +23929,9 @@
       ],
       "items": [
         {
-          "name": "A full Potatoes",
-          "unresolved": true,
+          "name": "Potatoes(10)",
+          "item_id": 5438,
           "notes": [
-            "10",
-            "item is called Potatoes",
             "there are potatoes growing in Entrana in the house east of Auguste, bring another empty sack if picking here"
           ]
         },
@@ -22458,10 +24034,6 @@
             "Brutus",
             "H.A.M. Guard"
           ]
-        },
-        {
-          "name": "Note: The player receives a Auguste's sapling during the quest, although planting one beforehand may be faster. You will also receive a basket of apples to pay to protect the tree",
-          "unresolved": true
         },
         {
           "name": "Papyrus",
@@ -22604,13 +24176,6 @@
           "notes": [
             "only if planting the tree",
             "can also be exchanged from a Tool Leprechaun if placed there before"
-          ]
-        },
-        {
-          "name": "TRIP 2",
-          "unresolved": true,
-          "notes": [
-            "building the third balloon"
           ]
         },
         {
@@ -22863,9 +24428,16 @@
           "item_id": 10496
         },
         {
-          "name": "iron bars unnoted",
+          "name": "Iron bar",
+          "item_id": 2351,
           "quantity": 5,
-          "unresolved": true
+          "sources": [
+            "Shop: Drogo's Mining Emporium. (28 Coins)",
+            "Drop: Iron dragon#Standard (Always)"
+          ],
+          "notes": [
+            "unnoted"
+          ]
         }
       ]
     },
@@ -23034,21 +24606,8 @@
               ]
             },
             {
-              "name": "Fire of Eternal Light",
-              "requirements": [
-                {
-                  "skill": "Firemaking",
-                  "level": 66
-                }
-              ]
-            },
-            {
               "name": "Glowing fungus",
               "item_id": 4075
-            },
-            {
-              "name": "Clue compass",
-              "item_id": 30363
             }
           ]
         },
@@ -23394,15 +24953,29 @@
           ]
         },
         {
-          "name": "Either 8 tin ores, 7 pieces of coal, or 6 mithril ores . Note: The ores can be noted",
-          "unresolved": true,
+          "name": "Coal",
+          "item_id": 453,
+          "quantity": 7,
+          "sources": [
+            "Shop: Drogo's Mining Emporium. (45 Coins)",
+            "Shop: Hendor's Awesome Ores (45 Coins)"
+          ],
+          "shop_names": [
+            "Deepfin Point Ore Exchange",
+            "Ore store",
+            "Port Roberts Ore Stall",
+            "TzHaar-Hur-Rin's Ore and Gem Store",
+            "Petrified Pete's Ore Shop",
+            "Ore seller.",
+            "TzHaar-Hur-Rin's Ore and Gem Store"
+          ],
+          "drop_source_names": [
+            "Frost Nagua",
+            "Amoxliatl#Post-quest"
+          ],
           "notes": [
-            "depends on your Mining level; level 1 will require tin ore, 2-54 will require coal, and 55-99 require mithril ore"
+            "depends on Mining level: 8 Tin ore at level 1, 7 Coal at levels 2-54, or 6 Mithril ore at levels 55-99; can be noted"
           ]
-        },
-        {
-          "name": "If the Neitiznot shield is already purchased, only 8 ropes are required",
-          "unresolved": true
         },
         {
           "name": "Knife",
@@ -23498,12 +25071,27 @@
           ]
         },
         {
-          "name": "Silly jester costume",
+          "name": "Silly jester hat",
+          "item_id": 10836,
           "obtainable": true,
-          "unresolved": true,
           "notes": [
             "obtained during quest"
           ]
+        },
+        {
+          "name": "Silly jester top",
+          "item_id": 10837,
+          "obtainable": true
+        },
+        {
+          "name": "Silly jester tights",
+          "item_id": 10838,
+          "obtainable": true
+        },
+        {
+          "name": "Silly jester boots",
+          "item_id": 10839,
+          "obtainable": true
         },
         {
           "name": "Split log",
@@ -23515,12 +25103,11 @@
           ]
         },
         {
-          "name": "Yak-hide armour and Yak-hide armour",
-          "unresolved": true,
+          "name": "Yak-hide armour",
+          "item_id": 10822,
+          "quantity": 2,
           "notes": [
-            "top",
-            "legs",
-            "or 46 Crafting, a needle and two thread, or a costume needle"
+            "top and legs; or 46 Crafting, a needle and two thread, or a costume needle"
           ]
         }
       ]
@@ -23567,10 +25154,17 @@
       ],
       "items": [
         {
-          "name": "A fishbowl helmet and a diving apparatus",
-          "unresolved": true,
+          "name": "Fishbowl helmet",
+          "item_id": 7534,
           "notes": [
-            "reobtainable from Murphy in Port Khazard if you've lost them"
+            "reobtainable from Murphy in Port Khazard if you've lost it"
+          ]
+        },
+        {
+          "name": "Diving apparatus",
+          "item_id": 7535,
+          "notes": [
+            "reobtainable from Murphy in Port Khazard if you've lost it"
           ]
         },
         {
@@ -23641,8 +25235,9 @@
         {
           "name": "Medallion of the Deep",
           "item_id": 32386,
+          "optional": true,
           "notes": [
-            "counts as both helmet and apparatus"
+            "counts as both Fishbowl helmet and Diving apparatus"
           ]
         },
         {
@@ -23739,12 +25334,20 @@
           ]
         },
         {
-          "name": "oak planks, a hammer, and a saw",
+          "name": "Oak plank",
+          "item_id": 8778,
           "quantity": 4,
           "optional": true,
-          "unresolved": true,
           "notes": [
             "if you are building your own crafting table and do not already have one; build in the Clockmaking space of the Workshop"
+          ]
+        },
+        {
+          "name": "Saw",
+          "item_id": 8794,
+          "optional": true,
+          "notes": [
+            "if you are building your own crafting table"
           ]
         }
       ]
@@ -23778,7 +25381,7 @@
       "items": [
         {
           "name": "Access to the Chaos Altar",
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "Chaos talisman or tiara, Catalytic talisman or tiara, or travelling through the Abyss or Temple of the Eye"
           ]
@@ -23814,8 +25417,8 @@
           ]
         },
         {
-          "name": "Empty bowl",
-          "unresolved": true
+          "name": "Bowl",
+          "item_id": 1923
         }
       ]
     },
@@ -24262,14 +25865,6 @@
             "Cave goblin (monster)",
             "Wall beast"
           ]
-        },
-        {
-          "name": "free inventory slots",
-          "quantity": 4,
-          "unresolved": true,
-          "notes": [
-            "10 if not bringing your own ropes"
-          ]
         }
       ]
     },
@@ -24449,27 +26044,14 @@
               ]
             },
             {
-              "name": "Fire of Eternal Light",
-              "requirements": [
-                {
-                  "skill": "Firemaking",
-                  "level": 66
-                }
-              ]
-            },
-            {
               "name": "Glowing fungus",
               "item_id": 4075
-            },
-            {
-              "name": "Clue compass",
-              "item_id": 30363
             }
           ]
         },
         {
           "name": "Magic or Ranged equipment for enemy fight",
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "cannot use Melee on them"
           ]
@@ -24523,8 +26105,8 @@
       ],
       "items": [
         {
-          "name": "A good weapon , good armour, good food such as sharks, and super potion sets",
-          "unresolved": true,
+          "name": "Combat gear, high-healing food, and super potions",
+          "optional": true,
           "notes": [
             "trident of the seas recommended because they have no magic defence"
           ]
@@ -24642,9 +26224,9 @@
           ]
         },
         {
-          "name": "different kinds of food: 6 of 1 type and 7 of 2 others for a total of 20 pieces",
+          "name": "20 food items (3 types: 6, 7, and 7)",
           "quantity": 3,
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "Sacks of cabbages, potatoes, and onions can be used as they each contain 10 piece of their respective food and only require a total of 3 inventory slots. Fruit baskets also work."
           ]
@@ -25048,14 +26630,14 @@
         },
         {
           "name": "Good armour and a weapon",
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "Ranged or Magic equipment recommended if you have low melee levels"
           ]
         },
         {
           "name": "High healing food",
-          "unresolved": true
+          "optional": true
         },
         {
           "name": "Leather gloves",
@@ -25111,11 +26693,11 @@
           ]
         },
         {
-          "name": "Tarromin potion OR 2 vials of water and 2 tarromins",
+          "name": "Tarromin potion (unf)",
+          "item_id": 95,
           "quantity": 2,
-          "unresolved": true,
           "notes": [
-            "unf"
+            "or 2 vials of water and 2 tarromins"
           ]
         },
         {
@@ -25213,18 +26795,45 @@
           ]
         },
         {
-          "name": "Full black armour —Note: Elite and trimmed versions of black armour will work. versions will not work",
-          "unresolved": true,
+          "name": "Black full helm",
+          "item_id": 1165,
           "notes": [
-            "black full helm, platebody, and platelegs/plateskirt",
-            "h"
+            "elite and trimmed versions work; (h) versions do not"
+          ]
+        },
+        {
+          "name": "Black platebody",
+          "item_id": 1125,
+          "notes": [
+            "elite and trimmed versions work; (h) versions do not"
+          ]
+        },
+        {
+          "name": "Black platelegs",
+          "item_id": 1077,
+          "notes": [
+            "plateskirt also works; elite and trimmed versions work, (h) versions do not"
           ]
         },
         {
           "name": "Granite",
-          "unresolved": true,
           "notes": [
             "any size"
+          ],
+          "group_name": "Granite",
+          "alternatives": [
+            {
+              "name": "Granite (500g)",
+              "item_id": 6979
+            },
+            {
+              "name": "Granite (2kg)",
+              "item_id": 6981
+            },
+            {
+              "name": "Granite (5kg)",
+              "item_id": 6983
+            }
           ]
         },
         {
@@ -25249,12 +26858,64 @@
           ]
         },
         {
-          "name": "Telekinetic Grab runes",
+          "name": "Air rune",
+          "item_id": 556,
+          "quantity": 1,
           "obtainable": true,
-          "unresolved": true,
+          "sources": [
+            "Shop: Amlodd's Magical Supplies (4 Coins)",
+            "Shop: Aubury's Rune Shop. (4 Coins)"
+          ],
+          "shop_names": [
+            "Amlodd's Magical Supplies",
+            "Aubury's Rune Shop.",
+            "Baba Yaga's Magic Shop.",
+            "Betty's Magic Emporium",
+            "Magic Guild Store (Runes and Staves)",
+            "Tal Teklan Rune Shop",
+            "The Runic Emporium",
+            "Thyria's Wares",
+            "Void Knight Magic Store",
+            "Battle Runes",
+            "Tutab's Magical Market",
+            "Lundail's Arena-side Rune Shop.",
+            "TzHaar-Mej-Roh's Rune Store",
+            "Regath's Wares",
+            "Battle Runes",
+            "Ali's Discount Wares."
+          ],
+          "drop_source_names": [
+            "Brutus",
+            "Thermonuclear smoke devil"
+          ],
           "notes": [
-            "1 air rune and 1 law rune",
-            "obtainable during the quest"
+            "for Telekinetic Grab; obtainable during the quest"
+          ]
+        },
+        {
+          "name": "Law rune",
+          "item_id": 563,
+          "quantity": 1,
+          "obtainable": true,
+          "sources": [
+            "Shop: The Runic Emporium (240 Coins)",
+            "Shop: Amlodd's Magical Supplies (240 Coins)"
+          ],
+          "shop_names": [
+            "The Runic Emporium",
+            "Amlodd's Magical Supplies",
+            "Baba Yaga's Magic Shop.",
+            "Lundail's Arena-side Rune Shop.",
+            "Magic Guild Store (Runes and Staves)",
+            "Tutab's Magical Market",
+            "Ali's Discount Wares."
+          ],
+          "drop_source_names": [
+            "Chest (Dorgesh-Kaan Average)#Oldak's chests",
+            "Phantom Muspah"
+          ],
+          "notes": [
+            "for Telekinetic Grab; obtainable during the quest"
           ]
         }
       ]
@@ -25289,11 +26950,56 @@
       ],
       "items": [
         {
-          "name": "A lit torch , Candle lantern, candle or black candle - the light source will be consumed. Bullseye lantern and firemaking cape do not work",
-          "unresolved": true,
+          "name": "Light source (torch, candle, or candle lantern)",
           "notes": [
-            "bruma works",
-            "an unlit torch and tinderbox can be purchased at the store north of Tai Bwo Wannai for a total of 7 coins"
+            "consumed during quest; Bullseye lantern and Firemaking cape do not work; bruma torch works; unlit torch and tinderbox can be purchased north of Tai Bwo Wannai for 7 coins"
+          ],
+          "group_name": "Light sources",
+          "alternatives": [
+            {
+              "name": "Lit torch",
+              "item_id": 594,
+              "requirements": [
+                {
+                  "skill": "Firemaking",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Lit candle",
+              "item_id": 33,
+              "requirements": [
+                {
+                  "skill": "Firemaking",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Lit black candle",
+              "item_id": 32,
+              "requirements": [
+                {
+                  "skill": "Firemaking",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Candle lantern",
+              "item_id": 4529,
+              "requirements": [
+                {
+                  "skill": "Firemaking",
+                  "level": 4
+                }
+              ]
+            },
+            {
+              "name": "Bruma torch",
+              "item_id": 20720
+            }
           ]
         },
         {
@@ -25314,15 +27020,11 @@
           ]
         },
         {
-          "name": "Bronze bar and hammer to create one",
-          "unresolved": true,
-          "notes": [
-            "both can be purchased at the store north of Tai Bwo Wannai for a total of 13 coins, there is an anvil nearby"
-          ]
-        },
-        {
           "name": "Bronze wire",
-          "item_id": 1794
+          "item_id": 1794,
+          "notes": [
+            "or a bronze bar and hammer to smith one (both sold north of Tai Bwo Wannai for 13 coins)"
+          ]
         },
         {
           "name": "Chisel",
@@ -25449,11 +27151,12 @@
           ]
         },
         {
-          "name": "Priest gown top and Priest gown bottom",
+          "name": "Priest gown",
+          "item_id": 426,
+          "quantity": 2,
           "obtainable": true,
-          "unresolved": true,
           "notes": [
-            "can be obtained for free during the quest"
+            "top and bottom; can be obtained for free during the quest"
           ]
         }
       ]
@@ -25517,8 +27220,28 @@
       ],
       "items": [
         {
-          "name": "All pieces of the Ghostly robes set",
-          "unresolved": true
+          "name": "Ghostly hood",
+          "item_id": 6109
+        },
+        {
+          "name": "Ghostly robe",
+          "item_id": 6107,
+          "quantity": 2,
+          "notes": [
+            "top and bottom"
+          ]
+        },
+        {
+          "name": "Ghostly cloak",
+          "item_id": 6111
+        },
+        {
+          "name": "Ghostly gloves",
+          "item_id": 6110
+        },
+        {
+          "name": "Ghostly boots",
+          "item_id": 6106
         },
         {
           "name": "Coins",
@@ -25602,8 +27325,8 @@
       ],
       "items": [
         {
-          "name": "A normal attack potion",
-          "unresolved": true,
+          "name": "Attack potion(2)",
+          "item_id": 123,
           "notes": [
             "2 doses"
           ]
@@ -25940,17 +27663,19 @@
           ]
         },
         {
-          "name": "An axe or 200 coins",
-          "unresolved": true,
+          "name": "Coins",
+          "item_id": 995,
+          "quantity": 200,
+          "optional": true,
           "notes": [
-            "part 2, to clear a required patch if it is occupied"
+            "part 2, alternative to an axe to clear an occupied patch"
           ]
         },
         {
-          "name": "Any sapling and a free Farming patch for it",
-          "unresolved": true,
+          "name": "Any tree sapling",
+          "optional": true,
           "notes": [
-            "part 2"
+            "part 2; plus a free Farming patch for it"
           ]
         },
         {
@@ -26075,7 +27800,8 @@
           ]
         },
         {
-          "name": "Seeds",
+          "name": "Any seeds (allotment or herb)",
+          "optional": true,
           "notes": [
             "such as allotment and herb seeds",
             "part 1"
@@ -26151,12 +27877,72 @@
           ]
         },
         {
-          "name": "Two logs corresponding to the type of metal bars you are using. bronze bar, iron bar, steel bar, mithril bar, adamantite bar, and runite bar require logs, Oak logs, Willow logs, Maple logs, Yew logs, or magic logs, respectively",
-          "unresolved": true
+          "name": "Logs matching your metal bars",
+          "quantity": 2,
+          "notes": [
+            "Bronze/iron/steel/mithril/adamant/runite bars require Logs, Oak, Willow, Maple, Yew, or Magic logs respectively"
+          ],
+          "group_name": "Logs",
+          "alternatives": [
+            {
+              "name": "Logs",
+              "item_id": 1511
+            },
+            {
+              "name": "Oak logs",
+              "item_id": 1521
+            },
+            {
+              "name": "Willow logs",
+              "item_id": 1519
+            },
+            {
+              "name": "Maple logs",
+              "item_id": 1517
+            },
+            {
+              "name": "Yew logs",
+              "item_id": 1515
+            },
+            {
+              "name": "Magic logs",
+              "item_id": 1513
+            }
+          ]
         },
         {
-          "name": "Two metal bars of a level you can smith",
-          "unresolved": true
+          "name": "Metal bars you can smith",
+          "quantity": 2,
+          "notes": [
+            "any two metal bars of a level you can smith"
+          ],
+          "group_name": "Metal bar",
+          "alternatives": [
+            {
+              "name": "Bronze bar",
+              "item_id": 2349
+            },
+            {
+              "name": "Iron bar",
+              "item_id": 2351
+            },
+            {
+              "name": "Steel bar",
+              "item_id": 2353
+            },
+            {
+              "name": "Mithril bar",
+              "item_id": 2359
+            },
+            {
+              "name": "Adamantite bar",
+              "item_id": 2361
+            },
+            {
+              "name": "Runite bar",
+              "item_id": 2363
+            }
+          ]
         }
       ]
     },
@@ -26257,11 +28043,61 @@
           ]
         },
         {
-          "name": "Gloves to pick the nettles",
+          "name": "Gloves",
           "obtainable": true,
-          "unresolved": true,
           "notes": [
-            "leather gloves are obtainable during the quest"
+            "to pick nettles; leather gloves are obtainable during the quest"
+          ],
+          "group_name": "Gloves",
+          "alternatives": [
+            {
+              "name": "Leather gloves",
+              "item_id": 1059
+            },
+            {
+              "name": "Ice gloves",
+              "item_id": 1580
+            },
+            {
+              "name": "Barrows gloves",
+              "item_id": 7462
+            },
+            {
+              "name": "Graceful gloves",
+              "item_id": 11858
+            },
+            {
+              "name": "Bronze gloves",
+              "item_id": 7454
+            },
+            {
+              "name": "Iron gloves",
+              "item_id": 7455
+            },
+            {
+              "name": "Steel gloves",
+              "item_id": 7456
+            },
+            {
+              "name": "Black gloves",
+              "item_id": 7457
+            },
+            {
+              "name": "Mithril gloves",
+              "item_id": 7458
+            },
+            {
+              "name": "Adamant gloves",
+              "item_id": 7459
+            },
+            {
+              "name": "Rune gloves",
+              "item_id": 7460
+            },
+            {
+              "name": "Dragon gloves",
+              "item_id": 7461
+            }
           ]
         },
         {
@@ -26370,8 +28206,12 @@
           ]
         },
         {
-          "name": "Some players may need a knife or slash weapon",
-          "unresolved": true
+          "name": "Knife",
+          "item_id": 946,
+          "optional": true,
+          "notes": [
+            "or a slash weapon to cut webs, depending on ghost locations"
+          ]
         }
       ]
     },
@@ -26517,7 +28357,7 @@
       "items": [
         {
           "name": "Combat gear to kill zogres",
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "an ogre composite bow with brutal arrows or runes for Crumble Undead casts is advised"
           ]
@@ -26540,7 +28380,7 @@
         },
         {
           "name": "Fishing explosives",
-          "unresolved": true
+          "item_id": 6664
         },
         {
           "name": "Ice cooler",
@@ -26706,21 +28546,8 @@
               ]
             },
             {
-              "name": "Fire of Eternal Light",
-              "requirements": [
-                {
-                  "skill": "Firemaking",
-                  "level": 66
-                }
-              ]
-            },
-            {
               "name": "Glowing fungus",
               "item_id": 4075
-            },
-            {
-              "name": "Clue compass",
-              "item_id": 30363
             }
           ]
         },
@@ -26884,19 +28711,159 @@
       ],
       "items": [
         {
-          "name": "A Light sources#Light sources",
-          "unresolved": true
-        },
-        {
-          "name": "An empty vial and a pestle and mortar if making the black dye during the quest",
-          "unresolved": true
+          "name": "Any light source",
+          "group_name": "Light sources",
+          "alternatives": [
+            {
+              "name": "Lit torch",
+              "item_id": 594,
+              "requirements": [
+                {
+                  "skill": "Firemaking",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Lit candle",
+              "item_id": 33,
+              "requirements": [
+                {
+                  "skill": "Firemaking",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Lit black candle",
+              "item_id": 32,
+              "requirements": [
+                {
+                  "skill": "Firemaking",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Candle lantern",
+              "item_id": 4529,
+              "requirements": [
+                {
+                  "skill": "Firemaking",
+                  "level": 4
+                }
+              ]
+            },
+            {
+              "name": "Oil lamp",
+              "item_id": 4522,
+              "requirements": [
+                {
+                  "skill": "Firemaking",
+                  "level": 12
+                }
+              ]
+            },
+            {
+              "name": "Oil lantern",
+              "item_id": 4537,
+              "requirements": [
+                {
+                  "skill": "Firemaking",
+                  "level": 26
+                }
+              ]
+            },
+            {
+              "name": "Bullseye lantern",
+              "item_id": 4548,
+              "requirements": [
+                {
+                  "skill": "Firemaking",
+                  "level": 49
+                }
+              ]
+            },
+            {
+              "name": "Sapphire lantern",
+              "item_id": 4700,
+              "requirements": [
+                {
+                  "skill": "Firemaking",
+                  "level": 49
+                }
+              ]
+            },
+            {
+              "name": "Emerald lantern",
+              "item_id": 20722,
+              "requirements": [
+                {
+                  "skill": "Firemaking",
+                  "level": 49
+                }
+              ]
+            },
+            {
+              "name": "Mining helmet",
+              "item_id": 5014,
+              "requirements": [
+                {
+                  "skill": "Firemaking",
+                  "level": 65
+                }
+              ]
+            },
+            {
+              "name": "Firemaking cape",
+              "item_id": 9804,
+              "requirements": [
+                {
+                  "skill": "Firemaking",
+                  "level": 99
+                }
+              ]
+            },
+            {
+              "name": "Max cape",
+              "item_id": 13280,
+              "requirements": [
+                {
+                  "skill": "Firemaking",
+                  "level": 99
+                }
+              ]
+            },
+            {
+              "name": "Bruma torch",
+              "item_id": 20720
+            },
+            {
+              "name": "Jar of Light",
+              "item_id": 34030
+            },
+            {
+              "name": "Abyssal lantern",
+              "item_id": 26822,
+              "requirements": [
+                {
+                  "skill": "Firemaking",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Glowing fungus",
+              "item_id": 4075
+            }
+          ]
         },
         {
           "name": "Black dye",
           "item_id": 4622,
           "obtainable": true,
           "notes": [
-            "black mushroom obtainable during quest"
+            "black mushroom obtainable during quest; bring a vial and pestle and mortar if making the dye during the quest"
           ]
         },
         {
@@ -27027,11 +28994,6 @@
             "Guinevere's Dyes",
             "Lletya Seamstress"
           ]
-        },
-        {
-          "name": "goblin mails are recommended",
-          "quantity": 6,
-          "unresolved": true
         }
       ]
     },
@@ -27130,7 +29092,7 @@
         },
         {
           "name": "Equipment for two different combat styles",
-          "unresolved": true
+          "optional": true
         },
         {
           "name": "Iron chainbody",
@@ -27203,12 +29165,50 @@
           ]
         },
         {
-          "name": "One of each of the following runes: air rune, water rune, earth rune, fire rune, mind rune, law rune, death rune",
-          "unresolved": true
+          "name": "Air rune",
+          "item_id": 556,
+          "quantity": 9,
+          "notes": [
+            "1 for shrine puzzle and 8 for four Astral Contact casts"
+          ]
         },
         {
-          "name": "Papyrus and charcoal",
-          "unresolved": true
+          "name": "Water rune",
+          "item_id": 555,
+          "quantity": 1
+        },
+        {
+          "name": "Earth rune",
+          "item_id": 557,
+          "quantity": 1
+        },
+        {
+          "name": "Fire rune",
+          "item_id": 554,
+          "quantity": 1
+        },
+        {
+          "name": "Mind rune",
+          "item_id": 558,
+          "quantity": 1
+        },
+        {
+          "name": "Law rune",
+          "item_id": 563,
+          "quantity": 1
+        },
+        {
+          "name": "Death rune",
+          "item_id": 560,
+          "quantity": 1
+        },
+        {
+          "name": "Papyrus",
+          "item_id": 970
+        },
+        {
+          "name": "Charcoal",
+          "item_id": 973
         },
         {
           "name": "Pink dye",
@@ -27225,7 +29225,24 @@
         },
         {
           "name": "Restore potion",
-          "unresolved": true
+          "notes": [
+            "a Restore potion(4) can also be found during the quest"
+          ],
+          "group_name": "Restore potion",
+          "alternatives": [
+            {
+              "name": "Restore potion(4)",
+              "item_id": 2430
+            },
+            {
+              "name": "Restore potion(3)",
+              "item_id": 127
+            },
+            {
+              "name": "Super restore(4)",
+              "item_id": 3024
+            }
+          ]
         },
         {
           "name": "Ring of Charos",
@@ -27238,24 +29255,26 @@
           ]
         },
         {
-          "name": "Runes for any charge orb spell",
-          "unresolved": true,
+          "name": "Cosmic rune",
+          "item_id": 564,
+          "quantity": 7,
           "notes": [
-            "30 runes of a chosen element and 3 cosmic runes"
+            "3 for a Charge Orb spell (plus 30 elemental runes) and 4 for four Astral Contact casts"
           ]
         },
         {
-          "name": "Runes for the following spells: multiple casts of all four elemental spells, Snare/Entangle, Weaken/Enfeeble, Telekinetic Grab, and Low Level Alchemy/High Level Alchemy",
-          "unresolved": true,
+          "name": "Astral rune",
+          "item_id": 9075,
+          "quantity": 4,
+          "notes": [
+            "for four Astral Contact casts"
+          ]
+        },
+        {
+          "name": "Runes for elemental, Snare, Weaken, Telegrab, and Alchemy spells",
+          "optional": true,
           "notes": [
             "Air, Water, Earth, Fire, Body/Soul, Nature, Law, and the highest of Mind/Chaos/Death/Blood/Wrath that you can use to cast all four elemental spells"
-          ]
-        },
-        {
-          "name": "Runes to cast the Astral Contact spell four times",
-          "unresolved": true,
-          "notes": [
-            "8 air runes, 4 astral rune, 4 cosmic rune"
           ]
         },
         {
@@ -27317,11 +29336,37 @@
           ]
         },
         {
-          "name": "log of any type except redwood (you can obtain one using a bronze axe next to the Hunting Expert, but you must not already have an axe in your inventory",
+          "name": "Logs (any type except redwood)",
           "quantity": 1,
-          "unresolved": true,
           "notes": [
-            "a Zombie axe counts, even though it can not be used to cut down trees"
+            "you can obtain one using a bronze axe next to the Hunting Expert if you have no axe in inventory; a Zombie axe counts"
+          ],
+          "group_name": "Logs",
+          "alternatives": [
+            {
+              "name": "Logs",
+              "item_id": 1511
+            },
+            {
+              "name": "Oak logs",
+              "item_id": 1521
+            },
+            {
+              "name": "Willow logs",
+              "item_id": 1519
+            },
+            {
+              "name": "Maple logs",
+              "item_id": 1517
+            },
+            {
+              "name": "Yew logs",
+              "item_id": 1515
+            },
+            {
+              "name": "Magic logs",
+              "item_id": 1513
+            }
           ]
         }
       ]
@@ -27369,12 +29414,18 @@
       ],
       "items": [
         {
-          "name": "Any tier of brutal arrows with a comp ogre bow, which deals full damage",
-          "unresolved": true
+          "name": "Brutal arrows with a comp ogre bow",
+          "optional": true,
+          "notes": [
+            "deals full damage to zogres (or use Crumble Undead for half damage)"
+          ]
         },
         {
-          "name": "Crumble Undead, which deals half damage",
-          "unresolved": true
+          "name": "Crumble Undead spell runes",
+          "optional": true,
+          "notes": [
+            "deals half damage to zogres"
+          ]
         },
         {
           "name": "Knife",
@@ -27409,11 +29460,6 @@
           "notes": [
             "obtainable during quest"
           ]
-        },
-        {
-          "name": "free inventory spaces are needed to receive items near the start of the quest",
-          "quantity": 5,
-          "unresolved": true
         }
       ]
     },
@@ -27674,21 +29720,8 @@
               ]
             },
             {
-              "name": "Fire of Eternal Light",
-              "requirements": [
-                {
-                  "skill": "Firemaking",
-                  "level": 66
-                }
-              ]
-            },
-            {
               "name": "Glowing fungus",
               "item_id": 4075
-            },
-            {
-              "name": "Clue compass",
-              "item_id": 30363
             }
           ]
         },
@@ -27900,7 +29933,7 @@
         },
         {
           "name": "A slash weapon",
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "to slash webs if you choose the tanking route - Wilderness sword of any tier recommended for this due to 100% web slash ability"
           ]
@@ -28065,8 +30098,12 @@
           ]
         },
         {
-          "name": "The Translation book from The Grand Tree. If you have lost it a replacement can be obtained from King Narnode during the quest",
-          "unresolved": true
+          "name": "Translation book",
+          "item_id": 784,
+          "obtainable": true,
+          "notes": [
+            "from The Grand Tree; replacement obtainable from King Narnode during the quest"
+          ]
         }
       ]
     },
@@ -28179,14 +30216,14 @@
       ],
       "items": [
         {
-          "name": "Run",
-          "item_id": 10947
+          "name": "Combat runes and staff (for Kolodion)",
+          "optional": true
         },
         {
-          "name": "Something to cut webs",
-          "unresolved": true,
+          "name": "Knife",
+          "item_id": 946,
           "notes": [
-            "knife, slash weapon, or any Wilderness sword"
+            "or a slash weapon or any Wilderness sword to cut webs"
           ]
         }
       ]
@@ -29100,8 +31137,8 @@
           "item_id": 4677
         },
         {
-          "name": "Cut dragonstone",
-          "unresolved": true
+          "name": "Dragonstone",
+          "item_id": 1615
         },
         {
           "name": "Ghostspeak amulet",
@@ -29230,8 +31267,28 @@
           ]
         },
         {
-          "name": "Runes for 3 Fire Wave spells or 3 Fire Surge spells",
-          "unresolved": true
+          "name": "Air rune",
+          "item_id": 556,
+          "quantity": 15,
+          "notes": [
+            "for 3 Fire Wave spells (or bring runes for 3 Fire Surge spells)"
+          ]
+        },
+        {
+          "name": "Fire rune",
+          "item_id": 554,
+          "quantity": 21,
+          "notes": [
+            "for 3 Fire Wave spells (or bring runes for 3 Fire Surge spells)"
+          ]
+        },
+        {
+          "name": "Blood rune",
+          "item_id": 565,
+          "quantity": 3,
+          "notes": [
+            "for 3 Fire Wave spells (or bring runes for 3 Fire Surge spells)"
+          ]
         },
         {
           "name": "Saw",
@@ -29325,11 +31382,45 @@
           ]
         },
         {
-          "name": "nails of any kind",
+          "name": "Nails",
           "quantity": 12,
-          "unresolved": true,
           "notes": [
             "Note: Bringing more is recommended; nails may bend!"
+          ],
+          "group_name": "Nails",
+          "alternatives": [
+            {
+              "name": "Bronze nails",
+              "item_id": 4819
+            },
+            {
+              "name": "Iron nails",
+              "item_id": 4820
+            },
+            {
+              "name": "Steel nails",
+              "item_id": 1539
+            },
+            {
+              "name": "Black nails",
+              "item_id": 4821
+            },
+            {
+              "name": "Mithril nails",
+              "item_id": 4822
+            },
+            {
+              "name": "Adamantite nails",
+              "item_id": 4823
+            },
+            {
+              "name": "Rune nails",
+              "item_id": 4824
+            },
+            {
+              "name": "Dragon nails",
+              "item_id": 31406
+            }
           ]
         }
       ]
@@ -29601,10 +31692,6 @@
           "notes": [
             "can be bought or stolen from the Ardougne market, bought from the Culinaromancer's Chest or bought in the Tree Gnome Stronghold"
           ]
-        },
-        {
-          "name": "Use a knife on an orange",
-          "unresolved": true
         }
       ]
     },
@@ -29661,10 +31748,6 @@
           ]
         },
         {
-          "name": "Bring additional coins if buying the other ingredients or bringing additional ales",
-          "unresolved": true
-        },
-        {
           "name": "Bucket of milk",
           "item_id": 1927,
           "sources": [
@@ -29718,10 +31801,60 @@
           ]
         },
         {
-          "name": "Gloves, If not using gloves make sure to bring Telekinetic Grab spell runes",
-          "unresolved": true,
+          "name": "Gloves",
           "notes": [
-            "Ice gloves are the best, but other gloves will work fine too"
+            "Ice gloves are the best, other gloves work too; or bring Telekinetic Grab spell runes"
+          ],
+          "group_name": "Gloves",
+          "alternatives": [
+            {
+              "name": "Ice gloves",
+              "item_id": 1580
+            },
+            {
+              "name": "Leather gloves",
+              "item_id": 1059
+            },
+            {
+              "name": "Barrows gloves",
+              "item_id": 7462
+            },
+            {
+              "name": "Graceful gloves",
+              "item_id": 11858
+            },
+            {
+              "name": "Bronze gloves",
+              "item_id": 7454
+            },
+            {
+              "name": "Iron gloves",
+              "item_id": 7455
+            },
+            {
+              "name": "Steel gloves",
+              "item_id": 7456
+            },
+            {
+              "name": "Black gloves",
+              "item_id": 7457
+            },
+            {
+              "name": "Mithril gloves",
+              "item_id": 7458
+            },
+            {
+              "name": "Adamant gloves",
+              "item_id": 7459
+            },
+            {
+              "name": "Rune gloves",
+              "item_id": 7460
+            },
+            {
+              "name": "Dragon gloves",
+              "item_id": 7461
+            }
           ]
         },
         {
@@ -29747,10 +31880,6 @@
           "notes": [
             "can be bought from the Culinaromancer's chest"
           ]
-        },
-        {
-          "name": "Recommended to bring at least 2 additional ales in case Rohak sobers up",
-          "unresolved": true
         }
       ]
     },
@@ -29775,7 +31904,7 @@
       "items": [
         {
           "name": "Any cat except an overgrown cat",
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "note that each cat has a different effective rat catch rate -- kittens or lazy cats are not recommended"
           ]
@@ -30096,15 +32225,10 @@
           ]
         },
         {
-          "name": "Minigame Teleport to Guardians of the Rift",
-          "unresolved": true
-        },
-        {
-          "name": "Necklace of passage or access to fairy rings and a Lunar staff/Dramen staff",
-          "unresolved": true,
+          "name": "Necklace of passage or fairy ring access (DIS)",
+          "optional": true,
           "notes": [
-            "DIS",
-            "for quick transportation to Wizards' Tower"
+            "for quick transportation to Wizards' Tower (or Minigame Teleport to Guardians of the Rift)"
           ]
         },
         {
@@ -30510,18 +32634,22 @@
           ]
         },
         {
-          "name": "Dramen branch to make cinnamon",
-          "unresolved": true
+          "name": "Dramen branch",
+          "item_id": 771,
+          "notes": [
+            "to make cinnamon"
+          ]
         },
         {
           "name": "Dramen staff",
           "item_id": 772
         },
         {
-          "name": "Ice gloves (only required if wanting to take no damage from the flambé. Anti-dragon shield will mitigate most of the damage",
-          "unresolved": true,
+          "name": "Ice gloves",
+          "item_id": 1580,
+          "optional": true,
           "notes": [
-            "\u003c10"
+            "only required if wanting to take no damage from the flambé; Anti-dragon shield mitigates most damage (<10)"
           ]
         },
         {
@@ -30676,8 +32804,22 @@
           ]
         },
         {
-          "name": "Gorilla greegree, Ninja monkey greegree and Zombie monkey greegree",
-          "unresolved": true,
+          "name": "Gorilla greegree",
+          "item_id": 4026,
+          "notes": [
+            "or 3,000 coins to purchase three monkey talismans"
+          ]
+        },
+        {
+          "name": "Ninja monkey greegree",
+          "item_id": 4024,
+          "notes": [
+            "or 3,000 coins to purchase three monkey talismans"
+          ]
+        },
+        {
+          "name": "Zombie monkey greegree",
+          "item_id": 4029,
           "notes": [
             "or 3,000 coins to purchase three monkey talismans"
           ]
@@ -31211,10 +33353,10 @@
           ]
         },
         {
-          "name": "Ogre arrows Chisel, knife, wolf bones, and feathers if you are making your own ogre arrows",
-          "unresolved": true,
+          "name": "Ogre arrow",
+          "item_id": 2866,
           "notes": [
-            "Brutal arrows also work if using a comp ogre bow"
+            "Brutal arrows also work if using a comp ogre bow; or bring chisel, knife, wolf bones, and feathers to make your own"
           ]
         },
         {
@@ -31499,19 +33641,27 @@
       ],
       "items": [
         {
-          "name": "God staves",
-          "unresolved": true
+          "name": "Saradomin staff",
+          "item_id": 2415
         },
         {
-          "name": "Item to cut webs",
-          "unresolved": true,
+          "name": "Guthix staff",
+          "item_id": 2416
+        },
+        {
+          "name": "Zamorak staff",
+          "item_id": 2417
+        },
+        {
+          "name": "Knife",
+          "item_id": 946,
           "notes": [
-            "knife, slash weapon or any Wilderness sword"
+            "or slash weapon or any Wilderness sword to cut webs"
           ]
         },
         {
           "name": "Runes to cast god spells",
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "air, fire, and blood"
           ]
@@ -31626,8 +33776,12 @@
       ],
       "items": [
         {
-          "name": "An enchant emerald or jade tablet",
-          "unresolved": true
+          "name": "Enchant emerald or jade",
+          "item_id": 8017,
+          "optional": true,
+          "notes": [
+            "alternative to casting Lvl-2 Enchant with 3 air runes and 1 cosmic rune"
+          ]
         },
         {
           "name": "Chisel",
@@ -31760,9 +33914,51 @@
         {
           "name": "Rod of Ivandis",
           "obtainable": true,
-          "unresolved": true,
           "notes": [
             "obtainable during the quest"
+          ],
+          "group_name": "Rod of Ivandis",
+          "alternatives": [
+            {
+              "name": "Rod of Ivandis (1)",
+              "item_id": 7648
+            },
+            {
+              "name": "Rod of Ivandis (2)",
+              "item_id": 7647
+            },
+            {
+              "name": "Rod of Ivandis (3)",
+              "item_id": 7646
+            },
+            {
+              "name": "Rod of Ivandis (4)",
+              "item_id": 7645
+            },
+            {
+              "name": "Rod of Ivandis (5)",
+              "item_id": 7644
+            },
+            {
+              "name": "Rod of Ivandis (6)",
+              "item_id": 7643
+            },
+            {
+              "name": "Rod of Ivandis (7)",
+              "item_id": 7642
+            },
+            {
+              "name": "Rod of Ivandis (8)",
+              "item_id": 7641
+            },
+            {
+              "name": "Rod of Ivandis (9)",
+              "item_id": 7640
+            },
+            {
+              "name": "Rod of Ivandis (10)",
+              "item_id": 7639
+            }
           ]
         },
         {
@@ -31801,12 +33997,23 @@
         },
         {
           "name": "Weapons and armour",
-          "unresolved": true
+          "optional": true
         },
         {
-          "name": "air runes, 1 cosmic rune, and having your magic set to the standard spells",
+          "name": "Air rune",
+          "item_id": 556,
           "quantity": 3,
-          "unresolved": true
+          "notes": [
+            "for Lvl-2 Enchant on standard spellbook (or use an Enchant emerald or jade tablet)"
+          ]
+        },
+        {
+          "name": "Cosmic rune",
+          "item_id": 564,
+          "quantity": 1,
+          "notes": [
+            "for Lvl-2 Enchant on standard spellbook"
+          ]
         }
       ]
     },
@@ -31833,7 +34040,7 @@
       "items": [
         {
           "name": "A melee weapon of any kind",
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "pickaxe will work"
           ]
@@ -32041,8 +34248,11 @@
           ]
         },
         {
-          "name": "A ranged weapon with ammunition. Darts and throwing knives also work",
-          "unresolved": true
+          "name": "A ranged weapon with ammunition",
+          "optional": true,
+          "notes": [
+            "darts and throwing knives also work"
+          ]
         },
         {
           "name": "Rope",
@@ -32072,7 +34282,7 @@
         },
         {
           "name": "Runes for 2-3 casts of any magic combat spell",
-          "unresolved": true
+          "optional": true
         }
       ]
     },
@@ -32185,7 +34395,7 @@
         },
         {
           "name": "Combat equipment",
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "preferably Melee or Ranged"
           ]
@@ -32501,20 +34711,40 @@
       ],
       "items": [
         {
-          "name": "Certain armour and weapons for each boss",
-          "unresolved": true
+          "name": "Armour and weapons for each boss",
+          "optional": true
         },
         {
           "name": "Good healing food, such as sharks",
-          "unresolved": true
+          "optional": true
         },
         {
-          "name": "Ice gloves for defeating Flambeed",
-          "unresolved": true
+          "name": "Ice gloves",
+          "item_id": 1580,
+          "notes": [
+            "for defeating Flambeed"
+          ]
         },
         {
-          "name": "Menaphite remedy or restore potions since Karamel will lower your stats",
-          "unresolved": true
+          "name": "Stat restore potion",
+          "notes": [
+            "Menaphite remedy or restore potions since Karamel will lower your stats"
+          ],
+          "group_name": "Stat restore",
+          "alternatives": [
+            {
+              "name": "Restore potion(4)",
+              "item_id": 2430
+            },
+            {
+              "name": "Super restore(4)",
+              "item_id": 3024
+            },
+            {
+              "name": "Menaphite remedy(4)",
+              "item_id": 27202
+            }
+          ]
         }
       ]
     },
@@ -33038,15 +35268,47 @@
           ]
         },
         {
-          "name": "Limestone brick x 8",
-          "unresolved": true
+          "name": "Limestone brick",
+          "item_id": 3420,
+          "quantity": 8
         },
         {
-          "name": "Mourner gear including gas mask",
-          "unresolved": true,
+          "name": "Gas mask",
+          "item_id": 1506,
+          "sources": [
+            "Drop: Mourner#Level 11 (Always)",
+            "Drop: Mourner#Level 108 (Always)"
+          ],
+          "drop_source_names": [
+            "Mourner#Level 11",
+            "Mourner#Level 108"
+          ]
+        },
+        {
+          "name": "Mourner top",
+          "item_id": 6065,
           "notes": [
             "plague jacket and trousers do not work"
           ]
+        },
+        {
+          "name": "Mourner trousers",
+          "item_id": 6067,
+          "notes": [
+            "plague jacket and trousers do not work"
+          ]
+        },
+        {
+          "name": "Mourner gloves",
+          "item_id": 6068
+        },
+        {
+          "name": "Mourner boots",
+          "item_id": 6069
+        },
+        {
+          "name": "Mourner cloak",
+          "item_id": 6070
         },
         {
           "name": "Nature rune",
@@ -33727,11 +35989,25 @@
         },
         {
           "name": "Combat equipment",
-          "unresolved": true
+          "optional": true
         },
         {
-          "name": "Fishing rod, fly fishing rod, or barbarian fishing rod",
-          "unresolved": true
+          "name": "Fishing rod",
+          "group_name": "Fishing rod",
+          "alternatives": [
+            {
+              "name": "Fishing rod",
+              "item_id": 307
+            },
+            {
+              "name": "Fly fishing rod",
+              "item_id": 309
+            },
+            {
+              "name": "Barbarian rod",
+              "item_id": 11323
+            }
+          ]
         },
         {
           "name": "Fremennik shield",
@@ -33749,7 +36025,8 @@
             "Dagannoth Rex"
           ],
           "notes": [
-            "this is not the tradeable Neitiznot shield"
+            "this is not the tradeable Neitiznot shield",
+            "get it from Bardur AFTER being exiled, for either 150,000 coins or for free using a Ring of Charos (a)"
           ]
         },
         {
@@ -33857,7 +36134,7 @@
         },
         {
           "name": "Recommended: Rune thrownaxes or 85 Agility to get to Bardur in the Waterbirth Island Dungeon",
-          "unresolved": true
+          "optional": true
         },
         {
           "name": "Seal of passage",
@@ -33868,17 +36145,210 @@
           ]
         },
         {
-          "name": "a pickaxe to obtain 3 Lunar ore to turn into Lunar bar",
-          "unresolved": true,
+          "name": "Pickaxe",
+          "optional": true,
           "notes": [
+            "to obtain 3 Lunar ore to turn into Lunar bar",
             "requires 60 Mining [boostable]"
-          ]
-        },
-        {
-          "name": "get it from Bardur AFTER being exiled, for either 150,000 or for free using a Ring of Charos",
-          "unresolved": true,
-          "notes": [
-            "a"
+          ],
+          "group_name": "Pickaxe",
+          "alternatives": [
+            {
+              "name": "Bronze pickaxe",
+              "item_id": 1265,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 1
+                },
+                {
+                  "skill": "Mining",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Iron pickaxe",
+              "item_id": 1267,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 1
+                },
+                {
+                  "skill": "Mining",
+                  "level": 1
+                }
+              ]
+            },
+            {
+              "name": "Steel pickaxe",
+              "item_id": 1269,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 5
+                },
+                {
+                  "skill": "Mining",
+                  "level": 6
+                }
+              ]
+            },
+            {
+              "name": "Black pickaxe",
+              "item_id": 12297,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 10
+                },
+                {
+                  "skill": "Mining",
+                  "level": 11
+                }
+              ]
+            },
+            {
+              "name": "Mithril pickaxe",
+              "item_id": 1273,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 20
+                },
+                {
+                  "skill": "Mining",
+                  "level": 21
+                }
+              ]
+            },
+            {
+              "name": "Adamant pickaxe",
+              "item_id": 1271,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 30
+                },
+                {
+                  "skill": "Mining",
+                  "level": 31
+                }
+              ]
+            },
+            {
+              "name": "Rune pickaxe",
+              "item_id": 1275,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 40
+                },
+                {
+                  "skill": "Mining",
+                  "level": 41
+                }
+              ]
+            },
+            {
+              "name": "Dragon pickaxe",
+              "item_id": 11920,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 60
+                },
+                {
+                  "skill": "Mining",
+                  "level": 61
+                }
+              ]
+            },
+            {
+              "name": "Crystal pickaxe",
+              "item_id": 23680,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 70
+                },
+                {
+                  "skill": "Mining",
+                  "level": 71
+                }
+              ]
+            },
+            {
+              "name": "Gilded pickaxe",
+              "item_id": 23276,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 40
+                },
+                {
+                  "skill": "Mining",
+                  "level": 41
+                }
+              ]
+            },
+            {
+              "name": "3rd Age pickaxe",
+              "item_id": 20014,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 65
+                },
+                {
+                  "skill": "Mining",
+                  "level": 61
+                }
+              ]
+            },
+            {
+              "name": "Dragon pickaxe (or)",
+              "item_id": 23677,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 60
+                },
+                {
+                  "skill": "Mining",
+                  "level": 61
+                }
+              ]
+            },
+            {
+              "name": "Infernal pickaxe",
+              "item_id": 13243,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 60
+                },
+                {
+                  "skill": "Mining",
+                  "level": 61
+                }
+              ]
+            },
+            {
+              "name": "Infernal pickaxe (or)",
+              "item_id": 25063,
+              "requirements": [
+                {
+                  "skill": "Attack",
+                  "level": 60
+                },
+                {
+                  "skill": "Mining",
+                  "level": 61
+                }
+              ]
+            }
           ]
         }
       ]
@@ -34318,17 +36788,46 @@
       "start_y": 9926,
       "items": [
         {
-          "name": "A slash weapon or knife to cut through webs",
-          "unresolved": true
+          "name": "Knife",
+          "item_id": 946,
+          "sources": [
+            "Shop: Martin Thwait's Lost and Found. (6 Coins)",
+            "Shop: Neitiznot supplies. (6 Coins)"
+          ],
+          "shop_names": [
+            "Martin Thwait's Lost and Found.",
+            "Neitiznot supplies.",
+            "The Lighthouse Store",
+            "Ali's Discount Wares.",
+            "Bandit Bargains",
+            "Elder Raley's Herblore Stall",
+            "Fortis Spice Stall",
+            "Funch's Fine Groceries",
+            "Grand Tree Groceries",
+            "Port Roberts Spice Stall",
+            "~ Uglug's stuffsies ~",
+            "Logava Gricoller's Cooking Supplies",
+            "Ardougne Spice Stall.",
+            "Arnold's Eclectic Supplies.",
+            "Prifddinas Spice Stall",
+            "Auburnvale General Store"
+          ],
+          "drop_source_names": [
+            "Baby impling",
+            "Ogre Coffin"
+          ],
+          "notes": [
+            "or a slash weapon to cut through webs"
+          ]
         },
         {
           "name": "Combat equipment",
-          "unresolved": true
+          "optional": true
         },
         {
-          "name": "pieces of food",
+          "name": "Food (5 pieces: meat, fish, or vegetables)",
           "quantity": 5,
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "must be meat, fish or vegetables"
           ]
@@ -34804,18 +37303,86 @@
           ]
         },
         {
-          "name": "Runes for Lvl-3 Enchant or an enchant ruby or topaz tablet",
-          "unresolved": true,
+          "name": "Cosmic rune",
+          "item_id": 564,
+          "quantity": 1,
+          "sources": [
+            "Shop: Amlodd's Magical Supplies (50 Coins)",
+            "Shop: Tal Teklan Rune Shop (50 Coins)"
+          ],
+          "shop_names": [
+            "Amlodd's Magical Supplies",
+            "Tal Teklan Rune Shop",
+            "Lundail's Arena-side Rune Shop.",
+            "Ali's Discount Wares.",
+            "Durrik's Goods"
+          ],
+          "drop_source_names": [
+            "Shadow warrior",
+            "Chest (Dorgesh-Kaan Average)#Oldak's chests"
+          ],
           "notes": [
-            "1 cosmic rune, 5 fire runes"
+            "for Lvl-3 Enchant (or an Enchant ruby or topaz tablet)"
           ]
         },
         {
-          "name": "Vyrewatch outfit or 1,950 coins to purchase it from Trader Sven's Black-market Goods",
-          "obtainable": true,
-          "unresolved": true,
+          "name": "Fire rune",
+          "item_id": 554,
+          "quantity": 5,
+          "sources": [
+            "Shop: Amlodd's Magical Supplies (4 Coins)",
+            "Shop: Aubury's Rune Shop. (4 Coins)"
+          ],
+          "shop_names": [
+            "Amlodd's Magical Supplies",
+            "Aubury's Rune Shop.",
+            "Baba Yaga's Magic Shop.",
+            "Betty's Magic Emporium",
+            "Magic Guild Store (Runes and Staves)",
+            "Tal Teklan Rune Shop",
+            "The Runic Emporium",
+            "Thyria's Wares",
+            "Void Knight Magic Store",
+            "Battle Runes",
+            "Tutab's Magical Market",
+            "Lundail's Arena-side Rune Shop.",
+            "TzHaar-Mej-Roh's Rune Store",
+            "Regath's Wares",
+            "Battle Runes",
+            "Ali's Discount Wares."
+          ],
+          "drop_source_names": [
+            "Lava dragon",
+            "Chest (Dorgesh-Kaan Average)#Oldak's chests"
+          ],
           "notes": [
-            "top, legs, and shoes",
+            "for Lvl-3 Enchant (or an Enchant ruby or topaz tablet)"
+          ]
+        },
+        {
+          "name": "Vyrewatch top",
+          "item_id": 9634,
+          "obtainable": true,
+          "notes": [
+            "or 1,950 coins to purchase the full outfit from Trader Sven's Black-market Goods",
+            "can be obtained during quest"
+          ]
+        },
+        {
+          "name": "Vyrewatch legs",
+          "item_id": 9636,
+          "obtainable": true,
+          "notes": [
+            "or 1,950 coins to purchase the full outfit from Trader Sven's Black-market Goods",
+            "can be obtained during quest"
+          ]
+        },
+        {
+          "name": "Vyrewatch shoes",
+          "item_id": 9638,
+          "obtainable": true,
+          "notes": [
+            "or 1,950 coins to purchase the full outfit from Trader Sven's Black-market Goods",
             "can be obtained during quest"
           ]
         }
@@ -34867,10 +37434,20 @@
       ],
       "items": [
         {
-          "name": "A defence potion",
-          "unresolved": true,
+          "name": "Defence potion",
           "notes": [
             "3 or 4 doses"
+          ],
+          "group_name": "Defence potion",
+          "alternatives": [
+            {
+              "name": "Defence potion(3)",
+              "item_id": 133
+            },
+            {
+              "name": "Defence potion(4)",
+              "item_id": 2432
+            }
           ]
         },
         {
@@ -35221,8 +37798,8 @@
           ]
         },
         {
-          "name": "Normal spellbook, and runes to cast a Fire spells",
-          "unresolved": true,
+          "name": "Runes for a Fire spell (Fire Bolt or better, standard spellbook)",
+          "optional": true,
           "notes": [
             "fire bolt or better"
           ]
@@ -35487,10 +38064,6 @@
       ],
       "items": [
         {
-          "name": "Clay rocks are found in the Kebos Lowlands mine passed during the quest",
-          "unresolved": true
-        },
-        {
           "name": "Fur",
           "item_id": 6814,
           "sources": [
@@ -35505,10 +38078,6 @@
           "notes": [
             "a Grizzly bear and bear cub spawn west of the farm and two black bears spawn east of the farm"
           ]
-        },
-        {
-          "name": "Gordon's house has a water source and a bucket spawn",
-          "unresolved": true
         },
         {
           "name": "Hammer",
@@ -35688,28 +38257,87 @@
           "drop_source_names": [
             "Frost Nagua",
             "Baby impling"
+          ],
+          "notes": [
+            "Clay rocks are found in the Kebos Lowlands mine (with a Bronze pickaxe spawn) and Gordon's house has a water source and bucket spawn"
           ]
         },
         {
-          "name": "There is a Bronze pickaxe spawn at the mine, stuck in some Rocks",
-          "unresolved": true,
+          "name": "Thread",
+          "item_id": 1734,
+          "obtainable": true,
+          "sources": [
+            "Shop: Moon Clan Fine Clothes. (1 Coins)",
+            "Shop: Carefree Crafting Stall (1 Coins)"
+          ],
+          "shop_names": [
+            "Moon Clan Fine Clothes.",
+            "Carefree Crafting Stall",
+            "Dommik's Crafting Store.",
+            "Fancy Clothes Store",
+            "Fortis Silk Stall",
+            "Hamab's Crafting Emporium",
+            "Jamila's Craft Stall.",
+            "Pellem's Fur Store",
+            "Port Roberts Silk Stall",
+            "Prifddinas' Seamstress",
+            "Rommik's Crafty Supplies.",
+            "Artima's Crafting Supplies",
+            "Darkmeyer Seamstress",
+            "Elder Coco's Crafting Stall",
+            "Raetul and Co's Cloth Store.",
+            "Little Shop of Horace"
+          ],
+          "drop_source_names": [
+            "Baby impling",
+            "H.A.M. Guard"
+          ],
           "notes": [
-            "Getting Ahead"
-          ]
-        },
-        {
-          "name": "Thread unless you're using the Costume needle",
-          "unresolved": true,
-          "notes": [
+            "not required if using Costume needle",
             "obtainable upstairs in the house"
           ]
         },
         {
-          "name": "nails of any kind",
+          "name": "Nails",
           "quantity": 6,
-          "unresolved": true,
+          "obtainable": true,
           "notes": [
             "iron nails can be found in the workbench north of the house, and more than 6 is recommended in case you bend a few"
+          ],
+          "group_name": "Nails",
+          "alternatives": [
+            {
+              "name": "Bronze nails",
+              "item_id": 4819
+            },
+            {
+              "name": "Iron nails",
+              "item_id": 4820
+            },
+            {
+              "name": "Steel nails",
+              "item_id": 1539
+            },
+            {
+              "name": "Black nails",
+              "item_id": 4821
+            },
+            {
+              "name": "Mithril nails",
+              "item_id": 4822
+            },
+            {
+              "name": "Adamantite nails",
+              "item_id": 4823
+            },
+            {
+              "name": "Rune nails",
+              "item_id": 4824
+            },
+            {
+              "name": "Dragon nails",
+              "item_id": 31406
+            }
           ]
         }
       ]
@@ -36258,11 +38886,33 @@
       ],
       "items": [
         {
-          "name": "Any cooked or raw meat",
+          "name": "Meat",
           "obtainable": true,
-          "unresolved": true,
           "notes": [
             "purchasable from shop during quest. The following meats will NOT work: fish, raw bird meat, raw yak meat, raw pyre fox, raw chompy, and raw t-bone steak"
+          ],
+          "group_name": "Meat",
+          "alternatives": [
+            {
+              "name": "Cooked meat",
+              "item_id": 2142
+            },
+            {
+              "name": "Raw beef",
+              "item_id": 2132
+            },
+            {
+              "name": "Raw chicken",
+              "item_id": 2138
+            },
+            {
+              "name": "Raw bear meat",
+              "item_id": 2136
+            },
+            {
+              "name": "Raw rat meat",
+              "item_id": 2134
+            }
           ]
         },
         {
@@ -36450,9 +39100,34 @@
           ]
         },
         {
-          "name": "ropes to reach Saradomin's Encampment; one-time only",
+          "name": "Rope",
+          "item_id": 954,
           "quantity": 2,
-          "unresolved": true
+          "sources": [
+            "Shop: Ned's Handmade Rope (100% Wool) (16 Coins)",
+            "Shop: Martin Thwait's Lost and Found. (18 Coins)"
+          ],
+          "shop_names": [
+            "Ned's Handmade Rope (100% Wool)",
+            "Martin Thwait's Lost and Found.",
+            "Ned's Handmade Rope (100% Wool)",
+            "Ifaba's General Store",
+            "The Lighthouse Store",
+            "West Ardougne General Store",
+            "Little Shop of Horace",
+            "Aemad's Adventuring Supplies.",
+            "Auburnvale General Store",
+            "Cam Torum General Store",
+            "Fortis General Store",
+            "Gunslik's Assorted Items",
+            "Jiminua's Jungle Store.",
+            "Kastori General Store",
+            "Obli's General Store.",
+            "Outer Fortis General Store"
+          ],
+          "notes": [
+            "to reach Saradomin's Encampment; one-time only"
+          ]
         }
       ]
     },
@@ -36488,7 +39163,7 @@
         },
         {
           "name": "Food and potions to defeat 5 enemies without armour, weapons, or magic",
-          "unresolved": true
+          "optional": true
         },
         {
           "name": "Ghostspeak amulet",
@@ -36496,7 +39171,25 @@
         },
         {
           "name": "Goblin potion",
-          "unresolved": true
+          "group_name": "Goblin potion",
+          "alternatives": [
+            {
+              "name": "Goblin potion(1)",
+              "item_id": 26587
+            },
+            {
+              "name": "Goblin potion(2)",
+              "item_id": 26585
+            },
+            {
+              "name": "Goblin potion(3)",
+              "item_id": 26583
+            },
+            {
+              "name": "Goblin potion(4)",
+              "item_id": 26581
+            }
+          ]
         },
         {
           "name": "Ring of visibility",
@@ -36843,15 +39536,27 @@
       ],
       "items": [
         {
-          "name": "Any Crossbow_",
-          "unresolved": true,
+          "name": "Crossbow",
+          "item_id": 837,
+          "sources": [
+            "Shop: Daryl's Ranging Surplus (70 Coins)",
+            "Shop: Gulluck and Sons (70 Coins)"
+          ],
+          "shop_names": [
+            "Daryl's Ranging Surplus",
+            "Gulluck and Sons",
+            "Hickton's Archery Emporium.",
+            "Lowe's Archery Emporium",
+            "Lletya Archery Shop",
+            "Armoury"
+          ],
           "notes": [
-            "weapon"
+            "any crossbow"
           ]
         },
         {
           "name": "Combat equipment and some food",
-          "unresolved": true
+          "optional": true
         },
         {
           "name": "Key",
@@ -37179,10 +39884,6 @@
             "Brutus",
             "Thermonuclear smoke devil"
           ]
-        },
-        {
-          "name": "Be on the Ancient Magicks spellbook",
-          "unresolved": true
         },
         {
           "name": "Blood rune",
@@ -37551,10 +40252,6 @@
           ]
         },
         {
-          "name": "Runes to cast Blood Burst, Ice Burst, Smoke Burst, and Shadow Burst",
-          "unresolved": true
-        },
-        {
           "name": "Soul rune",
           "item_id": 566,
           "quantity": 2,
@@ -37764,7 +40461,7 @@
       "items": [
         {
           "name": "Combat equipment to defeat the Barrows Brothers",
-          "unresolved": true
+          "optional": true
         },
         {
           "name": "Spade",
@@ -37880,7 +40577,7 @@
         },
         {
           "name": "Combat equipment for multiple PvM encounters",
-          "unresolved": true
+          "optional": true
         },
         {
           "name": "Knife",
@@ -38354,7 +41051,7 @@
       "items": [
         {
           "name": "Items for two different combat classes or a poisoned weapon",
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "be warned that the poison method is much slower"
           ]
@@ -38766,10 +41463,6 @@
               ]
             }
           ]
-        },
-        {
-          "name": "Up to 4 empty inventory slots",
-          "unresolved": true
         }
       ]
     },
@@ -39031,7 +41724,7 @@
         },
         {
           "name": "Melee combat gear",
-          "unresolved": true
+          "optional": true
         },
         {
           "name": "Pickaxe",
@@ -39274,9 +41967,25 @@
           ]
         },
         {
-          "name": "Vyre noble clothing",
+          "name": "Vyre noble top",
+          "item_id": 24676,
           "obtainable": true,
-          "unresolved": true,
+          "notes": [
+            "obtainable for free during quest from the chest in the Myreque Hideout under Old Man Ral's house"
+          ]
+        },
+        {
+          "name": "Vyre noble legs",
+          "item_id": 24678,
+          "obtainable": true,
+          "notes": [
+            "obtainable for free during quest from the chest in the Myreque Hideout under Old Man Ral's house"
+          ]
+        },
+        {
+          "name": "Vyre noble shoes",
+          "item_id": 24680,
+          "obtainable": true,
           "notes": [
             "obtainable for free during quest from the chest in the Myreque Hideout under Old Man Ral's house"
           ]
@@ -39373,8 +42082,20 @@
           ]
         },
         {
-          "name": "Emissary robes",
-          "unresolved": true
+          "name": "Emissary hood",
+          "item_id": 29868
+        },
+        {
+          "name": "Emissary robe top",
+          "item_id": 29870
+        },
+        {
+          "name": "Emissary robe bottom",
+          "item_id": 29872
+        },
+        {
+          "name": "Emissary sandals",
+          "item_id": 29874
         },
         {
           "name": "Knife",
@@ -40108,11 +42829,11 @@
       "items": [
         {
           "name": "A boat",
-          "unresolved": true
+          "optional": true
         },
         {
           "name": "Cannon on your boat for ship combat, or Magic/Ranged gear to skip it",
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "facility"
           ]
@@ -40166,10 +42887,6 @@
         }
       ],
       "items": [
-        {
-          "name": "Can be purchased from Arcuani's Archery Supplies in Tal Teklan or Lowe's Archery Emporium in Varrock",
-          "unresolved": true
-        },
         {
           "name": "Fishing rod",
           "item_id": 307,
@@ -40894,7 +43611,7 @@
         },
         {
           "name": "A raft or skiff",
-          "unresolved": true,
+          "optional": true,
           "notes": [
             "a sloop does NOT work",
             "You MUST use your own boat - you will not be able to disembark in Wyrmscraig Cavern unless you are the only player on the boat"
@@ -40935,7 +43652,7 @@
         },
         {
           "name": "Combat equipment and supplies to defeat the Mad Angel, weak to Crush",
-          "unresolved": true
+          "optional": true
         }
       ]
     },
@@ -40960,20 +43677,111 @@
       ],
       "items": [
         {
-          "name": "Costume needle",
-          "item_id": 29920
+          "name": "Needle",
+          "item_id": 1733,
+          "sources": [
+            "Shop: Moon Clan Fine Clothes. (1 Coins)",
+            "Shop: Raetul and Co's Cloth Store. (1 Coins)"
+          ],
+          "shop_names": [
+            "Moon Clan Fine Clothes.",
+            "Raetul and Co's Cloth Store.",
+            "Neitiznot supplies.",
+            "Darkmeyer Seamstress",
+            "Artima's Crafting Supplies",
+            "Auburnvale General Store",
+            "Cam Torum General Store",
+            "Darkmeyer General Store",
+            "Elder Coco's Crafting Stall",
+            "Fortis General Store",
+            "Fortis Silk Stall",
+            "Kastori General Store",
+            "Outer Fortis General Store",
+            "Port Roberts General Store",
+            "Port Roberts Silk Stall",
+            "Supplies's Supplies"
+          ],
+          "drop_source_names": [
+            "Baby impling",
+            "H.A.M. Guard"
+          ],
+          "notes": [
+            "or a Costume needle"
+          ]
         },
         {
-          "name": "Fur, bear fur, grey wolf fur, fox fur, or jaguar fur. Can be purchased from Baraek for 20 coins in Varrock Square",
-          "unresolved": true
+          "name": "Fur",
+          "notes": [
+            "can be purchased from Baraek for 20 coins in Varrock Square"
+          ],
+          "group_name": "Fur",
+          "alternatives": [
+            {
+              "name": "Fur",
+              "item_id": 6814
+            },
+            {
+              "name": "Bear fur",
+              "item_id": 948
+            },
+            {
+              "name": "Grey wolf fur",
+              "item_id": 958
+            },
+            {
+              "name": "Fox fur",
+              "item_id": 29163
+            },
+            {
+              "name": "Jaguar fur",
+              "item_id": 29218
+            }
+          ]
         },
         {
-          "name": "Grain. Can be picked from the nearby wheat field north of the Cooks' Guild",
-          "unresolved": true
+          "name": "Grain",
+          "item_id": 1947,
+          "obtainable": true,
+          "sources": [
+            "Shop: Agelus' Farm Shop (2 Coins)",
+            "Drop: Wheat (Always)"
+          ],
+          "notes": [
+            "Can be picked from the nearby wheat field north of the Cooks' Guild"
+          ]
         },
         {
-          "name": "Thread. Not required if using costume needle",
-          "unresolved": true
+          "name": "Thread",
+          "item_id": 1734,
+          "sources": [
+            "Shop: Moon Clan Fine Clothes. (1 Coins)",
+            "Shop: Carefree Crafting Stall (1 Coins)"
+          ],
+          "shop_names": [
+            "Moon Clan Fine Clothes.",
+            "Carefree Crafting Stall",
+            "Dommik's Crafting Store.",
+            "Fancy Clothes Store",
+            "Fortis Silk Stall",
+            "Hamab's Crafting Emporium",
+            "Jamila's Craft Stall.",
+            "Pellem's Fur Store",
+            "Port Roberts Silk Stall",
+            "Prifddinas' Seamstress",
+            "Rommik's Crafty Supplies.",
+            "Artima's Crafting Supplies",
+            "Darkmeyer Seamstress",
+            "Elder Coco's Crafting Stall",
+            "Raetul and Co's Cloth Store.",
+            "Little Shop of Horace"
+          ],
+          "drop_source_names": [
+            "Baby impling",
+            "H.A.M. Guard"
+          ],
+          "notes": [
+            "not required if using Costume needle"
+          ]
         }
       ]
     },
