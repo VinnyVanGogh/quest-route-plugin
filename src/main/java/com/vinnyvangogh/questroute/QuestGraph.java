@@ -8,9 +8,11 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.Accessors;
@@ -156,6 +158,48 @@ class QuestGraph
 	/** What gates each monster that drops something -- see {@link DropSource}. */
 	@SerializedName("drop_sources")
 	private List<DropSource> dropSources;
+
+	/**
+	 * The scene object ids of each world-object drop source, so a crate or a
+	 * bush is outlined by id and never by name. Absent in a graph that predates
+	 * it, which then outlines no objects at all.
+	 */
+	@SerializedName("drop_objects")
+	private List<DropObject> dropObjects;
+
+	/**
+	 * One world-object drop source ("Crate (Elemental Workshop I, leather)",
+	 * "Tar barrel#Full": the item source text without "Drop: " and its rate)
+	 * and the ids of the scene objects it is, each cited to its wiki page.
+	 */
+	@Getter(AccessLevel.PACKAGE)
+	@Accessors(fluent = true)
+	static class DropObject
+	{
+		@SerializedName("source")
+		private String source;
+
+		@SerializedName("object_ids")
+		private List<Integer> objectIds;
+
+		@SerializedName("cite")
+		private String cite;
+
+		String source()
+		{
+			return nn(source);
+		}
+
+		List<Integer> objectIds()
+		{
+			return nl(objectIds);
+		}
+
+		String cite()
+		{
+			return nn(cite);
+		}
+	}
 
 	/**
 	 * One way to make an item: what goes in, where, and at what levels.
@@ -958,6 +1002,27 @@ class QuestGraph
 	List<DropSource> dropSources()
 	{
 		return dropSources == null ? List.of() : dropSources;
+	}
+
+	/** Every world-object drop source's ids. Empty in a graph without the table. */
+	List<DropObject> dropObjects()
+	{
+		return dropObjects == null ? List.of() : dropObjects;
+	}
+
+	/** The object ids of each world-object drop source, by lower-cased source key. */
+	Map<String, Set<Integer>> dropObjectIds()
+	{
+		Map<String, Set<Integer>> out = new HashMap<>();
+		for (DropObject object : dropObjects())
+		{
+			if (!object.source().isEmpty() && !object.objectIds().isEmpty())
+			{
+				out.computeIfAbsent(object.source().toLowerCase(java.util.Locale.ROOT),
+					k -> new java.util.LinkedHashSet<>()).addAll(object.objectIds());
+			}
+		}
+		return out;
 	}
 
 	static QuestGraph load(Gson gson) throws IOException

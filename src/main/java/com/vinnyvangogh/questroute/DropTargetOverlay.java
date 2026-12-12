@@ -7,12 +7,12 @@ import java.awt.Shape;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.runelite.api.Client;
 import net.runelite.api.GameObject;
 import net.runelite.api.NPC;
-import net.runelite.api.ObjectComposition;
 import net.runelite.api.Point;
 import net.runelite.api.Tile;
 import net.runelite.api.WorldView;
@@ -50,6 +50,9 @@ class DropTargetOverlay extends Overlay
 
 	/** Lower-cased source name to label, rebuilt only when the inputs change. */
 	private Map<String, String> wanted = Collections.emptyMap();
+
+	/** Object id to label: the only way a scene object is ever outlined. */
+	private Map<Integer, String> wantedObjects = Collections.emptyMap();
 	private int wantedSignature;
 	private boolean haveWanted;
 
@@ -78,8 +81,10 @@ class DropTargetOverlay extends Overlay
 
 	void objectSpawned(GameObject object)
 	{
-		ObjectComposition composition = client.getObjectDefinition(object.getId());
-		String label = composition == null ? null : labelFor(composition.getName());
+		// Objects are never matched by name: one "Crate" in the quest data would
+		// outline every crate in the scene. Only an id the quest data's
+		// drop_objects table lists is outlined.
+		String label = wantedObjects.get(object.getId());
 		if (label != null)
 		{
 			objects.put(object, label);
@@ -114,7 +119,7 @@ class DropTargetOverlay extends Overlay
 		npcs.clear();
 		objects.clear();
 		WorldView view = client.getTopLevelWorldView();
-		if (wanted.isEmpty() || view == null || view.getScene() == null)
+		if ((wanted.isEmpty() && wantedObjects.isEmpty()) || view == null || view.getScene() == null)
 		{
 			return;
 		}
@@ -220,12 +225,18 @@ class DropTargetOverlay extends Overlay
 			return;
 		}
 		Map<String, String> next = new HashMap<>();
-		for (DropTargets.Target target : DropTargets.targets(snapshot.items().totals(), quest))
+		List<DropTargets.Target> targets = DropTargets.targets(snapshot.items().totals(), quest,
+			plugin.dropObjectIds());
+		for (DropTargets.Target target : targets)
 		{
-			next.merge(target.sourceName().toLowerCase(Locale.ROOT), target.label(),
-				(a, b) -> a + ", " + b.substring("drops ".length()));
+			if (!target.isObject())
+			{
+				next.merge(target.sourceName().toLowerCase(Locale.ROOT), target.label(),
+					(a, b) -> a + ", " + b.substring("drops ".length()));
+			}
 		}
 		wanted = next;
+		wantedObjects = DropTargets.objectLabels(targets);
 		wantedSignature = signature;
 		haveWanted = true;
 		rescan();
