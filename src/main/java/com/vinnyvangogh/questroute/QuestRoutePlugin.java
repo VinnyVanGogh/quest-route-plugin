@@ -1571,6 +1571,12 @@ public class QuestRoutePlugin extends Plugin
 		return dropObjectIds;
 	}
 
+	/** Quests the account has started and not finished; empty until states are read. */
+	Set<String> startedQuests()
+	{
+		return questStateCache.inProgress();
+	}
+
 	/** The first quest item line with this name, any case, or null. Rebuilt when the graph changes. */
 	private QuestGraph.Item questItemNamed(String name)
 	{
@@ -2134,6 +2140,7 @@ public class QuestRoutePlugin extends Plugin
 	{
 		if (event.getGameState() == LOGGED_IN)
 		{
+			checkAccountHash();
 			showUpdateNotes();
 			refresh();
 			return;
@@ -2152,6 +2159,53 @@ public class QuestRoutePlugin extends Plugin
 		}
 		if (event.getGameState() == LOGIN_SCREEN)
 		{
+			resetAccountState(true);
+		}
+	}
+
+	/** The account hash the cached state was read for; changes mean another account. */
+	private long stateAccountHash = -1L;
+
+	/** Another account or RuneLite profile took over without a logout: drop the old one's state and re-read. */
+	private void accountChanged()
+	{
+		resetAccountState(false);
+		if (client.getGameState() == LOGGED_IN)
+		{
+			refresh();
+		}
+	}
+
+	@Subscribe
+	public void onRuneScapeProfileChanged(RuneScapeProfileChanged event)
+	{
+		accountChanged();
+	}
+
+	@Subscribe
+	public void onProfileChanged(ProfileChanged event)
+	{
+		accountChanged();
+	}
+
+	/** Called on LOGGED_IN: a different account hash than the cached state was read for resets it. */
+	private void checkAccountHash()
+	{
+		long hash = client.getAccountHash();
+		if (stateAccountHash != -1L && hash != stateAccountHash)
+		{
+			resetAccountState(false);
+		}
+		stateAccountHash = hash;
+	}
+
+	private void resetAccountState(boolean flushBank)
+	{
+		{
+			if (dropTargetOverlay != null)
+			{
+				dropTargetOverlay.clear();
+			}
 			questWarnings.reset();
 			questWarning = null;
 			whatsNew.dismiss();
@@ -2175,7 +2229,12 @@ public class QuestRoutePlugin extends Plugin
 			// The next login may be another account, whose bank is not this
 			// one. Reporting the previous account's items would be worse than
 			// reporting none.
-			bankStore().flush(owned, System.currentTimeMillis());
+			if (flushBank)
+			{
+				// Not after an account switch: the profile key already names
+				// the new account, so this would write the old bank into it.
+				bankStore().flush(owned, System.currentTimeMillis());
+			}
 			owned.clear();
 			bankStore().reset();
 			// Nor are the previous account's Grand Exchange slots this one's.
