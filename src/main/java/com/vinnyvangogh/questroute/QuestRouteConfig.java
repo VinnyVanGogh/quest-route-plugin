@@ -987,6 +987,18 @@ public interface QuestRouteConfig extends Config
 		return "";
 	}
 
+	/** The quest chosen with "Set as goal", by name; empty for none. Written by the plugin, never shown. */
+	@ConfigItem(
+		keyName = "questGoal",
+		name = "",
+		description = "",
+		hidden = true
+	)
+	default String questGoal()
+	{
+		return "";
+	}
+
 	/** The last version whose update notes were handled; written by the plugin, never shown. */
 	@ConfigItem(
 		keyName = LAST_SEEN_VERSION,
