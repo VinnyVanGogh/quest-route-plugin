@@ -618,10 +618,12 @@ public class QuestRoutePlugin extends Plugin
 		// The retired "Show what's new" momentary checkbox: the sidebar button
 		// replaced it, so a stale value is cleared rather than left to confuse.
 		configManager.unsetConfiguration(GROUP, "showWhatsNew");
+		// The retired "Sidebar position" setting: RuneLite's drag order replaced it.
+		configManager.unsetConfiguration(GROUP, "sidebarPosition");
 		navButton = NavigationButton.builder()
 			.tooltip("Quest Route")
 			.icon(icon())
-			.priority(config.sidebarPosition())
+			.priority(NAV_PRIORITY)
 			.panel(panel)
 			.build();
 		clientToolbar.addNavigation(navButton);
@@ -1199,18 +1201,6 @@ public class QuestRoutePlugin extends Plugin
 	{
 		if (!GROUP.equals(event.getGroup()))
 		{
-			return;
-		}
-		if ("sidebarPosition".equals(event.getKey()) && navButton != null)
-		{
-			javax.swing.SwingUtilities.invokeLater(() ->
-			{
-				if (navButton != null)
-				{
-					navButton = swapNavButton(clientToolbar::removeNavigation,
-						clientToolbar::addNavigation, navButton, config.sidebarPosition());
-				}
-			});
 			return;
 		}
 		if (panel != null)
@@ -4248,28 +4238,16 @@ public class QuestRoutePlugin extends Plugin
 	static final int NAV_ICON_SIZE = 16;
 
 	/**
+	 * Sidebar button priority. Fixed: players reorder the sidebar by dragging
+	 * the icons, which RuneLite remembers, so there is no setting for it.
+	 */
+	static final int NAV_PRIORITY = 7;
+
+	/**
 	 * The sidebar button icon: the same artwork as the Plugin Hub listing
 	 * icon, packaged next to this class as {@code icon.png} and scaled down
 	 * to the sidebar's size.
 	 */
-	/**
-	 * Replaces the sidebar button with one at a new priority, keeping the
-	 * same tooltip, icon and panel. Returns the new button.
-	 */
-	static NavigationButton swapNavButton(java.util.function.Consumer<NavigationButton> remove,
-		java.util.function.Consumer<NavigationButton> add, NavigationButton old, int priority)
-	{
-		NavigationButton replacement = NavigationButton.builder()
-			.tooltip(old.getTooltip())
-			.icon(old.getIcon())
-			.priority(priority)
-			.panel(old.getPanel())
-			.build();
-		remove.accept(old);
-		add.accept(replacement);
-		return replacement;
-	}
-
 	static BufferedImage icon()
 	{
 		return ImageUtil.resizeImage(

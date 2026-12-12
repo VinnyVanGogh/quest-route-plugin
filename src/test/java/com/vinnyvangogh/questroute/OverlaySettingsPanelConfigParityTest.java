@@ -64,9 +64,6 @@ public class OverlaySettingsPanelConfigParityTest
 			// chat settings, plus the hidden list the popup's "don't warn
 			// again" writes.
 			"questWarnings", "questWarningMuted",
-			// Sidebar position: where RuneLite places this plugin's own icon,
-			// so it lives in RuneLite's config panel only.
-			"sidebarPosition",
 			// Quest goal: hidden value the quest row's "Set as goal" menu
 			// writes; the route header's Clear button resets it.
 			"questGoal");
