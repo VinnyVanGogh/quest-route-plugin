@@ -996,6 +996,12 @@ class QuestItems
 		private Set<String> mayBeOutShops = emptySet();
 		private final List<String> dropSourceNames;
 		private final List<String> questNames = new ArrayList<>();
+		/** Quests that list this item as only obtainable once started. */
+		@Getter(AccessLevel.NONE)
+		private final Set<String> questOnlyQuests = new java.util.LinkedHashSet<>();
+		/** Some quest lists the item without that restriction. */
+		@Getter(AccessLevel.NONE)
+		private boolean unrestricted;
 		@Getter(AccessLevel.NONE)
 		private int wanted;
 		private int quests;
@@ -1179,6 +1185,8 @@ class QuestItems
 			out.equivalentOwned = equivalentOwned;
 			out.inGroupStorage = inGroupStorage;
 			out.questNames.addAll(questNames);
+			out.questOnlyQuests.addAll(questOnlyQuests);
+			out.unrestricted = unrestricted;
 			out.notes.addAll(notes);
 			out.memberCounts.putAll(memberCounts);
 			return out;
@@ -1194,6 +1202,8 @@ class QuestItems
 			foldCount(other.wanted, other.anyUnstated, other.required());
 			quests += other.quests;
 			recommended &= other.recommended;
+			questOnlyQuests.addAll(other.questOnlyQuests);
+			unrestricted |= other.unrestricted;
 			for (String q : other.questNames)
 			{
 				if (!questNames.contains(q))
@@ -1210,6 +1220,47 @@ class QuestItems
 			}
 		}
 
+		/** True when a note says the item cannot be had until the quest is started. */
+		static boolean questOnlyNotes(List<String> notes)
+		{
+			if (notes == null)
+			{
+				return false;
+			}
+			for (String note : notes)
+			{
+				if (note != null && note.toLowerCase(Locale.ROOT).contains("only obtainable after starting"))
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
+		/**
+		 * False while every quest that wants this item can only supply it
+		 * once started and none of those quests is in progress; true for an
+		 * item any quest lets you have beforehand.
+		 */
+		boolean obtainableNow(Set<String> inProgress)
+		{
+			if (unrestricted || questOnlyQuests.isEmpty() || inProgress == null)
+			{
+				return true;
+			}
+			for (String quest : questOnlyQuests)
+			{
+				for (String started : inProgress)
+				{
+					if (started.equalsIgnoreCase(quest))
+					{
+						return true;
+					}
+				}
+			}
+			return false;
+		}
+
 		void add(Line line, String questName)
 		{
 			if (!line.recommended())
@@ -1220,6 +1271,14 @@ class QuestItems
 			if (questName != null && !questName.isEmpty())
 			{
 				questNames.add(questName);
+			}
+			if (questOnlyNotes(line.notes()) && questName != null && !questName.isEmpty())
+			{
+				questOnlyQuests.add(questName);
+			}
+			else
+			{
+				unrestricted = true;
 			}
 			// Merged across quests, de-duplicated, order preserved. Two quests
 			// wanting the same item can carry different caveats and only one

@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import net.runelite.api.Client;
 import net.runelite.api.GameObject;
 import net.runelite.api.NPC;
@@ -219,14 +220,16 @@ class DropTargetOverlay extends Overlay
 	private void refreshWanted(OverlaySnapshot snapshot)
 	{
 		String quest = currentQuest(snapshot);
-		int signature = snapshot.items().signature() * 31 + (quest == null ? 0 : quest.hashCode());
+		Set<String> started = plugin.startedQuests();
+		int signature = (snapshot.items().signature() * 31 + (quest == null ? 0 : quest.hashCode())) * 31
+			+ started.hashCode();
 		if (haveWanted && signature == wantedSignature)
 		{
 			return;
 		}
 		Map<String, String> next = new HashMap<>();
 		List<DropTargets.Target> targets = DropTargets.targets(snapshot.items().totals(), quest,
-			plugin.dropObjectIds());
+			plugin.dropObjectIds(), started);
 		for (DropTargets.Target target : targets)
 		{
 			if (!target.isObject())
