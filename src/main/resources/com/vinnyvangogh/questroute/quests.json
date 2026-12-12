@@ -45844,6 +45844,26 @@
       "source": "Rewards Chest (Fortis Colosseum)#Wave 6",
       "object_ids": [50741],
       "cite": "net.runelite.api.gameval.ObjectID1.COLOSSEUM_REWARD"
+    },
+    {
+      "source": "Chest (alchemist's signet)",
+      "object_ids": [56437],
+      "cite": "net.runelite.api.gameval.ObjectID1.ALCHEMIST_SIGNET_CHEST (ALCHEMIST_SIGNET_CHEST_OPEN is the open chest and is excluded)"
+    },
+    {
+      "source": "Chest (Ancient Vault)#Ice quartz",
+      "object_ids": [49557, 49558, 49559],
+      "cite": "net.runelite.api.gameval.ObjectID1.DT2_VAULT_QUARTZ_CHEST_MULTI, net.runelite.api.gameval.ObjectID1.DT2_VAULT_QUARTZ_CHEST_MULTI_NOOP, net.runelite.api.gameval.ObjectID1.DT2_VAULT_QUARTZ_CHEST_MULTI_OP (DT2_VAULT_QUARTZ_CHEST_OPEN is the open chest and is excluded)"
+    },
+    {
+      "source": "Zombie Pirate's Locker",
+      "object_ids": [53222],
+      "cite": "net.runelite.api.gameval.ObjectID1.WILDY_PIRATE_BOAT_LOCKER (WILDY_PIRATE_BOAT_LOCKER_OPEN is the open locker and is excluded)"
+    },
+    {
+      "source": "Vine (McGrubor's Wood)",
+      "object_ids": [58],
+      "cite": "net.runelite.api.gameval.ObjectID.RED_WORM_VINE"
     }
   ],
   "drop_locations": [
