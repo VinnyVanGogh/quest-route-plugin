@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quest Route Test Sheet — Build 4 (13 Def Pure / Black Mask)</title>
+<style>
+  :root {
+    --bg: #141210;
+    --surface: #1e1b17;
+    --surface-2: #27231d;
+    --border: #3a332a;
+    --text: #efe6d5;
+    --muted: #b5a995;
+    --gold: #e5b84b;
+    --gold-dim: #9e7c2d;
+    --worked: #3fb96d;
+    --worked-bg: rgba(63, 185, 109, 0.16);
+    --partly: #e5a93c;
+    --partly-bg: rgba(229, 169, 60, 0.16);
+    --broken: #e05252;
+    --broken-bg: rgba(224, 82, 82, 0.16);
+    --skipped: #8b857c;
+    --skipped-bg: rgba(139, 133, 124, 0.16);
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    line-height: 1.5;
+    padding-bottom: 100px;
+  }
+  header {
+    background: linear-gradient(180deg, #211d17 0%, #171411 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 20px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  .title-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    color: var(--gold);
+    letter-spacing: 0.01em;
+  }
+  .badge {
+    font-size: 0.78rem;
+    background: var(--surface-2);
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .subtitle {
+    margin: 4px 0 12px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .progress-track {
+    height: 7px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+  .tab-btn {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--gold-dim); }
+  .tab-btn.active {
+    background: var(--surface-2);
+    color: var(--gold);
+    border-color: var(--gold);
+    font-weight: 600;
+  }
+  .tab-count {
+    font-size: 0.74rem;
+    background: rgba(255,255,255,0.06);
+    padding: 1px 6px;
+    border-radius: 999px;
+    color: var(--muted);
+  }
+  .tab-btn.active .tab-count { color: var(--gold); background: rgba(229,184,75,0.14); }
+  main { padding: 20px; }
+  .section-intro {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .section-intro strong { color: var(--text); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    transition: border-color 0.15s ease;
+  }
+  .card[data-status="worked"] { border-color: var(--worked); }
+  .card[data-status="partly"] { border-color: var(--partly); }
+  .card[data-status="broken"] { border-color: var(--broken); }
+  .card[data-status="skipped"] { border-color: var(--skipped); }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .tag-new {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: rgba(229,184,75,0.18);
+    color: var(--gold);
+    border: 1px solid var(--gold-dim);
+    padding: 2px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .detail {
+    font-size: 0.9rem;
+    margin: 4px 0;
+    color: var(--muted);
+  }
+  .detail strong { color: var(--text); font-weight: 600; }
+  .status-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .status-btn {
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 12px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .status-btn:hover { color: var(--text); }
+  .status-btn.active[data-val="worked"] { background: var(--worked-bg); color: var(--worked); border-color: var(--worked); }
+  .status-btn.active[data-val="partly"] { background: var(--partly-bg); color: var(--partly); border-color: var(--partly); }
+  .status-btn.active[data-val="broken"] { background: var(--broken-bg); color: var(--broken); border-color: var(--broken); }
+  .status-btn.active[data-val="skipped"] { background: var(--skipped-bg); color: var(--skipped); border-color: var(--skipped); }
+  .notes-box {
+    width: 100%;
+    margin-top: 10px;
+    background: #14120f;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 11px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    resize: vertical;
+    min-height: 54px;
+  }
+  .notes-box:focus { outline: none; border-color: var(--gold-dim); }
+  .shots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .shot-wrap {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    max-width: 160px;
+  }
+  .shot-wrap img { display: block; max-width: 160px; max-height: 110px; object-fit: cover; }
+  .shot-del {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    padding: 2px 6px;
+    cursor: pointer;
+  }
+  .field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .field label {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    background: #14120f;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 0.9rem;
+  }
+  .report-list { margin-top: 14px; }
+  .report-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--broken);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 0.88rem;
+  }
+  .report-item .meta { color: var(--muted); font-size: 0.78rem; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .report-del { background: none; border: none; color: var(--broken); cursor: pointer; font-size: 0.78rem; }
+
+  /* Floating red Report button */
+  .fab-report {
+    position: fixed;
+    right: 20px;
+    bottom: 74px;
+    background: #c93b3b;
+    color: #fff;
+    border: 1px solid #ff6b6b;
+    border-radius: 999px;
+    padding: 11px 18px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    z-index: 30;
+  }
+  .fab-report:hover { background: #dc4545; }
+
+  /* Bottom export bar */
+  footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #1a1713;
+    border-top: 1px solid var(--border);
+    padding: 11px 20px;
+    z-index: 25;
+  }
+  .footer-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .stats { font-size: 0.85rem; color: var(--muted); }
+  .stats strong { color: var(--gold); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 13px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--gold-dim); }
+  .btn-primary {
+    background: var(--gold);
+    color: #18140e;
+    border-color: var(--gold);
+  }
+  .btn-primary:hover { background: #f0c65d; }
+  .btn-danger { color: var(--broken); }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 520px;
+    padding: 20px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.6);
+  }
+  .modal h2 { margin: 0 0 12px; font-size: 1.1rem; color: var(--gold); }
+  .modal .field { margin-bottom: 12px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 76px;
+    transform: translateX(-50%);
+    background: #2b261e;
+    color: var(--gold);
+    border: 1px solid var(--gold-dim);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 60;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="title-row">
+      <h1>Quest Route — Test Sheet</h1>
+      <span class="badge">Test Build 4 · 13 Def Pure / Black Mask</span>
+    </div>
+    <p class="subtitle">One tab per checkpoint. Progress saves automatically in your browser. Paste screenshots straight into any notes box (Ctrl+V / Cmd+V).</p>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <nav class="tabs" id="tabBar"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="tabContent"></main>
+
+<button class="fab-report" id="openReportBtn" title="Log a bug or feature request">+ Report bug / idea</button>
+
+<footer>
+  <div class="footer-inner">
+    <div class="stats" id="statsText">0 / 0 checks completed · 0 reports</div>
+    <div class="actions">
+      <button class="btn btn-primary" id="exportBtn">Export JSON</button>
+      <button class="btn" id="copyBtn">Copy JSON</button>
+      <button class="btn btn-danger" id="resetBtn">Reset</button>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="reportModal">
+  <div class="modal">
+    <h2>Report a Bug or Idea</h2>
+    <div class="field">
+      <label for="repType">Type</label>
+      <select id="repType">
+        <option value="bug">Bug / Broken</option>
+        <option value="idea">Feature / Request</option>
+        <option value="confusing">Confusing / UX</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="repTitle">Short summary</label>
+      <input id="repTitle" type="text" placeholder="e.g., Drop outline still highlights empty crates in Lumbridge">
+    </div>
+    <div class="field">
+      <label for="repDetails">Details (paste screenshot with Ctrl+V / Cmd+V)</label>
+      <textarea id="repDetails" rows="4" placeholder="What happened, what you expected, quest/location..."></textarea>
+      <div class="shots" id="repShots"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="cancelReportBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveReportBtn">Save report</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "quest_route_test_sheet_build4_v1";
+
+const TABS = [
+  {
+    id: "about",
+    label: "1. About you",
+    intro: "<strong>Before you start:</strong> Fill in your setup details below. Everything stays local in your browser until you click Export JSON or Copy JSON.",
+    isAbout: true,
+    checks: []
+  },
+  {
+    id: "install",
+    label: "2. Get it running",
+    intro: "<strong>Goal:</strong> Launch Quest Route test build 4 cleanly without losing any of your normal RuneLite plugins or settings.",
+    checks: [
+      {
+        id: "inst_launch",
+        title: "Launch via Run-QuestRoute.cmd",
+        isNew: true,
+        doText: "Download Run-QuestRoute.cmd from the qr-test-4 GitHub release and double-click it (if SmartScreen pops up: More info -> Run anyway).",
+        expectText: "First run builds and opens RuneLite with Quest Route loaded. Your existing plugins, settings, and sidebar order stay intact."
+      },
+      {
+        id: "inst_sidebar_drag",
+        title: "Sidebar icon & drag-to-reorder",
+        isNew: true,
+        doText: "Find the Quest Route icon in RuneLite's sidebar and drag it to a new spot. Open Quest Route's plugin settings.",
+        expectText: "Dragging moves the icon and keeps its spot after restarting RuneLite. There is no old 'Sidebar position' setting in config."
+      },
+      {
+        id: "inst_preset",
+        title: "Pick 13 Defence pure preset in setup",
+        doText: "Open the Quest Route sidebar tab -> Setup and select the 13 Defence pure preset.",
+        expectText: "Setup saves cleanly, locks Defence at 13, and builds your initial route from your live stats."
+      },
+      {
+        id: "inst_whatsnew",
+        title: "What's New overlay",
+        isNew: true,
+        doText: "Check whether the on-screen What's New overlay appears on first login (or click What's New in the sidebar).",
+        expectText: "Readable in our own dark style, easy to dismiss, and does not keep re-popping on every login."
+      }
+    ]
+  },
+  {
+    id: "goal",
+    label: "3. Plan & Set as goal",
+    intro: "<strong>Highlight of Build 4:</strong> Right-click any quest (like <strong>Cabin Fever</strong>) and pick <strong>Set as goal</strong> to narrow the entire route to that quest's prerequisite chain and missing skill levels.",
+    checks: [
+      {
+        id: "goal_set",
+        title: "Set Cabin Fever as goal",
+        isNew: true,
+        doText: "In the Quests tab, right-click Cabin Fever -> 'Set as goal'.",
+        expectText: "A visible 'Goal: Cabin Fever' header appears with a 'Clear goal' button. The route narrows to only Cabin Fever's unfinished prerequisites in order, plus the skill levels you still need."
+      },
+      {
+        id: "goal_completed_hidden",
+        title: "Completed prerequisites hidden",
+        isNew: true,
+        doText: "Check the quest list under 'Goal: Cabin Fever'.",
+        expectText: "Prerequisites you already finished are hidden (not listed as to-do). Skills you already meet are not listed under 'Levels needed'."
+      },
+      {
+        id: "goal_persist",
+        title: "Goal survives restart & Clear restores route",
+        isNew: true,
+        doText: "Close and reopen RuneLite (or toggle the plugin off/on), then click 'Clear goal'.",
+        expectText: "'Goal: Cabin Fever' is still active after restart. Clicking 'Clear goal' immediately brings back your full normal route."
+      },
+      {
+        id: "goal_search_pin",
+        title: "Quest search & Pin pulls prerequisites",
+        isNew: true,
+        doText: "Type a quest name in the search box, then right-click a quest -> 'Pin to the front of the route'.",
+        expectText: "Search matches appear directly under the search box (no scrolling past sections). Pinning pulls its prerequisites to the front too."
+      }
+    ]
+  },
+  {
+    id: "combat",
+    label: "4. Build safety & XP",
+    intro: "<strong>Most important check for a 13 Def pure:</strong> Does Quest Route EVER push you toward Defence XP or break your build cap?",
+    checks: [
+      {
+        id: "cbt_no_def",
+        title: "Never recommends Defence XP",
+        doText: "Check your route, Combat tab, Skills tab, and quest recommendations.",
+        expectText: "Zero quests, training methods, or advice that would push Defence past 13."
+      },
+      {
+        id: "cbt_safe_xp",
+        title: "Safe-to-train XP & XP buffer",
+        isNew: true,
+        doText: "Open the Combat XP overlay / Build rules overlay and the Skills tab.",
+        expectText: "Shows how much safe-to-train XP you have before hitting a build cap, respects your XP buffer, and warns in amber when close."
+      },
+      {
+        id: "cbt_lamp_guide",
+        title: "Lamp guide (XP, levels, blocked skills)",
+        isNew: true,
+        doText: "Open the Lamp guide (or pick a quest lamp/book scenario).",
+        expectText: "Shows quest lamp XP and levels gained per skill, clearly explains why blocked skills (like Defence) are skipped, and hides members/locked skills on F2P."
+      }
+    ]
+  },
+  {
+    id: "quests",
+    label: "5. Doing the quests",
+    intro: "<strong>Live gameplay checks:</strong> Run a couple of quests in the chain and verify overlays, item icons, shop stops, and relogging.",
+    checks: [
+      {
+        id: "qst_drop_outlines",
+        title: "Drop outlines (no random crates/barrels)",
+        isNew: true,
+        doText: "Walk through towns/dungeons with drop outlines enabled (e.g., Lumbridge, Draynor, Varrock).",
+        expectText: "Random crates and barrels are NO LONGER outlined. Only actual drop sources for items you still need are highlighted."
+      },
+      {
+        id: "qst_item_icons",
+        title: "Quest item icons & reusable tools",
+        isNew: true,
+        doText: "Open the Items / GE tab and scan the quest items list.",
+        expectText: "No broken '?' item icons. Reusable tools (spade, tinderbox, rope, etc.) are counted once instead of summed across every quest."
+      },
+      {
+        id: "qst_relog",
+        title: "Relog refreshes all tabs cleanly",
+        isNew: true,
+        doText: "Log out to the login screen and log back in (or hop worlds).",
+        expectText: "Combat, Quests, Items, and Skills tabs all rebuild accurately with your live levels and quest progress (no stale blank or stuck view)."
+      },
+      {
+        id: "qst_shops",
+        title: "Shop stops & GE buy list",
+        doText: "Check the recommended shop stops and Grand Exchange buy list.",
+        expectText: "Items match what you still need, exclude what you already own, and skip members items if on an F2P world."
+      }
+    ]
+  },
+  {
+    id: "slayer",
+    label: "6. Slayer to 58",
+    intro: "<strong>Mid-grind check:</strong> Tracking your Slayer grind toward 58 while keeping combat caps safe.",
+    checks: [
+      {
+        id: "sly_levels",
+        title: "Slayer level & goal tracking",
+        doText: "Check how your Slayer progress updates under the Cabin Fever goal and Skills tab.",
+        expectText: "Current -> target level updates live as you gain Slayer levels, and disappears from 'Levels needed' once met."
+      },
+      {
+        id: "sly_vitals",
+        title: "Send to Vitals (optional, if installed)",
+        doText: "If you also run Combat & Skilling Vitals, click 'Set as Vitals goal' or set a quest goal.",
+        expectText: "Skill goal reaches Combat Vitals cleanly (mark Skipped if you don't run Combat Vitals)."
+      }
+    ]
+  },
+  {
+    id: "horrors",
+    label: "7. Cave horrors & wrap-up",
+    intro: "<strong>Finish line:</strong> Cabin Fever done, Mos Le'Harmless unlocked, and any final impressions or wishlist items.",
+    checks: [
+      {
+        id: "hor_finish",
+        title: "Goal completes cleanly",
+        isNew: true,
+        doText: "Once Cabin Fever (or another test goal quest) is finished, check the Goal header.",
+        expectText: "Header updates to 'Already done.' and no unfinished prereqs remain."
+      },
+      {
+        id: "hor_overall",
+        title: "Overall feel & biggest wins/annoyances",
+        doText: "Drop any final notes below (what felt great, what felt clunky, anything missing).",
+        expectText: "Hit Export JSON or Copy JSON at the bottom and send it back in Discord!"
+      }
+    ]
+  }
+];
+
+function defaultState() {
+  return {
+    meta: { build: "qr-test-4", tester: "", preset: "13 Defence pure", os: "Windows 11", notes: "" },
+    activeTab: "about",
+    checks: {},
+    reports: []
+  };
+}
+
+let state = loadState();
+let pendingReportShots = [];
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return { ...defaultState(), ...parsed, meta: { ...defaultState().meta, ...(parsed.meta || {}) } };
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  updateProgress();
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function allChecks() {
+  return TABS.flatMap(t => t.checks);
+}
+
+function updateProgress() {
+  const all = allChecks();
+  const done = all.filter(c => state.checks[c.id] && state.checks[c.id].status).length;
+  const pct = all.length ? Math.round((done / all.length) * 100) : 0;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("statsText").innerHTML =
+    `<strong>${done} / ${all.length}</strong> checks (${pct}%) · <strong>${state.reports.length}</strong> report${state.reports.length === 1 ? "" : "s"}`;
+  renderTabs();
+}
+
+function renderTabs() {
+  const bar = document.getElementById("tabBar");
+  bar.innerHTML = "";
+  TABS.forEach(tab => {
+    const btn = document.createElement("button");
+    btn.className = "tab-btn" + (state.activeTab === tab.id ? " active" : "");
+    let countHtml = "";
+    if (tab.checks.length) {
+      const done = tab.checks.filter(c => state.checks[c.id] && state.checks[c.id].status).length;
+      countHtml = `<span class="tab-count">${done}/${tab.checks.length}</span>`;
+    }
+    btn.innerHTML = `${tab.label}${countHtml}`;
+    btn.onclick = () => {
+      state.activeTab = tab.id;
+      saveState();
+      renderContent();
+    };
+    bar.appendChild(btn);
+  });
+}
+
+function handleImagePaste(e, onDataUrl) {
+  const items = (e.clipboardData || {}).items || [];
+  for (const item of items) {
+    if (item.type && item.type.startsWith("image/")) {
+      e.preventDefault();
+      const file = item.getAsFile();
+      const reader = new FileReader();
+      reader.onload = () => onDataUrl(reader.result);
+      reader.readAsDataURL(file);
+      return;
+    }
+  }
+}
+
+function renderShots(container, shots, onRemove) {
+  container.innerHTML = "";
+  (shots || []).forEach((src, idx) => {
+    const wrap = document.createElement("div");
+    wrap.className = "shot-wrap";
+    wrap.innerHTML = `<img src="${src}" alt="screenshot"><button class="shot-del" title="Remove">x</button>`;
+    wrap.querySelector(".shot-del").onclick = () => onRemove(idx);
+    container.appendChild(wrap);
+  });
+}
+
+function renderContent() {
+  const container = document.getElementById("tabContent");
+  const tab = TABS.find(t => t.id === state.activeTab) || TABS[0];
+  container.innerHTML = "";
+
+  const intro = document.createElement("div");
+  intro.className = "section-intro";
+  intro.innerHTML = tab.intro;
+  container.appendChild(intro);
+
+  if (tab.isAbout) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="field-grid">
+        <div class="field">
+          <label>Name / Discord handle (no need for real RSN)</label>
+          <input id="metaTester" type="text" placeholder="e.g., PlayerOne" value="${escapeHtml(state.meta.tester)}">
+        </div>
+        <div class="field">
+          <label>Build preset tested</label>
+          <input id="metaPreset" type="text" value="${escapeHtml(state.meta.preset)}">
+        </div>
+        <div class="field">
+          <label>OS</label>
+          <input id="metaOs" type="text" value="${escapeHtml(state.meta.os)}">
+        </div>
+      </div>
+      <div class="field" style="margin-top:12px;">
+        <label>General notes</label>
+        <textarea id="metaNotes" rows="3" placeholder="Starting stats, goals, anything to know upfront...">${escapeHtml(state.meta.notes)}</textarea>
+      </div>
+    `;
+    container.appendChild(card);
+    card.querySelector("#metaTester").oninput = e => { state.meta.tester = e.target.value; saveState(); };
+    card.querySelector("#metaPreset").oninput = e => { state.meta.preset = e.target.value; saveState(); };
+    card.querySelector("#metaOs").oninput = e => { state.meta.os = e.target.value; saveState(); };
+    card.querySelector("#metaNotes").oninput = e => { state.meta.notes = e.target.value; saveState(); };
+  }
+
+  tab.checks.forEach(chk => {
+    const saved = state.checks[chk.id] || { status: "", notes: "", screenshots: [] };
+    const card = document.createElement("div");
+    card.className = "card";
+    if (saved.status) card.dataset.status = saved.status;
+
+    card.innerHTML = `
+      <div class="card-head">
+        <h3 class="card-title">${escapeHtml(chk.title)}</h3>
+        ${chk.isNew ? '<span class="tag-new">New</span>' : ""}
+      </div>
+      <p class="detail"><strong>Do:</strong> ${escapeHtml(chk.doText)}</p>
+      <p class="detail"><strong>Expect:</strong> ${escapeHtml(chk.expectText)}</p>
+      <div class="status-row">
+        ${["worked", "partly", "broken", "skipped"].map(v => `
+          <button class="status-btn ${saved.status === v ? "active" : ""}" data-val="${v}">
+            ${v.charAt(0).toUpperCase() + v.slice(1)}
+          </button>
+        `).join("")}
+      </div>
+      <textarea class="notes-box" placeholder="Notes or paste a screenshot here (Ctrl+V / Cmd+V)...">${escapeHtml(saved.notes || "")}</textarea>
+      <div class="shots"></div>
+    `;
+
+    card.querySelectorAll(".status-btn").forEach(btn => {
+      btn.onclick = () => {
+        const cur = state.checks[chk.id] || { status: "", notes: "", screenshots: [] };
+        cur.status = cur.status === btn.dataset.val ? "" : btn.dataset.val;
+        state.checks[chk.id] = cur;
+        saveState();
+        renderContent();
+      };
+    });
+
+    const notesEl = card.querySelector(".notes-box");
+    const shotsEl = card.querySelector(".shots");
+    notesEl.oninput = e => {
+      const cur = state.checks[chk.id] || { status: "", notes: "", screenshots: [] };
+      cur.notes = e.target.value;
+      state.checks[chk.id] = cur;
+      saveState();
+    };
+    notesEl.addEventListener("paste", e => {
+      handleImagePaste(e, dataUrl => {
+        const cur = state.checks[chk.id] || { status: "", notes: "", screenshots: [] };
+        cur.screenshots = cur.screenshots || [];
+        cur.screenshots.push(dataUrl);
+        state.checks[chk.id] = cur;
+        saveState();
+        renderShots(shotsEl, cur.screenshots, idx => {
+          cur.screenshots.splice(idx, 1);
+          saveState();
+          renderContent();
+        });
+        showToast("Screenshot attached");
+      });
+    });
+    renderShots(shotsEl, saved.screenshots, idx => {
+      saved.screenshots.splice(idx, 1);
+      state.checks[chk.id] = saved;
+      saveState();
+      renderContent();
+    });
+
+    container.appendChild(card);
+  });
+
+  if (state.reports.length) {
+    const repSection = document.createElement("div");
+    repSection.className = "report-list";
+    repSection.innerHTML = `<h3 style="color:var(--gold);font-size:0.95rem;margin:18px 0 8px;">Logged reports (${state.reports.length})</h3>`;
+    state.reports.forEach((rep, idx) => {
+      const item = document.createElement("div");
+      item.className = "report-item";
+      item.innerHTML = `
+        <div class="meta">
+          <span><strong>[${escapeHtml(rep.type.toUpperCase())}]</strong> ${escapeHtml(rep.tab)} · ${escapeHtml(rep.at)}</span>
+          <button class="report-del">Remove</button>
+        </div>
+        <div><strong>${escapeHtml(rep.title)}</strong></div>
+        <div style="color:var(--muted);margin-top:3px;white-space:pre-wrap;">${escapeHtml(rep.details)}</div>
+        <div class="shots"></div>
+      `;
+      item.querySelector(".report-del").onclick = () => {
+        state.reports.splice(idx, 1);
+        saveState();
+        renderContent();
+      };
+      renderShots(item.querySelector(".shots"), rep.screenshots, sIdx => {
+        rep.screenshots.splice(sIdx, 1);
+        saveState();
+        renderContent();
+      });
+      repSection.appendChild(item);
+    });
+    container.appendChild(repSection);
+  }
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+// Report modal
+const modal = document.getElementById("reportModal");
+const repShotsEl = document.getElementById("repShots");
+document.getElementById("openReportBtn").onclick = () => {
+  pendingReportShots = [];
+  document.getElementById("repTitle").value = "";
+  document.getElementById("repDetails").value = "";
+  repShotsEl.innerHTML = "";
+  modal.classList.add("open");
+  document.getElementById("repTitle").focus();
+};
+document.getElementById("cancelReportBtn").onclick = () => modal.classList.remove("open");
+modal.onclick = e => { if (e.target === modal) modal.classList.remove("open"); };
+document.getElementById("repDetails").addEventListener("paste", e => {
+  handleImagePaste(e, dataUrl => {
+    pendingReportShots.push(dataUrl);
+    renderShots(repShotsEl, pendingReportShots, idx => {
+      pendingReportShots.splice(idx, 1);
+      renderShots(repShotsEl, pendingReportShots, () => {});
+    });
+    showToast("Screenshot attached to report");
+  });
+});
+document.getElementById("saveReportBtn").onclick = () => {
+  const title = document.getElementById("repTitle").value.trim();
+  const details = document.getElementById("repDetails").value.trim();
+  if (!title && !details) { showToast("Add a summary or details first"); return; }
+  const tab = TABS.find(t => t.id === state.activeTab);
+  state.reports.push({
+    type: document.getElementById("repType").value,
+    tab: tab ? tab.label : state.activeTab,
+    title: title || "(No title)",
+    details,
+    screenshots: pendingReportShots.slice(),
+    at: new Date().toLocaleString()
+  });
+  saveState();
+  modal.classList.remove("open");
+  renderContent();
+  showToast("Report saved");
+};
+
+// Export / Copy / Reset
+function buildExport() {
+  return JSON.stringify({
+    exportedAt: new Date().toISOString(),
+    ...state
+  }, null, 2);
+}
+
+document.getElementById("exportBtn").onclick = () => {
+  const blob = new Blob([buildExport()], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `quest-route-test-build4-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("Exported JSON file");
+};
+
+document.getElementById("copyBtn").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(buildExport());
+    showToast("Copied JSON to clipboard");
+  } catch (e) {
+    showToast("Clipboard blocked — use Export JSON");
+  }
+};
+
+document.getElementById("resetBtn").onclick = () => {
+  if (!confirm("Clear all checkmarks, notes, and reports?")) return;
+  state = defaultState();
+  saveState();
+  renderContent();
+  showToast("Test sheet reset");
+};
+
+updateProgress();
+renderContent();
+</script>
+</body>
+</html>

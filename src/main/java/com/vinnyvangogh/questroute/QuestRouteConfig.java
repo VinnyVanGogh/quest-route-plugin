@@ -1059,18 +1059,6 @@ public interface QuestRouteConfig extends Config
 		return LampSuggestions.TOP_THREE;
 	}
 
-	@Range(min = -99, max = 99)
-	@ConfigItem(
-		keyName = "sidebarPosition",
-		name = "Sidebar position",
-		description = "Where the Quest Route icon sits in RuneLite's sidebar. Lower numbers sit higher.",
-		position = 100
-	)
-	default int sidebarPosition()
-	{
-		return 7;
-	}
-
 	@ConfigItem(
 		keyName = "lampBestColour",
 		name = "Best target colour",

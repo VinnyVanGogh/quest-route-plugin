@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quest Route Test Sheet — Build 4 (13 Def Pure / Black Mask)</title>
+<title>RuneLite Tester Bundle — Quest Route (20 Def) + GIM Utilities v2</title>
 <style>
   :root {
     --bg: #141210;
@@ -269,7 +269,6 @@
   .report-item .meta { color: var(--muted); font-size: 0.78rem; margin-bottom: 4px; display: flex; justify-content: space-between; }
   .report-del { background: none; border: none; color: var(--broken); cursor: pointer; font-size: 0.78rem; }
 
-  /* Floating red Report button */
   .fab-report {
     position: fixed;
     right: 20px;
@@ -287,7 +286,6 @@
   }
   .fab-report:hover { background: #dc4545; }
 
-  /* Bottom export bar */
   footer {
     position: fixed;
     left: 0;
@@ -329,7 +327,6 @@
   .btn-primary:hover { background: #f0c65d; }
   .btn-danger { color: var(--broken); }
 
-  /* Modal */
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -378,10 +375,10 @@
 <header>
   <div class="wrap">
     <div class="title-row">
-      <h1>Quest Route — Test Sheet</h1>
-      <span class="badge">Test Build 4 · 13 Def Pure / Black Mask</span>
+      <h1>RuneLite Tester Bundle — Test Sheet</h1>
+      <span class="badge">Quest Route (20 Def) + GIM Utilities v2</span>
     </div>
-    <p class="subtitle">One tab per checkpoint. Progress saves automatically in your browser. Paste screenshots straight into any notes box (Ctrl+V / Cmd+V).</p>
+    <p class="subtitle">One tab per checkpoint. Progress auto-saves in your browser. Paste screenshots straight into any notes box (Ctrl+V / Cmd+V).</p>
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     <nav class="tabs" id="tabBar"></nav>
   </div>
@@ -415,11 +412,11 @@
     </div>
     <div class="field">
       <label for="repTitle">Short summary</label>
-      <input id="repTitle" type="text" placeholder="e.g., Drop outline still highlights empty crates in Lumbridge">
+      <input id="repTitle" type="text" placeholder="e.g., Saw two GIM Utilities entries in Plugin list">
     </div>
     <div class="field">
       <label for="repDetails">Details (paste screenshot with Ctrl+V / Cmd+V)</label>
-      <textarea id="repDetails" rows="4" placeholder="What happened, what you expected, quest/location..."></textarea>
+      <textarea id="repDetails" rows="4" placeholder="What happened, what you expected, plugin/location..."></textarea>
       <div class="shots" id="repShots"></div>
     </div>
     <div class="modal-actions">
@@ -432,7 +429,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY = "quest_route_test_sheet_build4_v1";
+const STORAGE_KEY = "runelite_bundle_test_sheet_20def_gimv2_v1";
 
 const TABS = [
   {
@@ -445,109 +442,109 @@ const TABS = [
   {
     id: "install",
     label: "2. Get it running",
-    intro: "<strong>Goal:</strong> Launch Quest Route test build 4 cleanly without losing any of your normal RuneLite plugins or settings.",
+    intro: "<strong>Goal:</strong> Launch the tester bundle cleanly without losing any of your normal RuneLite plugins, settings, or sidebar order.",
     checks: [
       {
         id: "inst_launch",
-        title: "Launch via Run-QuestRoute.cmd",
+        title: "Launch via Run-TestBundle.cmd",
         isNew: true,
-        doText: "Download Run-QuestRoute.cmd from the qr-test-4 GitHub release and double-click it (if SmartScreen pops up: More info -> Run anyway).",
-        expectText: "First run builds and opens RuneLite with Quest Route loaded. Your existing plugins, settings, and sidebar order stay intact."
+        doText: "Download Run-TestBundle.cmd from the GitHub release and double-click it (SmartScreen: More info -> Run anyway).",
+        expectText: "Downloads the plugin jars and opens RuneLite with Quest Route, GIM Utilities v2, helpers, and Combat & Skilling Vitals loaded. Normal plugins, settings, and sidebar order stay intact."
+      },
+      {
+        id: "inst_gim_dup",
+        title: "Check for duplicate GIM Utilities",
+        isNew: true,
+        doText: "Open RuneLite's plugin list and search 'GIM Utilities'.",
+        expectText: "Only one GIM Utilities v2 (new pixel-art brown chest icon) is active. If you see TWO GIM Utilities (Hub v1 + sideloaded v2), note it here and toggle off the Hub one."
       },
       {
         id: "inst_sidebar_drag",
-        title: "Sidebar icon & drag-to-reorder",
+        title: "Drag-to-reorder sidebar icons",
         isNew: true,
-        doText: "Find the Quest Route icon in RuneLite's sidebar and drag it to a new spot. Open Quest Route's plugin settings.",
-        expectText: "Dragging moves the icon and keeps its spot after restarting RuneLite. There is no old 'Sidebar position' setting in config."
+        doText: "Drag Quest Route / GIM Utilities icons in RuneLite's sidebar, restart the client, and check plugin settings.",
+        expectText: "Dragged icon order sticks across restarts. Old 'Sidebar position' setting is gone from our plugins."
       },
       {
         id: "inst_preset",
-        title: "Pick 13 Defence pure preset in setup",
-        doText: "Open the Quest Route sidebar tab -> Setup and select the 13 Defence pure preset.",
-        expectText: "Setup saves cleanly, locks Defence at 13, and builds your initial route from your live stats."
-      },
-      {
-        id: "inst_whatsnew",
-        title: "What's New overlay",
-        isNew: true,
-        doText: "Check whether the on-screen What's New overlay appears on first login (or click What's New in the sidebar).",
-        expectText: "Readable in our own dark style, easy to dismiss, and does not keep re-popping on every login."
+        title: "Pick 20 Defence pure in Quest Route setup",
+        doText: "Open Quest Route -> Setup and set your build to 20 Defence pure (matching your current stats).",
+        expectText: "Setup saves cleanly, caps Defence at 20, and builds your route from your live stats."
       }
     ]
   },
   {
     id: "goal",
-    label: "3. Plan & Set as goal",
-    intro: "<strong>Highlight of Build 4:</strong> Right-click any quest (like <strong>Cabin Fever</strong>) and pick <strong>Set as goal</strong> to narrow the entire route to that quest's prerequisite chain and missing skill levels.",
+    label: "3. Quest Route: Set as goal",
+    intro: "<strong>Highlight of Build 4:</strong> Right-click any quest you're aiming for next (e.g. Desert Treasure, RFD subquest, etc.) and pick <strong>Set as goal</strong>.",
     checks: [
       {
         id: "goal_set",
-        title: "Set Cabin Fever as goal",
+        title: "Set a quest as goal",
         isNew: true,
-        doText: "In the Quests tab, right-click Cabin Fever -> 'Set as goal'.",
-        expectText: "A visible 'Goal: Cabin Fever' header appears with a 'Clear goal' button. The route narrows to only Cabin Fever's unfinished prerequisites in order, plus the skill levels you still need."
+        doText: "In the Quests tab, right-click any unfinished quest -> 'Set as goal'.",
+        expectText: "A 'Goal: <quest>' header appears with a 'Clear goal' button. Route narrows to only that quest's unfinished prerequisites in order, plus missing skill levels."
       },
       {
         id: "goal_completed_hidden",
-        title: "Completed prerequisites hidden",
+        title: "Completed prereqs & met skills hidden",
         isNew: true,
-        doText: "Check the quest list under 'Goal: Cabin Fever'.",
-        expectText: "Prerequisites you already finished are hidden (not listed as to-do). Skills you already meet are not listed under 'Levels needed'."
+        doText: "Inspect the chain and 'Levels needed' under your goal.",
+        expectText: "Already-completed prerequisites are hidden; skills you already meet are not listed."
       },
       {
         id: "goal_persist",
         title: "Goal survives restart & Clear restores route",
         isNew: true,
-        doText: "Close and reopen RuneLite (or toggle the plugin off/on), then click 'Clear goal'.",
-        expectText: "'Goal: Cabin Fever' is still active after restart. Clicking 'Clear goal' immediately brings back your full normal route."
+        doText: "Restart RuneLite (or toggle Quest Route off/on), then click 'Clear goal'.",
+        expectText: "Goal stays active across restart. Clicking 'Clear goal' immediately restores your full normal route."
       },
       {
         id: "goal_search_pin",
         title: "Quest search & Pin pulls prerequisites",
         isNew: true,
-        doText: "Type a quest name in the search box, then right-click a quest -> 'Pin to the front of the route'.",
-        expectText: "Search matches appear directly under the search box (no scrolling past sections). Pinning pulls its prerequisites to the front too."
+        doText: "Type a quest name in search, then right-click a quest -> 'Pin to the front of the route'.",
+        expectText: "Search matches sit directly under the search box. Pinning pulls its prerequisites to the front too."
       }
     ]
   },
   {
     id: "combat",
-    label: "4. Build safety & XP",
-    intro: "<strong>Most important check for a 13 Def pure:</strong> Does Quest Route EVER push you toward Defence XP or break your build cap?",
+    label: "4. Build safety & XP (20 Def)",
+    intro: "<strong>Most important check for a 20 Def pure:</strong> Does Quest Route or Build Guard EVER push you past 20 Defence?",
     checks: [
       {
         id: "cbt_no_def",
-        title: "Never recommends Defence XP",
-        doText: "Check your route, Combat tab, Skills tab, and quest recommendations.",
-        expectText: "Zero quests, training methods, or advice that would push Defence past 13."
+        title: "Never recommends Defence XP past 20",
+        doText: "Check your route, Combat tab, Skills tab, and Build Guard warnings.",
+        expectText: "Zero quests, training methods, or advice that would push Defence past 20."
       },
       {
         id: "cbt_safe_xp",
         title: "Safe-to-train XP & XP buffer",
         isNew: true,
-        doText: "Open the Combat XP overlay / Build rules overlay and the Skills tab.",
-        expectText: "Shows how much safe-to-train XP you have before hitting a build cap, respects your XP buffer, and warns in amber when close."
+        doText: "Open the Combat XP / Build rules overlay and Skills tab.",
+        expectText: "Shows exact safe-to-train XP before hitting your 20 Def / combat cap, respects XP buffer, and warns in amber when close."
       },
       {
         id: "cbt_lamp_guide",
         title: "Lamp guide (XP, levels, blocked skills)",
         isNew: true,
-        doText: "Open the Lamp guide (or pick a quest lamp/book scenario).",
-        expectText: "Shows quest lamp XP and levels gained per skill, clearly explains why blocked skills (like Defence) are skipped, and hides members/locked skills on F2P."
+        doText: "Open the Lamp guide in Quest Route.",
+        expectText: "Shows quest lamp XP + levels gained per skill, explains why Defence/blocked skills are skipped, and hides members/locked skills on F2P."
       }
     ]
   },
   {
     id: "quests",
-    label: "5. Doing the quests",
-    intro: "<strong>Live gameplay checks:</strong> Run a couple of quests in the chain and verify overlays, item icons, shop stops, and relogging.",
+    label: "5. Questing & Overlays",
+    intro: "<strong>Live gameplay checks:</strong> Play normally, run a quest or two, and relog to verify all fixes.",
     checks: [
       {
         id: "qst_drop_outlines",
         title: "Drop outlines (no random crates/barrels)",
         isNew: true,
-        doText: "Walk through towns/dungeons with drop outlines enabled (e.g., Lumbridge, Draynor, Varrock).",
+        doText: "Walk through towns/dungeons with drop outlines enabled.",
         expectText: "Random crates and barrels are NO LONGER outlined. Only actual drop sources for items you still need are highlighted."
       },
       {
@@ -555,56 +552,65 @@ const TABS = [
         title: "Quest item icons & reusable tools",
         isNew: true,
         doText: "Open the Items / GE tab and scan the quest items list.",
-        expectText: "No broken '?' item icons. Reusable tools (spade, tinderbox, rope, etc.) are counted once instead of summed across every quest."
+        expectText: "No broken '?' item icons. Reusable tools (spade, tinderbox, rope, etc.) are counted once instead of summed."
       },
       {
         id: "qst_relog",
         title: "Relog refreshes all tabs cleanly",
         isNew: true,
-        doText: "Log out to the login screen and log back in (or hop worlds).",
-        expectText: "Combat, Quests, Items, and Skills tabs all rebuild accurately with your live levels and quest progress (no stale blank or stuck view)."
-      },
-      {
-        id: "qst_shops",
-        title: "Shop stops & GE buy list",
-        doText: "Check the recommended shop stops and Grand Exchange buy list.",
-        expectText: "Items match what you still need, exclude what you already own, and skip members items if on an F2P world."
+        doText: "Log out to login screen and log back in (or hop worlds).",
+        expectText: "Combat, Quests, Items, and Skills tabs all rebuild accurately with live levels and quest progress."
       }
     ]
   },
   {
-    id: "slayer",
-    label: "6. Slayer to 58",
-    intro: "<strong>Mid-grind check:</strong> Tracking your Slayer grind toward 58 while keeping combat caps safe.",
+    id: "gim",
+    label: "6. GIM Utilities v2 & Helpers",
+    intro: "<strong>Testing GIM Utilities v2 together:</strong> Verify the new UI, syncing over RuneLite Party, ::find, storage log, and companion helpers.",
     checks: [
       {
-        id: "sly_levels",
-        title: "Slayer level & goal tracking",
-        doText: "Check how your Slayer progress updates under the Cabin Fever goal and Skills tab.",
-        expectText: "Current -> target level updates live as you gain Slayer levels, and disappears from 'Levels needed' once met."
-      },
-      {
-        id: "sly_vitals",
-        title: "Send to Vitals (optional, if installed)",
-        doText: "If you also run Combat & Skilling Vitals, click 'Set as Vitals goal' or set a quest goal.",
-        expectText: "Skill goal reaches Combat Vitals cleanly (mark Skipped if you don't run Combat Vitals)."
-      }
-    ]
-  },
-  {
-    id: "horrors",
-    label: "7. Cave horrors & wrap-up",
-    intro: "<strong>Finish line:</strong> Cabin Fever done, Mos Le'Harmless unlocked, and any final impressions or wishlist items.",
-    checks: [
-      {
-        id: "hor_finish",
-        title: "Goal completes cleanly",
+        id: "gim_icon_panel",
+        title: "New chest icon & v2 sidebar layout",
         isNew: true,
-        doText: "Once Cabin Fever (or another test goal quest) is finished, check the Goal header.",
-        expectText: "Header updates to 'Already done.' and no unfinished prereqs remain."
+        doText: "Open GIM Utilities from the new brown chest sidebar icon and click through Group / Banks / Storage / Find / Log / Gear.",
+        expectText: "Clean dark OSRS look, readable text, no clipped labels or weird overlaps."
       },
       {
-        id: "hor_overall",
+        id: "gim_sync_find",
+        title: "Party sync + ::find in-game",
+        isNew: true,
+        doText: "Open your bank and group storage so both sync, then type '::find <item>' in chat (e.g. '::find dragonstone' or '::find whip').",
+        expectText: "Prints who has the item and how many (bank + shared storage) right in chat. Bank placeholders are NOT counted as owned items."
+      },
+      {
+        id: "gim_ignore_list",
+        title: "Untradeables ignore list survives relog",
+        isNew: true,
+        doText: "Add an entry (e.g. 'token') to Untradeables to ignore in settings, relog, and check the setting.",
+        expectText: "List stays saved after relogging and filters matching untradeables (case-insensitive / substring)."
+      },
+      {
+        id: "gim_storage_log",
+        title: "Group storage log & Discord/helper handoffs",
+        isNew: true,
+        doText: "Deposit/withdraw an item in group storage and check the Log tab + Group box overlay.",
+        expectText: "Shows who took/deposited what with accurate counts and values. Helpers (Build Guard, Player Compare, Shopping Run, Skill Boosts, Discord Runner) load cleanly alongside it."
+      }
+    ]
+  },
+  {
+    id: "wrap",
+    label: "7. Vitals & Wrap-up",
+    intro: "<strong>Final checks:</strong> Quick look at Combat & Skilling Vitals + your overall thoughts.",
+    checks: [
+      {
+        id: "vit_check",
+        title: "Combat & Skilling Vitals (optional)",
+        doText: "Do any skilling (stars, MLM, woodcutting, etc.) or combat and check the badge / side pillars.",
+        expectText: "Readable overlays in our dark style; Quest Route 'Set as goal' / 'Send to Vitals' pushes skill goals cleanly."
+      },
+      {
+        id: "wrap_overall",
         title: "Overall feel & biggest wins/annoyances",
         doText: "Drop any final notes below (what felt great, what felt clunky, anything missing).",
         expectText: "Hit Export JSON or Copy JSON at the bottom and send it back in Discord!"
@@ -615,7 +621,7 @@ const TABS = [
 
 function defaultState() {
   return {
-    meta: { build: "qr-test-4", tester: "", preset: "13 Defence pure", os: "Windows 11", notes: "" },
+    meta: { build: "bundle-test-1", tester: "", preset: "20 Defence pure", os: "Windows 11", notes: "" },
     activeTab: "about",
     checks: {},
     reports: []
@@ -738,7 +744,7 @@ function renderContent() {
       </div>
       <div class="field" style="margin-top:12px;">
         <label>General notes</label>
-        <textarea id="metaNotes" rows="3" placeholder="Starting stats, goals, anything to know upfront...">${escapeHtml(state.meta.notes)}</textarea>
+        <textarea id="metaNotes" rows="3" placeholder="Current goals, stats, anything to know upfront...">${escapeHtml(state.meta.notes)}</textarea>
       </div>
     `;
     container.appendChild(card);
@@ -851,7 +857,6 @@ function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 }
 
-// Report modal
 const modal = document.getElementById("reportModal");
 const repShotsEl = document.getElementById("repShots");
 document.getElementById("openReportBtn").onclick = () => {
@@ -893,7 +898,6 @@ document.getElementById("saveReportBtn").onclick = () => {
   showToast("Report saved");
 };
 
-// Export / Copy / Reset
 function buildExport() {
   return JSON.stringify({
     exportedAt: new Date().toISOString(),
@@ -905,7 +909,7 @@ document.getElementById("exportBtn").onclick = () => {
   const blob = new Blob([buildExport()], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `quest-route-test-build4-${new Date().toISOString().slice(0,10)}.json`;
+  a.download = `runelite-bundle-test-${new Date().toISOString().slice(0,10)}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
   showToast("Exported JSON file");

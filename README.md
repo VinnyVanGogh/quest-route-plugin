@@ -132,10 +132,8 @@ the quest that wanted it.
 Above the six tabs sit **Account setup**, **What's new**, and a collapsible
 **Quick settings** bar for the most-used toggles.
 
-Where the Quest Route icon sits in RuneLite's sidebar is set by
-`questroute.sidebarPosition` (Sidebar position in the plugin's config panel,
--99 to 99, default 7; lower numbers sit higher). Changing it moves the icon
-straight away.
+To move the Quest Route icon in RuneLite's sidebar, drag it to where you want
+it; RuneLite remembers the order.
 
 After an update, the release notes appear on screen as an overlay that stays
 for two minutes (Shift + right-click to dismiss); the **What's new** button brings it back.
