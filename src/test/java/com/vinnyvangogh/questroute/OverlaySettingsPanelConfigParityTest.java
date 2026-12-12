@@ -66,7 +66,10 @@ public class OverlaySettingsPanelConfigParityTest
 			"questWarnings", "questWarningMuted",
 			// Sidebar position: where RuneLite places this plugin's own icon,
 			// so it lives in RuneLite's config panel only.
-			"sidebarPosition");
+			"sidebarPosition",
+			// Quest goal: hidden value the quest row's "Set as goal" menu
+			// writes; the route header's Clear button resets it.
+			"questGoal");
 
 	private static final Path PANEL_SOURCE =
 		Path.of("src/main/java/com/vinnyvangogh/questroute/OverlaySettingsPanel.java");
