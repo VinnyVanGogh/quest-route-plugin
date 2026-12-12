@@ -122,13 +122,18 @@ item	3rd age axe	item-3rd-age-axe	3rd Age axe
 item	3rd age felling axe	item-3rd-age-felling-axe	3rd Age felling axe
 item	3rd age pickaxe	item-3rd-age-pickaxe	3rd Age pickaxe
 item	abyssal lantern	item-abyssal-lantern	Abyssal lantern
+item	adamant arrow	item-adamant-arrow	Adamant arrow
 item	adamant axe	item-adamant-axe	Adamant axe
 item	adamant chainbody	item-adamant-chainbody	Adamant chainbody
 item	adamant felling axe	item-adamant-felling-axe	Adamant felling axe
 item	adamant gloves	item-adamant-gloves	Adamant gloves
 item	adamant pickaxe	item-adamant-pickaxe	Adamant pickaxe
 item	adamant seeds	item-adamant-seeds	Adamant seeds
+item	adamant spear	item-adamant-spear	Adamant spear
+item	adamant sword	item-adamant-sword	Adamant sword
+item	adamantite bar	item-adamantite-bar	Adamantite bar
 item	adamantite nails	item-adamantite-nails	Adamantite nails
+item	agility potion(4)	item-agility-potion-4	Agility potion
 item	air rune	item-air-rune	Air rune
 item	air talisman	item-air-talisman	Air talisman
 item	airtight pot	item-airtight-pot	Airtight pot
@@ -136,20 +141,28 @@ item	ale yeast	item-ale-yeast	Ale yeast
 item	ammo mould	item-ammo-mould	Ammo mould
 item	animate rock scroll	item-animate-rock-scroll	Animate rock scroll
 item	anti-dragon shield	item-anti-dragon-shield	Anti-dragon shield
+item	antipoison(1)	item-antipoison-1	Antipoison
+item	antipoison(2)	item-antipoison-2	Antipoison
+item	antipoison(3)	item-antipoison-3	Antipoison
+item	antipoison(4)	item-antipoison-4	Antipoison
 item	antisanta gloves	item-antisanta-gloves	Antisanta gloves
+item	arclight	item-arclight	Arclight
 item	ardrigal	item-ardrigal	Ardrigal
 item	asgarnian ale	item-asgarnian-ale	Asgarnian ale
 item	ashes	item-ashes	Ashes
 item	astral rune	item-astral-rune	Astral rune
+item	attack potion(2)	item-attack-potion-2	Attack potion
 item	bag of salt	item-bag-of-salt	Bag of salt
 item	ball of wool	item-ball-of-wool	Ball of wool
 item	banana	item-banana	Banana
+item	barbarian rod	item-barbarian-rod	Barbarian rod
 item	barley malt	item-barley-malt	Barley malt
 item	barrel of naphtha	item-barrel-of-naphtha	Barrel of naphtha
 item	barronite deposit	item-barronite-deposit	Barronite deposit
 item	barrows gloves	item-barrows-gloves	Barrows gloves
 item	bass	item-bass	Bass
 item	bat bones	item-bat-bones	Bat bones
+item	battered key	item-battered-key	Battered key
 item	bear fur	item-bear-fur	Bear fur
 item	beekeeper's gloves	item-beekeeper-s-gloves	Beekeeper's gloves
 item	beer	item-beer	Beer
@@ -168,6 +181,7 @@ item	black nails	item-black-nails	Black nails
 item	black pickaxe	item-black-pickaxe	Black pickaxe
 item	black platebody	item-black-platebody	Black platebody
 item	black platelegs	item-black-platelegs	Black platelegs
+item	black sword	item-black-sword	Black sword
 item	blessed axe	item-blessed-axe	Blessed axe
 item	blisterwood flail	item-blisterwood-flail	Blisterwood flail
 item	blisterwood logs	item-blisterwood-logs	Blisterwood logs
@@ -182,6 +196,7 @@ item	bowl	item-bowl	Bowl
 item	bowl of water	item-bowl-of-water	Bowl of water
 item	box trap	item-box-trap	Box trap
 item	bread	item-bread	Bread
+item	bronze arrow	item-bronze-arrow	Bronze arrow
 item	bronze axe	item-bronze-axe	Bronze axe
 item	bronze bar	item-bronze-bar	Bronze bar
 item	bronze felling axe	item-bronze-felling-axe	Bronze felling axe
@@ -189,6 +204,7 @@ item	bronze gloves	item-bronze-gloves	Bronze gloves
 item	bronze med helm	item-bronze-med-helm	Bronze med helm
 item	bronze nails	item-bronze-nails	Bronze nails
 item	bronze pickaxe	item-bronze-pickaxe	Bronze pickaxe
+item	bronze sword	item-bronze-sword	Bronze sword
 item	bronze wire	item-bronze-wire	Bronze wire
 item	brown apron	item-brown-apron	Brown apron
 item	bruma torch	item-bruma-torch	Bruma torch
@@ -196,6 +212,7 @@ item	bucket	item-bucket	Bucket
 item	bucket of milk	item-bucket-of-milk	Bucket of milk
 item	bucket of sand	item-bucket-of-sand	Bucket of sand
 item	bucket of sap	item-bucket-of-sap	Bucket of sap
+item	bucket of slime	item-bucket-of-slime	Bucket of slime
 item	bucket of water	item-bucket-of-water	Bucket of water
 item	bucket of wax	item-bucket-of-wax	Bucket of wax
 item	bullseye lantern	item-bullseye-lantern	Bullseye lantern
@@ -204,6 +221,7 @@ item	cabbage	item-cabbage	Cabbage
 item	cabbage seed	item-cabbage-seed	Cabbage seed
 item	cadantine seed	item-cadantine-seed	Cadantine seed
 item	cadava berries	item-cadava-berries	Cadava berries
+item	cake	item-cake	Cake
 item	cake tin	item-cake-tin	Cake tin
 item	candle lantern	item-candle-lantern	Candle lantern
 item	captain's log	item-captain-s-log	Captain's log
@@ -220,17 +238,17 @@ item	chocolate dust	item-chocolate-dust	Chocolate dust
 item	clay	item-clay	Clay
 item	climbing boots	item-climbing-boots	Climbing boots
 item	clockwork	item-clockwork	Clockwork
-item	clue compass	item-clue-compass	Clue compass
 item	coal	item-coal	Coal
 item	coins	item-coins	Coins
 item	colossal pouch	item-colossal-pouch	Colossal pouch
 item	commorb	item-commorb	Commorb
+item	compost	item-compost	Compost
 item	cooked meat	item-cooked-meat	Cooked meat
 item	cooked rabbit	item-cooked-rabbit	Cooked rabbit
 item	cooked slimy eel	item-cooked-slimy-eel	Cooked slimy eel
+item	cooking apple	item-cooking-apple	Cooking apple
 item	copper ore	item-copper-ore	Copper ore
 item	cosmic rune	item-cosmic-rune	Cosmic rune
-item	costume needle	item-costume-needle	Costume needle
 item	cow gloves	item-cow-gloves	Cow gloves
 item	cowbells	item-cowbells	Cowbells
 item	crossbow	item-crossbow	Crossbow
@@ -240,11 +258,16 @@ item	crystal pickaxe	item-crystal-pickaxe	Crystal pickaxe
 item	cup of hot water	item-cup-of-hot-water	Cup of hot water
 item	cup of tea	item-cup-of-tea	Cup of tea
 item	dark essence block	item-dark-essence-block	Dark essence block
+item	darklight	item-darklight	Darklight
 item	dead sea slug	item-dead-sea-slug	Dead sea slug
 item	death rune	item-death-rune	Death rune
+item	defence potion(3)	item-defence-potion-3	Defence potion
+item	defence potion(4)	item-defence-potion-4	Defence potion
+item	desert boots	item-desert-boots	Desert boots
 item	desert robe	item-desert-robe	Desert robe
 item	desert shirt	item-desert-shirt	Desert shirt
 item	diamond	item-diamond	Diamond
+item	diving apparatus	item-diving-apparatus	Diving apparatus
 item	doogle leaves	item-doogle-leaves	Doogle leaves
 item	dragon axe	item-dragon-axe	Dragon axe
 item	dragon bones	item-dragon-bones	Dragon bones
@@ -253,20 +276,29 @@ item	dragon gloves	item-dragon-gloves	Dragon gloves
 item	dragon nails	item-dragon-nails	Dragon nails
 item	dragon pickaxe	item-dragon-pickaxe	Dragon pickaxe
 item	dragon pickaxe (or)	item-dragon-pickaxe-or	Dragon pickaxe
+item	dragon spear	item-dragon-spear	Dragon spear
+item	dragonstone	item-dragonstone	Dragonstone
+item	dramen branch	item-dramen-branch	Dramen branch
 item	dramen staff	item-dramen-staff	Dramen staff
 item	draynor skull	item-draynor-skull	Draynor skull
+item	druid pouch	item-druid-pouch	Druid pouch
 item	dusty key	item-dusty-key	Dusty key
 item	dwellberries	item-dwellberries	Dwellberries
 item	earth rune	item-earth-rune	Earth rune
 item	ecto-token	item-ecto-token	Ecto-token
+item	efaritay's aid	item-efaritay-s-aid	Efaritay's aid
 item	egg	item-egg	Egg
 item	elemental ore	item-elemental-ore	Elemental ore
 item	elemental talisman	item-elemental-talisman	Elemental talisman
 item	emberlight	item-emberlight	Emberlight
 item	emerald	item-emerald	Emerald
 item	emerald lantern	item-emerald-lantern	Emerald lantern
+item	emissary hood	item-emissary-hood	Emissary hood
+item	emissary robe bottom	item-emissary-robe-bottom	Emissary robe bottom
+item	emissary robe top	item-emissary-robe-top	Emissary robe top
+item	emissary sandals	item-emissary-sandals	Emissary sandals
 item	empty sack	item-empty-sack	Empty sack
-item	empty vial	item-empty-vial	Empty vial
+item	enchant emerald or jade	item-enchant-emerald-or-jade	Enchant emerald or jade
 item	enchanted gem	item-enchanted-gem	Enchanted gem
 item	enchanted key	item-enchanted-key	Enchanted key
 item	equa leaves	item-equa-leaves	Equa leaves
@@ -278,13 +310,16 @@ item	fake beard	item-fake-beard	Fake beard
 item	feather	item-feather	Feather
 item	ferocious gloves	item-ferocious-gloves	Ferocious gloves
 item	filled plant pot	item-filled-plant-pot	Filled plant pot
-item	fire of eternal light	item-fire-of-eternal-light	Fire of Eternal Light
 item	fire rune	item-fire-rune	Fire rune
 item	firemaking cape	item-firemaking-cape	Firemaking cape
 item	fish food	item-fish-food	Fish food
 item	fishbowl	item-fishbowl	Fishbowl
+item	fishbowl helmet	item-fishbowl-helmet	Fishbowl helmet
 item	fishing bait	item-fishing-bait	Fishing bait
+item	fishing explosives	item-fishing-explosives	Fishing explosives
 item	fishing rod	item-fishing-rod	Fishing rod
+item	fly fishing rod	item-fly-fishing-rod	Fly fishing rod
+item	fox fur	item-fox-fur	Fox fur
 item	fremennik gloves	item-fremennik-gloves	Fremennik gloves
 item	fremennik shield	item-fremennik-shield	Fremennik shield
 item	fruit blast	item-fruit-blast	Fruit blast
@@ -293,8 +328,13 @@ item	gardening trowel	item-gardening-trowel	Gardening trowel
 item	garlic	item-garlic	Garlic
 item	garlic powder	item-garlic-powder	Garlic powder
 item	gas mask	item-gas-mask	Gas mask
+item	ghostly boots	item-ghostly-boots	Ghostly boots
+item	ghostly cloak	item-ghostly-cloak	Ghostly cloak
 item	ghostly gloves	item-ghostly-gloves	Ghostly gloves
+item	ghostly hood	item-ghostly-hood	Ghostly hood
+item	ghostly robe	item-ghostly-robe	Ghostly robe
 item	ghostspeak amulet	item-ghostspeak-amulet	Ghostspeak amulet
+item	giant pouch	item-giant-pouch	Giant pouch
 item	gilded axe	item-gilded-axe	Gilded axe
 item	gilded pickaxe	item-gilded-pickaxe	Gilded pickaxe
 item	glarial's pebble	item-glarial-s-pebble	Glarial's pebble
@@ -302,22 +342,40 @@ item	glassblowing pipe	item-glassblowing-pipe	Glassblowing pipe
 item	gloves of silence	item-gloves-of-silence	Gloves of silence
 item	glowing fungus	item-glowing-fungus	Glowing fungus
 item	goblin mail	item-goblin-mail	Goblin mail
+item	goblin potion(1)	item-goblin-potion-1	Goblin potion
+item	goblin potion(2)	item-goblin-potion-2	Goblin potion
+item	goblin potion(3)	item-goblin-potion-3	Goblin potion
+item	goblin potion(4)	item-goblin-potion-4	Goblin potion
 item	gold bar	item-gold-bar	Gold bar
+item	gold ring	item-gold-ring	Gold ring
+item	gorilla greegree	item-gorilla-greegree	Gorilla greegree
 item	goutweed	item-goutweed	Goutweed
 item	graceful gloves	item-graceful-gloves	Graceful gloves
 item	grain	item-grain	Grain
+item	granite (2kg)	item-granite-2kg	Granite
+item	granite (500g)	item-granite-500g	Granite
+item	granite (5kg)	item-granite-5kg	Granite
 item	granite gloves	item-granite-gloves	Granite gloves
 item	grapes	item-grapes	Grapes
+item	green dye	item-green-dye	Green dye
 item	greenman's ale	item-greenman-s-ale	Greenman's ale
 item	grey wolf fur	item-grey-wolf-fur	Grey wolf fur
 item	guam leaf	item-guam-leaf	Guam leaf
 item	guam potion (unf)	item-guam-potion-unf	Guam potion
+item	guthix staff	item-guthix-staff	Guthix staff
+item	ham boots	item-ham-boots	Ham boots
+item	ham cloak	item-ham-cloak	Ham cloak
 item	ham gloves	item-ham-gloves	Ham gloves
+item	ham hood	item-ham-hood	Ham hood
+item	ham logo	item-ham-logo	Ham logo
+item	ham robe	item-ham-robe	Ham robe
+item	ham shirt	item-ham-shirt	Ham shirt
 item	hammer	item-hammer	Hammer
 item	hard leather	item-hard-leather	Hard leather
 item	hardleather gloves	item-hardleather-gloves	Hardleather gloves
 item	harpoon	item-harpoon	Harpoon
 item	harralander	item-harralander	Harralander
+item	harralander potion (unf)	item-harralander-potion-unf	Harralander potion
 item	holy symbol	item-holy-symbol	Holy symbol
 item	ice cooler	item-ice-cooler	Ice cooler
 item	ice gloves	item-ice-gloves	Ice gloves
@@ -326,6 +384,7 @@ item	infernal pickaxe	item-infernal-pickaxe	Infernal pickaxe
 item	infernal pickaxe (or)	item-infernal-pickaxe-or	Infernal pickaxe
 item	infinity gloves	item-infinity-gloves	Infinity gloves
 item	insulated boots	item-insulated-boots	Insulated boots
+item	iron arrow	item-iron-arrow	Iron arrow
 item	iron axe	item-iron-axe	Iron axe
 item	iron bar	item-iron-bar	Iron bar
 item	iron chainbody	item-iron-chainbody	Iron chainbody
@@ -334,9 +393,12 @@ item	iron gloves	item-iron-gloves	Iron gloves
 item	iron nails	item-iron-nails	Iron nails
 item	iron ore	item-iron-ore	Iron ore
 item	iron pickaxe	item-iron-pickaxe	Iron pickaxe
+item	iron spear	item-iron-spear	Iron spear
 item	iron spit	item-iron-spit	Iron spit
+item	iron sword	item-iron-sword	Iron sword
 item	ivandis flail	item-ivandis-flail	Ivandis flail
 item	jade	item-jade	Jade
+item	jaguar fur	item-jaguar-fur	Jaguar fur
 item	jangerberries	item-jangerberries	Jangerberries
 item	jar of light	item-jar-of-light	Jar of Light
 item	jerboa tail	item-jerboa-tail	Jerboa tail
@@ -354,13 +416,16 @@ item	keg of beer	item-keg-of-beer	Keg of beer
 item	key	item-key	Key
 item	kharidian headpiece	item-kharidian-headpiece	Kharidian headpiece
 item	knife	item-knife	Knife
+item	kwuarm	item-kwuarm	Kwuarm
 item	lantern lens	item-lantern-lens	Lantern lens
+item	large pouch	item-large-pouch	Large pouch
 item	lava rune	item-lava-rune	Lava rune
 item	law rune	item-law-rune	Law rune
 item	leather	item-leather	Leather
 item	leather gloves	item-leather-gloves	Leather gloves
 item	lemon	item-lemon	Lemon
 item	limestone	item-limestone	Limestone
+item	limestone brick	item-limestone-brick	Limestone brick
 item	limpwurt root	item-limpwurt-root	Limpwurt root
 item	linen	item-linen	Linen
 item	lit black candle	item-lit-black-candle	Lit black candle
@@ -374,13 +439,17 @@ item	lunar gloves	item-lunar-gloves	Lunar gloves
 item	m'speak amulet	item-m-speak-amulet	M'speak amulet
 item	machete	item-machete	Machete
 item	magic logs	item-magic-logs	Magic logs
+item	magic longbow	item-magic-longbow	Magic longbow
+item	magic shortbow	item-magic-shortbow	Magic shortbow
 item	mahogany plank	item-mahogany-plank	Mahogany plank
 item	maple logs	item-maple-logs	Maple logs
+item	maple shortbow	item-maple-shortbow	Maple shortbow
 item	marigold seed	item-marigold-seed	Marigold seed
 item	marrentill	item-marrentill	Marrentill
 item	marrentill potion (unf)	item-marrentill-potion-unf	Marrentill potion
 item	max cape	item-max-cape	Max cape
 item	medallion of the deep	item-medallion-of-the-deep	Medallion of the Deep
+item	menaphite remedy(4)	item-menaphite-remedy-4	Menaphite remedy
 item	mime gloves	item-mime-gloves	Mime gloves
 item	mind rune	item-mind-rune	Mind rune
 item	mind talisman	item-mind-talisman	Mind talisman
@@ -390,19 +459,26 @@ item	mirror shield	item-mirror-shield	Mirror shield
 item	mist rune	item-mist-rune	Mist rune
 item	mith grapple	item-mith-grapple	Mith grapple
 item	mithril 2h sword	item-mithril-2h-sword	Mithril 2h sword
+item	mithril arrow	item-mithril-arrow	Mithril arrow
 item	mithril axe	item-mithril-axe	Mithril axe
 item	mithril bar	item-mithril-bar	Mithril bar
 item	mithril felling axe	item-mithril-felling-axe	Mithril felling axe
 item	mithril gloves	item-mithril-gloves	Mithril gloves
 item	mithril nails	item-mithril-nails	Mithril nails
 item	mithril pickaxe	item-mithril-pickaxe	Mithril pickaxe
+item	mithril spear	item-mithril-spear	Mithril spear
+item	mithril sword	item-mithril-sword	Mithril sword
 item	molten glass	item-molten-glass	Molten glass
 item	monkey bones	item-monkey-bones	Monkey bones
 item	monkey nuts	item-monkey-nuts	Monkey nuts
 item	monkey talisman	item-monkey-talisman	Monkey talisman
 item	moonclan gloves	item-moonclan-gloves	Moonclan gloves
 item	mort myre fungus	item-mort-myre-fungus	Mort myre fungus
+item	mourner boots	item-mourner-boots	Mourner boots
+item	mourner cloak	item-mourner-cloak	Mourner cloak
 item	mourner gloves	item-mourner-gloves	Mourner gloves
+item	mourner top	item-mourner-top	Mourner top
+item	mourner trousers	item-mourner-trousers	Mourner trousers
 item	mud rune	item-mud-rune	Mud rune
 item	nature rune	item-nature-rune	Nature rune
 item	necklace mould	item-necklace-mould	Necklace mould
@@ -417,6 +493,8 @@ item	oak logs	item-oak-logs	Oak logs
 item	oak longbow	item-oak-longbow	Oak longbow
 item	oak plank	item-oak-plank	Oak plank
 item	oak shield	item-oak-shield	Oak shield
+item	oak shortbow	item-oak-shortbow	Oak shortbow
+item	ogre arrow	item-ogre-arrow	Ogre arrow
 item	ogre bellows	item-ogre-bellows	Ogre bellows
 item	ogre bow	item-ogre-bow	Ogre bow
 item	oil lamp	item-oil-lamp	Oil lamp
@@ -433,9 +511,12 @@ item	penance gloves	item-penance-gloves	Penance gloves
 item	pestle and mortar	item-pestle-and-mortar	Pestle and mortar
 item	pet rock	item-pet-rock	Pet rock
 item	pharaoh's sceptre	item-pharaoh-s-sceptre	Pharaoh's sceptre
+item	phoenix crossbow	item-phoenix-crossbow	Phoenix crossbow
 item	phoenix feather	item-phoenix-feather	Phoenix feather
+item	picture	item-picture	Picture
 item	pigeon cage	item-pigeon-cage	Pigeon cage
 item	pineapple chunks	item-pineapple-chunks	Pineapple chunks
+item	pineapple pizza	item-pineapple-pizza	Pineapple pizza
 item	pink dye	item-pink-dye	Pink dye
 item	pink skirt	item-pink-skirt	Pink skirt
 item	plank	item-plank	Plank
@@ -449,6 +530,8 @@ item	pot of flour	item-pot-of-flour	Pot of flour
 item	pot of weeds	item-pot-of-weeds	Pot of weeds
 item	potato	item-potato	Potato
 item	potato seed	item-potato-seed	Potato seed
+item	potatoes(10)	item-potatoes-10	Potatoes
+item	priest gown	item-priest-gown	Priest gown
 item	pure essence	item-pure-essence	Pure essence
 item	purple dye	item-purple-dye	Purple dye
 item	rake	item-rake	Rake
@@ -473,29 +556,44 @@ item	red topaz	item-red-topaz	Red topaz
 item	red vine worm	item-red-vine-worm	Red vine worm
 item	redberries	item-redberries	Redberries
 item	redberry pie	item-redberry-pie	Redberry pie
+item	restore potion(3)	item-restore-potion-3	Restore potion
+item	restore potion(4)	item-restore-potion-4	Restore potion
 item	ring mould	item-ring-mould	Ring mould
 item	ring of charos	item-ring-of-charos	Ring of Charos
 item	ring of life	item-ring-of-life	Ring of life
 item	ring of visibility	item-ring-of-visibility	Ring of visibility
+item	rod of ivandis (1)	item-rod-of-ivandis-1	Rod of Ivandis
+item	rod of ivandis (10)	item-rod-of-ivandis-10	Rod of Ivandis
+item	rod of ivandis (2)	item-rod-of-ivandis-2	Rod of Ivandis
+item	rod of ivandis (3)	item-rod-of-ivandis-3	Rod of Ivandis
+item	rod of ivandis (4)	item-rod-of-ivandis-4	Rod of Ivandis
+item	rod of ivandis (5)	item-rod-of-ivandis-5	Rod of Ivandis
+item	rod of ivandis (6)	item-rod-of-ivandis-6	Rod of Ivandis
+item	rod of ivandis (7)	item-rod-of-ivandis-7	Rod of Ivandis
+item	rod of ivandis (8)	item-rod-of-ivandis-8	Rod of Ivandis
+item	rod of ivandis (9)	item-rod-of-ivandis-9	Rod of Ivandis
 item	roe	item-roe	Roe
 item	rogue gloves	item-rogue-gloves	Rogue gloves
 item	rope	item-rope	Rope
 item	rotten apple	item-rotten-apple	Rotten apple
 item	rotten tomato	item-rotten-tomato	Rotten tomato
 item	ruby	item-ruby	Ruby
-item	run	item-run	Run
+item	rune arrow	item-rune-arrow	Rune arrow
 item	rune axe	item-rune-axe	Rune axe
 item	rune essence	item-rune-essence	Rune essence
 item	rune felling axe	item-rune-felling-axe	Rune felling axe
 item	rune gloves	item-rune-gloves	Rune gloves
 item	rune nails	item-rune-nails	Rune nails
 item	rune pickaxe	item-rune-pickaxe	Rune pickaxe
+item	rune spear	item-rune-spear	Rune spear
+item	rune sword	item-rune-sword	Rune sword
 item	runite bar	item-runite-bar	Runite bar
 item	salmon	item-salmon	Salmon
 item	santa gloves	item-santa-gloves	Santa gloves
 item	sapphire	item-sapphire	Sapphire
 item	sapphire amulet	item-sapphire-amulet	Sapphire amulet
 item	sapphire lantern	item-sapphire-lantern	Sapphire lantern
+item	saradomin staff	item-saradomin-staff	Saradomin staff
 item	saw	item-saw	Saw
 item	seal of passage	item-seal-of-passage	Seal of passage
 item	seaweed	item-seaweed	Seaweed
@@ -503,11 +601,17 @@ item	secateurs	item-secateurs	Secateurs
 item	seed dibber	item-seed-dibber	Seed dibber
 item	shantay pass	item-shantay-pass	Shantay pass
 item	shears	item-shears	Shears
+item	shortbow	item-shortbow	Shortbow
 item	shrimps	item-shrimps	Shrimps
 item	signed oak bow	item-signed-oak-bow	Signed oak bow
 item	silk	item-silk	Silk
+item	silly jester boots	item-silly-jester-boots	Silly jester boots
+item	silly jester hat	item-silly-jester-hat	Silly jester hat
+item	silly jester tights	item-silly-jester-tights	Silly jester tights
+item	silly jester top	item-silly-jester-top	Silly jester top
 item	silver bar	item-silver-bar	Silver bar
 item	silver sickle	item-silver-sickle	Silver sickle
+item	silver sickle(b)	item-silver-sickle-b	Silver sickle
 item	silverlight	item-silverlight	Silverlight
 item	skeletal gloves	item-skeletal-gloves	Skeletal gloves
 item	skeleton gloves	item-skeleton-gloves	Skeleton gloves
@@ -531,6 +635,7 @@ item	spined gloves	item-spined-gloves	Spined gloves
 item	split log	item-split-log	Split log
 item	staff	item-staff	Staff
 item	stake	item-stake	Stake
+item	steel arrow	item-steel-arrow	Steel arrow
 item	steel axe	item-steel-axe	Steel axe
 item	steel bar	item-steel-bar	Steel bar
 item	steel chainbody	item-steel-chainbody	Steel chainbody
@@ -545,24 +650,34 @@ item	steel nails	item-steel-nails	Steel nails
 item	steel pickaxe	item-steel-pickaxe	Steel pickaxe
 item	steel platebody	item-steel-platebody	Steel platebody
 item	steel platelegs	item-steel-platelegs	Steel platelegs
+item	steel spear	item-steel-spear	Steel spear
 item	steel sword	item-steel-sword	Steel sword
 item	steel warhammer	item-steel-warhammer	Steel warhammer
 item	stew	item-stew	Stew
 item	strange implement	item-strange-implement	Strange implement
 item	strip of cloth	item-strip-of-cloth	Strip of cloth
+item	super restore(4)	item-super-restore-4	Super restore
+item	superantipoison(1)	item-superantipoison-1	Superantipoison
+item	superantipoison(2)	item-superantipoison-2	Superantipoison
+item	superantipoison(3)	item-superantipoison-3	Superantipoison
+item	superantipoison(4)	item-superantipoison-4	Superantipoison
+item	supercompost	item-supercompost	Supercompost
 item	superior mining gloves	item-superior-mining-gloves	Superior mining gloves
 item	swamp paste	item-swamp-paste	Swamp paste
 item	swamp tar	item-swamp-tar	Swamp tar
 item	sweetcorn	item-sweetcorn	Sweetcorn
-item	sword	item-sword	Sword
 item	swordfish	item-swordfish	Swordfish
+item	tarromin potion (unf)	item-tarromin-potion-unf	Tarromin potion
 item	thread	item-thread	Thread
 item	tinderbox	item-tinderbox	Tinderbox
 item	toad crunchies	item-toad-crunchies	Toad crunchies
 item	toadflax potion (unf)	item-toadflax-potion-unf	Toadflax potion
 item	tomato	item-tomato	Tomato
+item	translation book	item-translation-book	Translation book
+item	trout	item-trout	Trout
 item	trowel	item-trowel	Trowel
 item	tuna	item-tuna	Tuna
+item	ultracompost	item-ultracompost	Ultracompost
 item	unfired bowl	item-unfired-bowl	Unfired bowl
 item	unicorn horn dust	item-unicorn-horn-dust	Unicorn horn dust
 item	unpowered orb	item-unpowered-orb	Unpowered orb
@@ -571,8 +686,15 @@ item	vial of water	item-vial-of-water	Vial of water
 item	vodka	item-vodka	Vodka
 item	void knight gloves	item-void-knight-gloves	Void knight gloves
 item	volcanic sulphur	item-volcanic-sulphur	Volcanic sulphur
+item	vyre noble legs	item-vyre-noble-legs	Vyre noble legs
+item	vyre noble shoes	item-vyre-noble-shoes	Vyre noble shoes
+item	vyre noble top	item-vyre-noble-top	Vyre noble top
+item	vyrewatch legs	item-vyrewatch-legs	Vyrewatch legs
+item	vyrewatch shoes	item-vyrewatch-shoes	Vyrewatch shoes
+item	vyrewatch top	item-vyrewatch-top	Vyrewatch top
 item	water rune	item-water-rune	Water rune
 item	watering can	item-watering-can	Watering can
+item	waterskin(4)	item-waterskin-4	Waterskin
 item	wax	item-wax	Wax
 item	white apron	item-white-apron	White apron
 item	white bead	item-white-bead	White bead
@@ -581,14 +703,22 @@ item	white gloves	item-white-gloves	White gloves
 item	willow branch	item-willow-branch	Willow branch
 item	willow logs	item-willow-logs	Willow logs
 item	willow longbow	item-willow-longbow	Willow longbow
+item	willow shortbow	item-willow-shortbow	Willow shortbow
 item	wine of zamorak	item-wine-of-zamorak	Wine of Zamorak
 item	wizard's mind bomb	item-wizard-s-mind-bomb	Wizard's mind bomb
 item	wolf bones	item-wolf-bones	Wolf bones
+item	wolfbane	item-wolfbane	Wolfbane
 item	wooden cat	item-wooden-cat	Wooden cat
 item	wool	item-wool	Wool
+item	yak-hide armour	item-yak-hide-armour	Yak-hide armour
 item	yellow bead	item-yellow-bead	Yellow bead
 item	yellow dye	item-yellow-dye	Yellow dye
+item	yew logs	item-yew-logs	Yew logs
+item	yew longbow	item-yew-longbow	Yew longbow
+item	yew shortbow	item-yew-shortbow	Yew shortbow
+item	zamorak staff	item-zamorak-staff	Zamorak staff
 item	zombie gloves	item-zombie-gloves	Zombie gloves
+item	zombie monkey greegree	item-zombie-monkey-greegree	Zombie monkey greegree
 plural	adamant chainbody	items-adamant-chainbody	Adamant chainbodies
 plural	air rune	items-air-rune	Air runes
 plural	air talisman	items-air-talisman	Air talismans
