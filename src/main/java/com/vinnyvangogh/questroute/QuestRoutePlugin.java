@@ -606,6 +606,7 @@ public class QuestRoutePlugin extends Plugin
 		panel.setOnOpenSetup(this::openSetup);
 		panel.setOnWhatsNew(this::showWhatsNew);
 		panel.setQuestMarks(() -> localProfile, this::markQuest);
+		panel.setQuestGoal(() -> goalPlan, this::setGoal);
 		// The retired "Reset account setup" checkbox: read once, then cleared,
 		// so a box ticked before this update still opens setup rather than
 		// being silently dropped.
@@ -1116,6 +1117,33 @@ public class QuestRoutePlugin extends Plugin
 		onClient(this::refresh);
 	}
 
+	/** What the chosen goal still takes, or null with no goal. Rebuilt on every refresh. */
+	private volatile QuestGoal.Plan goalPlan;
+
+	/**
+	 * Swing thread, from a quest row's menu or the goal header: sets the goal
+	 * to {@code quest}, or clears it when blank. Stored by name in config, so
+	 * it survives a restart; the route and the Combat Vitals goals follow.
+	 */
+	private void setGoal(String quest)
+	{
+		String name = quest == null ? "" : quest.trim();
+		configManager.setConfiguration(GROUP, "questGoal", name);
+		onClient(() ->
+		{
+			refresh();
+			QuestGoal.Plan plan = goalPlan;
+			if (plan == null || vitalsGoalBridge == null)
+			{
+				return;
+			}
+			for (QuestGoal.Need need : plan.needs())
+			{
+				vitalsGoalBridge.setGoal(need.skill(), need.level());
+			}
+		});
+	}
+
 	private void saveProfileAsync(LocalProfile profile)
 	{
 		String key = profileKey;
@@ -1152,7 +1180,10 @@ public class QuestRoutePlugin extends Plugin
 			return;
 		}
 		List<String> computed = LocalRoute.of(questGraph, accountSnapshot, verdicts, profile.questTypes(), profile);
-		routeOrder = computed;
+		// A goal replaces what is shown, not what is saved: the saved route stays
+		// the normal one, so clearing the goal puts it straight back.
+		goalPlan = QuestGoal.plan(questGraph, config.questGoal(), completed, accountSnapshot);
+		routeOrder = QuestGoal.routeFor(computed, goalPlan);
 		if (computed.equals(profile.route()))
 		{
 			return;
@@ -2146,6 +2177,7 @@ public class QuestRoutePlugin extends Plugin
 			// The next login may be another account with different limits.
 			// Showing the previous one's would be worse than showing none.
 			routeOrder = emptyList();
+			goalPlan = null;
 			// Another account may log in next, with its own local profile.
 			localProfile = null;
 			profileKey = null;
