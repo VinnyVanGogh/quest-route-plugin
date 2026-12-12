@@ -434,6 +434,64 @@ class QuestRoutePanel extends PluginPanel
 		this.onQuestMark = onMark;
 	}
 
+	/** The quest goal: what it still takes, and the setter (blank clears). */
+	void setQuestGoal(Supplier<QuestGoal.Plan> plan, Consumer<String> onGoal)
+	{
+		this.goalPlan = plan;
+		this.onGoal = onGoal;
+	}
+
+	private volatile Supplier<QuestGoal.Plan> goalPlan;
+	private volatile Consumer<String> onGoal;
+
+	private QuestGoal.Plan currentGoal()
+	{
+		Supplier<QuestGoal.Plan> supplier = goalPlan;
+		return supplier == null ? null : supplier.get();
+	}
+
+	/** Goal header, then what is left to do and the levels it needs. Empty with no goal. */
+	private JPanel goalBlock()
+	{
+		JPanel panel = column();
+		QuestGoal.Plan plan = currentGoal();
+		if (plan == null)
+		{
+			return panel;
+		}
+		panel.add(bold("Goal: " + plan.goal(), ACC));
+		JButton clear = button("Clear goal", e -> onGoal.accept(""));
+		clear.setToolTipText("Go back to your normal route.");
+		panel.add(clear);
+		if (plan.done())
+		{
+			panel.add(note("Already done.", OK));
+		}
+		else
+		{
+			panel.add(note(plan.chain().size() + " to do, in this order:", LIGHT));
+			for (int i = 0; i < plan.chain().size(); i++)
+			{
+				panel.add(small((i + 1) + ". " + plan.chain().get(i), LIGHT));
+			}
+			if (plan.needs().isEmpty())
+			{
+				panel.add(note("No levels needed beyond yours.", OK));
+			}
+			else
+			{
+				panel.add(gap(4));
+				panel.add(note("Levels needed:", LIGHT));
+				for (QuestGoal.Need need : plan.needs())
+				{
+					panel.add(small(need.skill() + "  " + need.current() + " -> " + need.level(), WARN));
+				}
+			}
+		}
+		panel.add(gap(10));
+		return panel;
+	}
+
 	private volatile Supplier<LocalProfile> questProfile;
 	private volatile BiConsumer<String, LocalProfile.Mark> onQuestMark;
 
@@ -739,7 +797,25 @@ class QuestRoutePanel extends PluginPanel
 			nextQuest == null ? null : nextQuest.hashCode(),
 			routeWork == null ? null : routeWorkSignature(routeWork),
 			filter,
-			setupNote, setupRevision, profile());
+			setupNote, setupRevision, profile(), goalSignature());
+	}
+
+	/** The goal's rendered content, so a goal set, cleared or progressed redraws the tab. */
+	private Object goalSignature()
+	{
+		QuestGoal.Plan plan = currentGoal();
+		if (plan == null)
+		{
+			return null;
+		}
+		List<Object> parts = new ArrayList<>();
+		parts.add(plan.goal());
+		parts.addAll(plan.chain());
+		for (QuestGoal.Need need : plan.needs())
+		{
+			parts.add(need.skill() + need.current() + ">" + need.level());
+		}
+		return parts;
 	}
 
 	/**
@@ -1160,6 +1236,7 @@ class QuestRoutePanel extends PluginPanel
 				quests.add(questStatusFilter);
 				quests.add(gap(10));
 			}
+			quests.add(goalBlock());
 			// The route sections step aside while searching, so matches sit right under the search box.
 			routeSections = column();
 			section(routeSections, NEXT_QUEST, nextQuestBlock(nextQuest));
@@ -3610,6 +3687,18 @@ class QuestRoutePanel extends PluginPanel
 	private JPopupMenu questMenu(String quest)
 	{
 		JPopupMenu menu = new JPopupMenu();
+		QuestGoal.Plan goal = currentGoal();
+		boolean isGoal = goal != null && goal.goal().equals(quest);
+		JMenuItem goalItem = new JMenuItem(isGoal ? "Clear goal" : "Set as goal");
+		goalItem.addActionListener(e ->
+		{
+			Consumer<String> setter = onGoal;
+			if (setter != null)
+			{
+				setter.accept(isGoal ? "" : quest);
+			}
+		});
+		menu.add(goalItem);
 		markItem(menu, quest, LocalProfile.Mark.PINNED, "Pin to the front of the route", "Unpin");
 		markItem(menu, quest, LocalProfile.Mark.DEFERRED, "Do it later", "Do it in order again");
 		markItem(menu, quest, LocalProfile.Mark.REFUSED, "Refuse: never do this quest", "Stop refusing it");

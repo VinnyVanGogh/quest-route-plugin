@@ -63,7 +63,10 @@ public class OverlaySettingsPanelConfigParityTest
 			// Quest warning: a toggle in RuneLite's config panel beside the
 			// chat settings, plus the hidden list the popup's "don't warn
 			// again" writes.
-			"questWarnings", "questWarningMuted");
+			"questWarnings", "questWarningMuted",
+			// Quest goal: hidden value the quest row's "Set as goal" menu
+			// writes; the route header's Clear button resets it.
+			"questGoal");
 
 	private static final Path PANEL_SOURCE =
 		Path.of("src/main/java/com/vinnyvangogh/questroute/OverlaySettingsPanel.java");
