@@ -20,6 +20,7 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JSpinner;
+import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import net.runelite.api.Skill;
 import net.runelite.client.events.PluginMessage;
@@ -1058,6 +1059,105 @@ public class QuestRoutePanelUiTest
 		{
 			assertEquals(f.getName() + " must be null after showLoggedOut", null, f.get(s.panel));
 		}
+	}
+
+	@Test
+	public void questSearchMatchesRewardShowsGivesLineAndDoesNotDuplicateRows() throws Exception
+	{
+		QuestGraph graph = GSON.fromJson("{\"version\":12,\"quests\":["
+			+ "{\"id\":202,\"slug\":\"the_final_dawn\",\"name\":\"The Final Dawn\","
+			+ "\"item_rewards\":[{\"name\":\"Potato sack\",\"kind\":\"item\",\"note\":\"head slot\"}]},"
+			+ "{\"id\":1,\"slug\":\"cooks_assistant\",\"name\":\"Cook's Assistant\","
+			+ "\"item_rewards\":[]},"
+			+ "{\"id\":2,\"slug\":\"shadow_sword\",\"name\":\"Shadow Sword\","
+			+ "\"item_rewards\":[]},"
+			+ "{\"id\":3,\"slug\":\"curse_of_the_empty_lord\",\"name\":\"Curse of the Empty Lord\","
+			+ "\"item_rewards\":[{\"name\":\"Shadow Sword\",\"kind\":\"item\"}]},"
+			+ "{\"id\":4,\"slug\":\"dwarf_cannon\",\"name\":\"Dwarf Cannon\","
+			+ "\"item_rewards\":[{\"name\":\"Dwarf Cannon\",\"kind\":\"unlock\"}]}"
+			+ "],\"diary_tasks\":[]}", QuestGraph.class);
+
+		PlayerState account = new PlayerState(new HashMap<>(), new HashMap<>(), new HashSet<>(), Collections.emptyList());
+		QuestVerdicts verdicts = QuestVerdicts.of(graph, account);
+
+		QuestRoutePanel panel = BuildRulesEditorTest.newTestPanel(null, null);
+		panel.update(combatStats(1, 1), SkillXp.of(new EnumMap<>(Skill.class), new EnumMap<>(Skill.class)),
+			Collections.emptyList(), verdicts, null, null, null, null);
+		SwingUtilities.invokeAndWait(() -> {});
+
+		JTextField questSearch = findQuestSearch(panel);
+		assertNotNull("Quests tab must have questSearch field", questSearch);
+		Container questsTab = questSearch.getParent();
+
+		// Empty search behaves as before: no "Gives:" lines shown.
+		assertFalse("empty search must not render Gives: notes", anyLabelContains(questsTab, "Gives:"));
+		assertTrue("empty search lists The Final Dawn", anyLabelContains(questsTab, "The Final Dawn"));
+
+		// Reward match shows quest + one-line "Gives: Potato sack" note and excludes non-matching quests.
+		SwingUtilities.invokeAndWait(() -> questSearch.setText("  potato sack "));
+		assertTrue("potato sack search must show The Final Dawn", anyLabelContains(questsTab, "The Final Dawn"));
+		assertTrue("potato sack search must show Gives: Potato sack", anyLabelContains(questsTab, "Gives: Potato sack"));
+		assertFalse("potato sack search must not show Cook's Assistant", anyLabelContains(questsTab, "Cook's Assistant"));
+
+		// Item reward name equal to another quest's name does not duplicate rows.
+		SwingUtilities.invokeAndWait(() -> questSearch.setText("shadow sword"));
+		assertEquals("Shadow Sword quest must appear once", 1, countExactLabels(questsTab, "Shadow Sword"));
+		assertEquals("Curse of the Empty Lord must appear once", 1, countExactLabels(questsTab, "Curse of the Empty Lord"));
+		assertEquals("Gives: Shadow Sword must appear once", 1, countLabelsContaining(questsTab, "Gives: Shadow Sword"));
+
+		// Quest whose own name and reward both match still renders one row.
+		SwingUtilities.invokeAndWait(() -> questSearch.setText("dwarf cannon"));
+		assertEquals("Dwarf Cannon must appear once", 1, countExactLabels(questsTab, "Dwarf Cannon"));
+		assertEquals("Gives: Dwarf Cannon must appear once", 1, countLabelsContaining(questsTab, "Gives: Dwarf Cannon"));
+
+		// No-match query gives empty results with message and no exception.
+		SwingUtilities.invokeAndWait(() -> questSearch.setText("not_a_real_reward_xyz"));
+		assertTrue("no-match search must show empty message", anyLabelContains(questsTab, "No quest matches that."));
+		assertFalse("no-match search must not show Gives:", anyLabelContains(questsTab, "Gives:"));
+
+		// Clearing search restores empty-search behavior with no Gives: lines.
+		SwingUtilities.invokeAndWait(() -> questSearch.setText(""));
+		assertFalse("cleared search must not show Gives:", anyLabelContains(questsTab, "Gives:"));
+		assertTrue("cleared search restores Cook's Assistant", anyLabelContains(questsTab, "Cook's Assistant"));
+	}
+
+	private static JTextField findQuestSearch(Container root)
+	{
+		for (JTextField field : findAll(root, JTextField.class))
+		{
+			String tip = field.getToolTipText();
+			if (tip != null && tip.toLowerCase().contains("filter the quests"))
+			{
+				return field;
+			}
+		}
+		return null;
+	}
+
+	private static int countExactLabels(Container root, String exact)
+	{
+		int count = 0;
+		for (String text : allLabelTexts(root))
+		{
+			if (exact.equals(text))
+			{
+				count++;
+			}
+		}
+		return count;
+	}
+
+	private static int countLabelsContaining(Container root, String needle)
+	{
+		int count = 0;
+		for (String text : allLabelTexts(root))
+		{
+			if (text.contains(needle))
+			{
+				count++;
+			}
+		}
+		return count;
 	}
 
 	@SuppressWarnings("unchecked")

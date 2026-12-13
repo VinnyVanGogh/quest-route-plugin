@@ -532,6 +532,9 @@ class QuestGraph
 		@SerializedName("recommended_items")
 		private List<Item> recommendedItems;
 
+		@SerializedName("item_rewards")
+		private List<ItemReward> itemRewards;
+
 		String slug()
 		{
 			return nn(slug);
@@ -585,6 +588,11 @@ class QuestGraph
 		public List<Item> recommendedItems()
 		{
 			return nl(recommendedItems);
+		}
+
+		List<ItemReward> itemRewards()
+		{
+			return nl(itemRewards);
 		}
 	}
 
@@ -819,6 +827,34 @@ class QuestGraph
 		String skill()
 		{
 			return nn(skill);
+		}
+	}
+
+	/** Non-XP item, unlock, lamp, book or other reward a quest grants. */
+	static class ItemReward
+	{
+		@SerializedName("name")
+		private String name;
+
+		@SerializedName("kind")
+		private String kind;
+
+		@SerializedName("note")
+		private String note;
+
+		String name()
+		{
+			return nn(name);
+		}
+
+		String kind()
+		{
+			return nn(kind);
+		}
+
+		String note()
+		{
+			return nn(note);
 		}
 	}
 
