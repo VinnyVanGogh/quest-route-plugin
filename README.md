@@ -144,7 +144,7 @@ for two minutes (Shift + right-click to dismiss); the **What's new** button brin
 |---|---|
 | **Combat** | Combat level and progress, locked gear with live max hits, the free Ranged/Magic ceiling, what the next combat level costs per stat in exact XP, and your build rules |
 | **Skills** | What a level costs: XP from quests now, later, or never on this build, and what's left to train |
-| **Quests** | Next on your route with progress, your whole route in order, "Still needs work", "Start, never finish", every quest's verdict, searchable, and the Diaries view |
+| **Quests** | Next on your route with progress, your whole route in order, "Still needs work", "Start, never finish", every quest's verdict, searchable by quest name or reward item, and the Diaries view |
 | **Items** | Get while you're here, the shop route buttons, skipped items, and everything you need counted against what you hold |
 | **Group** | Party members and their quest counts, quests you can do together next, quests that break a member's build, per-quest item split with hand-overs, party-wide Shopping Run, and quests done by only some of the group |
 | **View** | Every setting, grouped and readable, instead of a 225px config column |

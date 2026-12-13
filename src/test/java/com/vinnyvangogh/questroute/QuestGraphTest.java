@@ -564,4 +564,78 @@ public class QuestGraphTest
 			assertTrue(e.getMessage().toLowerCase().contains("update the plugin"));
 		}
 	}
+
+	@Test
+	public void parsesItemRewardsWithKindAndOptionalNote()
+	{
+		QuestGraph graph = GSON.fromJson("{\"version\":12,\"quests\":[{\"id\":202,\"slug\":\"the_final_dawn\","
+			+ "\"name\":\"The Final Dawn\",\"item_rewards\":["
+			+ "{\"name\":\"Potato sack\",\"kind\":\"item\",\"note\":\"head slot\"},"
+			+ "{\"name\":\"Access to the Doom of Mokhaiotl\",\"kind\":\"unlock\"}"
+			+ "]}],\"diary_tasks\":[]}", QuestGraph.class);
+
+		List<QuestGraph.ItemReward> rewards = graph.quests().get(0).itemRewards();
+		assertEquals(2, rewards.size());
+		assertEquals("Potato sack", rewards.get(0).name());
+		assertEquals("item", rewards.get(0).kind());
+		assertEquals("head slot", rewards.get(0).note());
+		assertEquals("Access to the Doom of Mokhaiotl", rewards.get(1).name());
+		assertEquals("unlock", rewards.get(1).kind());
+		assertEquals("", rewards.get(1).note());
+	}
+
+	@Test
+	public void omittedItemRewardsParsesToEmptyListNeverNull()
+	{
+		QuestGraph graph = GSON.fromJson("{\"version\":12,\"quests\":[{\"id\":1,\"slug\":\"a\",\"name\":\"A\"}]}",
+			QuestGraph.class);
+
+		assertNotNull(graph.quests().get(0).itemRewards());
+		assertTrue(graph.quests().get(0).itemRewards().isEmpty());
+	}
+
+	@Test
+	public void bundledQuestsJsonHasNonNullAsciiItemRewardsOnEveryQuest() throws Exception
+	{
+		try (java.io.InputStream in = QuestGraph.class.getResourceAsStream("quests.json"))
+		{
+			assertNotNull("bundled quests.json must exist", in);
+			com.google.gson.JsonObject root = GSON.fromJson(
+				new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8),
+				com.google.gson.JsonObject.class);
+			com.google.gson.JsonArray quests = root.getAsJsonArray("quests");
+			assertTrue("bundled graph must have 200+ quests", quests.size() >= 200);
+			java.util.Set<String> validKinds = java.util.Set.of("item", "unlock", "lamp", "book", "other");
+			for (com.google.gson.JsonElement el : quests)
+			{
+				com.google.gson.JsonObject q = el.getAsJsonObject();
+				String qname = q.get("name").getAsString();
+				assertTrue(qname + " must have item_rewards array",
+					q.has("item_rewards") && q.get("item_rewards").isJsonArray());
+				for (com.google.gson.JsonElement rel : q.getAsJsonArray("item_rewards"))
+				{
+					com.google.gson.JsonObject r = rel.getAsJsonObject();
+					String rname = r.get("name").getAsString();
+					String kind = r.get("kind").getAsString();
+					assertFalse(qname + " has empty item_reward name", rname.isEmpty());
+					assertTrue(qname + " has invalid kind: " + kind, validKinds.contains(kind));
+					assertAscii(qname + " reward name", rname);
+					if (r.has("note"))
+					{
+						assertAscii(qname + " reward note", r.get("note").getAsString());
+					}
+				}
+			}
+		}
+	}
+
+	private static void assertAscii(String context, String value)
+	{
+		for (int i = 0; i < value.length(); i++)
+		{
+			char c = value.charAt(i);
+			assertTrue(context + " contains non-ASCII char U+" + Integer.toHexString(c) + " in: " + value,
+				c >= 32 && c <= 126);
+		}
+	}
 }

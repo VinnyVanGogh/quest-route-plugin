@@ -631,7 +631,7 @@ class QuestRoutePanel extends PluginPanel
 		questResults.setAlignmentX(LEFT_ALIGNMENT);
 		itemResults.setLayout(new BoxLayout(itemResults, BoxLayout.Y_AXIS));
 		itemResults.setAlignmentX(LEFT_ALIGNMENT);
-		styleSearch(questSearch, "Filter the quests below by name", this::refilterQuests);
+		styleSearch(questSearch, "Filter the quests below by name or reward", this::refilterQuests);
 		styleSearch(itemSearch, "Filter the items below by name", this::refilterItems);
 		styleStatusFilter(questStatusFilter, this::refilterQuests);
 		styleJournalFilter(journalFilterCombo);
@@ -865,6 +865,50 @@ class QuestRoutePanel extends PluginPanel
 	static boolean searching(String text, QuestStatus status)
 	{
 		return status != null || (text != null && !text.trim().isEmpty());
+	}
+
+	static String normalizeSearch(String text)
+	{
+		return text == null ? "" : text.trim().replace('\u2019', '\'').replace('\u2018', '\'').toLowerCase(Locale.ROOT);
+	}
+
+	private static boolean matchesText(String text, String needle)
+	{
+		if (needle.isEmpty() || text == null || text.isEmpty())
+		{
+			return false;
+		}
+		String lower = text.toLowerCase(Locale.ROOT);
+		if (lower.contains(needle))
+		{
+			return true;
+		}
+		String flat = needle.replace("'", "");
+		return !flat.isEmpty() && lower.replace("'", "").contains(flat);
+	}
+
+	static String matchedReward(QuestGraph.Quest quest, String filter)
+	{
+		String needle = normalizeSearch(filter);
+		if (quest == null || needle.isEmpty())
+		{
+			return "";
+		}
+		for (QuestGraph.ItemReward reward : quest.itemRewards())
+		{
+			if (reward != null && matchesText(reward.name(), needle))
+			{
+				return reward.name();
+			}
+		}
+		return "";
+	}
+
+	static boolean matchesQuest(QuestGraph.Quest quest, String filter)
+	{
+		String needle = normalizeSearch(filter);
+		return needle.isEmpty()
+			|| (quest != null && (matchesText(quest.name(), needle) || !matchedReward(quest, needle).isEmpty()));
 	}
 
 	private void refilterItems()
@@ -3558,7 +3602,7 @@ class QuestRoutePanel extends PluginPanel
 			panel.add(gap(6));
 		}
 
-		String needle = filter == null ? "" : filter.trim().toLowerCase();
+		String needle = normalizeSearch(filter);
 		boolean filtering = !needle.isEmpty();
 		panel.add(note(verdicts.count(QuestStatus.COMPLETE) + " done", LIGHT));
 		LocalProfile marks = profile();
@@ -3591,7 +3635,7 @@ class QuestRoutePanel extends PluginPanel
 			List<QuestGraph.Quest> shown = new ArrayList<>();
 			for (QuestGraph.Quest quest : verdicts.quests(status))
 			{
-				if (filtering && !quest.name().toLowerCase().contains(needle))
+				if (filtering && !matchesQuest(quest, needle))
 				{
 					continue;
 				}
@@ -3618,13 +3662,13 @@ class QuestRoutePanel extends PluginPanel
 			String count = filtering
 				? shown.size() + " of " + verdicts.count(status)
 				: String.valueOf(verdicts.count(status));
-			questGroup(panel, QuestVerdicts.label(status) + "  ·  " + count, statusColor(status), shown, marks, verdicts);
+			questGroup(panel, QuestVerdicts.label(status) + "  ·  " + count, statusColor(status), shown, marks, verdicts, needle);
 		}
 		if (!refused.isEmpty() && !hideBlocked)
 		{
 			matched += refused.size();
 			questGroup(panel, QuestVerdicts.label(QuestStatus.REFUSED) + "  ·  " + refused.size(),
-				ERR, refused, marks, verdicts);
+				ERR, refused, marks, verdicts, needle);
 		}
 
 		if ((filtering || statusFilter != null) && matched == 0)
@@ -3642,7 +3686,7 @@ class QuestRoutePanel extends PluginPanel
 	 * not read. A pinned or deferred quest says so on its row.
 	 */
 	private void questGroup(JPanel panel, String heading, Color colour, List<QuestGraph.Quest> quests,
-		LocalProfile marks, QuestVerdicts verdicts)
+		LocalProfile marks, QuestVerdicts verdicts, String needle)
 	{
 		panel.add(gap(8));
 		panel.add(bold(heading, colour));
@@ -3673,6 +3717,11 @@ class QuestRoutePanel extends PluginPanel
 				});
 			}
 			panel.add(row);
+			String reward = matchedReward(quest, needle);
+			if (!reward.isEmpty())
+			{
+				panel.add(note("Gives: " + reward, LIGHT));
+			}
 			// Which skills are short, by how much, and what boosts them.
 			String detail = verdicts.detail(quest);
 			if (!detail.isEmpty())
