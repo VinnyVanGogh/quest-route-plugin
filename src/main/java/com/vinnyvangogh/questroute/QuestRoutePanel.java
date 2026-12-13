@@ -472,7 +472,10 @@ class QuestRoutePanel extends PluginPanel
 			panel.add(note(plan.chain().size() + " to do, in this order:", LIGHT));
 			for (int i = 0; i < plan.chain().size(); i++)
 			{
-				panel.add(small((i + 1) + ". " + plan.chain().get(i), LIGHT));
+				String quest = plan.chain().get(i);
+				JLabel row = small((i + 1) + ". " + quest, LIGHT);
+				attachQuestMenu(row, quest);
+				panel.add(row);
 			}
 			if (plan.needs().isEmpty())
 			{
@@ -1223,6 +1226,7 @@ class QuestRoutePanel extends PluginPanel
 
 		quests.add(journalFilterCombo);
 		quests.add(gap(10));
+		quests.add(note("Right-click quests: goal, pin, later, refuse.", DIM));
 
 		if (filter.showsQuests())
 		{
@@ -1404,7 +1408,9 @@ class QuestRoutePanel extends PluginPanel
 					body.add(muted("... and " + (flagged.size() - GROUP_LIST_LIMIT) + " more."));
 					break;
 				}
-				body.add(row(flag.quest().name(), ERR));
+				JLabel quest = row(flag.quest().name(), ERR);
+				attachQuestMenu(quest, flag.quest().name());
+				body.add(quest);
 				for (GroupPlan.MemberBreach breach : flag.breaches())
 				{
 					body.add(row("  " + breach.describe(), LIGHT));
@@ -1439,6 +1445,7 @@ class QuestRoutePanel extends PluginPanel
 					break;
 				}
 				JLabel quest = row(entry.quest().name() + " — needs " + String.join(", ", entry.stillNeed()));
+				attachQuestMenu(quest, entry.quest().name());
 				quest.setToolTipText("Done by " + String.join(", ", entry.doneBy())
 					+ "; still needed by " + String.join(", ", entry.stillNeed()));
 				body.add(quest);
@@ -1456,7 +1463,9 @@ class QuestRoutePanel extends PluginPanel
 				body.add(muted("... and " + (quests.size() - GROUP_LIST_LIMIT) + " more."));
 				break;
 			}
-			body.add(row(quest.name()));
+			JLabel row = row(quest.name());
+			attachQuestMenu(row, quest.name());
+			body.add(row);
 		}
 	}
 
@@ -3268,6 +3277,7 @@ class QuestRoutePanel extends PluginPanel
 			case NEXT:
 				JLabel value = tinted(wrap(next.questName()), Color.WHITE);
 				value.setFont(BOLD);
+				attachQuestMenu(value, next.questName());
 				panel.add(value);
 				break;
 			default:
@@ -3355,7 +3365,9 @@ class QuestRoutePanel extends PluginPanel
 				color = LIGHT;
 			}
 
-			panel.add(small(prefix + step.questName(), color));
+			JLabel row = small(prefix + step.questName(), color);
+			attachQuestMenu(row, step.questName());
+			panel.add(row);
 		}
 
 		return panel;
@@ -3393,6 +3405,7 @@ class QuestRoutePanel extends PluginPanel
 		for (RouteWork.Outstanding entry : outstanding)
 		{
 			JLabel row = small(outstandingPrefix(entry) + entry.questName(), LIGHT);
+			attachQuestMenu(row, entry.questName());
 			// Null when there is nothing to say, so a row never trails an
 			// empty tooltip around -- see blockerTooltip.
 			row.setToolTipText(blockerTooltip(entry.questName(), entry.blockers()));
@@ -3652,26 +3665,7 @@ class QuestRoutePanel extends PluginPanel
 				: marks.has(LocalProfile.Mark.PINNED, quest.name()) ? "  (pinned first)"
 				: marks.has(LocalProfile.Mark.DEFERRED, quest.name()) ? "  (later)" : "";
 			JLabel row = small(quest.name() + suffix, LIGHT);
-			if (marks != null)
-			{
-				row.addMouseListener(new MouseAdapter()
-				{
-					@Override
-					public void mousePressed(MouseEvent e)
-					{
-						mouseReleased(e);
-					}
-
-					@Override
-					public void mouseReleased(MouseEvent e)
-					{
-						if (e.isPopupTrigger())
-						{
-							questMenu(quest.name()).show(row, e.getX(), e.getY());
-						}
-					}
-				});
-			}
+			attachQuestMenu(row, quest.name());
 			panel.add(row);
 			// Which skills are short, by how much, and what boosts them.
 			String detail = verdicts.detail(quest);
@@ -3703,6 +3697,42 @@ class QuestRoutePanel extends PluginPanel
 		markItem(menu, quest, LocalProfile.Mark.DEFERRED, "Do it later", "Do it in order again");
 		markItem(menu, quest, LocalProfile.Mark.REFUSED, "Refuse: never do this quest", "Stop refusing it");
 		return menu;
+	}
+
+	private void attachQuestMenu(JComponent row, String quest)
+	{
+		MouseAdapter listener = new MouseAdapter()
+		{
+			private void popup(MouseEvent e)
+			{
+				if (e.isPopupTrigger()) showQuestMenu((Component) e.getSource(), quest, e.getX(), e.getY());
+			}
+			@Override public void mousePressed(MouseEvent e) { popup(e); }
+			@Override public void mouseReleased(MouseEvent e) { popup(e); }
+		};
+		attachQuestMenu(row, listener);
+	}
+
+	private void attachQuestMenu(JComponent row, MouseAdapter listener)
+	{
+		row.addMouseListener(listener);
+		for (Component child : row.getComponents())
+		{
+			if (child instanceof JComponent) attachQuestMenu((JComponent) child, listener);
+		}
+	}
+
+	private void showQuestMenu(Component row, String quest, int x, int y)
+	{
+		if (profile() == null)
+		{
+			JPopupMenu menu = new JPopupMenu();
+			JMenuItem setup = new JMenuItem("Set up your build first...");
+			setup.addActionListener(e -> run(onOpenSetup));
+			menu.add(setup);
+			menu.show(row, x, y);
+		}
+		else questMenu(quest).show(row, x, y);
 	}
 
 	private void markItem(JPopupMenu menu, String quest, LocalProfile.Mark mark, String on, String off)
@@ -4437,12 +4467,12 @@ class QuestRoutePanel extends PluginPanel
 			{
 				Color vc = budgetColor(plan.verdictState(grant));
 				String rowTip = withWarningTooltip(tip, plan.safeLimitWarning(grant));
-				addRow(rows, entry.questName(), "+" + format(grant), vc, rowTip);
+				attachQuestMenu(addRow(rows, entry.questName(), "+" + format(grant), vc, rowTip), entry.questName());
 				addSubNote(rows, plan.verdictText(grant), vc, rowTip);
 			}
 			else
 			{
-				addRow(rows, entry.questName(), format(grant), LIGHT, tip);
+				attachQuestMenu(addRow(rows, entry.questName(), format(grant), LIGHT, tip), entry.questName());
 			}
 		}
 		panel.add(rows);
