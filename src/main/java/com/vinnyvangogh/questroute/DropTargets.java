@@ -158,6 +158,17 @@ final class DropTargets
 	static List<Target> targets(List<QuestItems.Total> totals, String currentQuest,
 		Map<String, Set<Integer>> objectIds)
 	{
+		return targets(totals, currentQuest, objectIds, null);
+	}
+
+	/**
+	 * As {@link #targets(List, String, Map)}, but an item only obtainable
+	 * once its quest is started is left out unless that quest is in
+	 * {@code inProgress}. A null set applies no such filter.
+	 */
+	static List<Target> targets(List<QuestItems.Total> totals, String currentQuest,
+		Map<String, Set<Integer>> objectIds, Set<String> inProgress)
+	{
 		if (totals == null)
 		{
 			return Collections.emptyList();
@@ -165,7 +176,7 @@ final class DropTargets
 		List<Target> out = new ArrayList<>();
 		for (QuestItems.Total total : totals)
 		{
-			if (total.covered() || total.outstanding() <= 0)
+			if (total.covered() || total.outstanding() <= 0 || !total.obtainableNow(inProgress))
 			{
 				continue;
 			}

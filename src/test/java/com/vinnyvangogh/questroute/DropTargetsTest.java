@@ -255,6 +255,50 @@ public class DropTargetsTest
 		assertTrue(DropTargets.targets(null, null).isEmpty());
 	}
 
+	private static final List<String> RAT = List.of("Drop: Rat#Regular (Always)");
+	private static final List<String> ONLY_AFTER_START = List.of("only obtainable after starting the quest");
+
+	private static QuestItems.Total tail(String quest, List<String> notes)
+	{
+		QuestItems.Total total = new QuestItems.Total("Rat's tail", 300, 0, RAT);
+		total.add(new QuestItems.Line("Rat's tail", 300, 1, 0, false, false, RAT, null, null, "", notes), quest);
+		return total;
+	}
+
+	@Test
+	public void questOnlyDropIsHiddenUntilItsQuestIsStarted()
+	{
+		List<QuestItems.Total> items = List.of(tail("Witch's Potion", ONLY_AFTER_START));
+		// NOT_STARTED: the quest is in neither set.
+		assertTrue(DropTargets.targets(items, null, Map.of(), Set.of()).isEmpty());
+		// IN_PROGRESS
+		List<DropTargets.Target> started = DropTargets.targets(items, null, Map.of(), Set.of("Witch's Potion"));
+		assertEquals(1, started.size());
+		assertEquals("Rat", started.get(0).sourceName());
+		// FINISHED: no longer needed, so the list no longer holds it and it is not in progress.
+		assertTrue(DropTargets.targets(items, null, Map.of(), Set.of("Another Quest")).isEmpty());
+		// No state read yet (null) applies no filter, so the older overloads are unchanged.
+		assertEquals(1, DropTargets.targets(items, null).size());
+	}
+
+	@Test
+	public void anotherQuestThatAllowsTheItemBeforehandKeepsItOutlined()
+	{
+		QuestItems.Total total = tail("Witch's Potion", ONLY_AFTER_START);
+		total.add(new QuestItems.Line("Rat's tail", 300, 1, 0, false, false, RAT, null, null, "", List.of()),
+			"Other Quest");
+		assertEquals(1, DropTargets.targets(List.of(total), null, Map.of(), Set.of()).size());
+	}
+
+	@Test
+	public void questOnlyFlagSurvivesCopyAndAbsorb()
+	{
+		QuestItems.Total merged = new QuestItems.Total("Rat's tail", 300, 0, RAT);
+		merged.absorb(tail("Witch's Potion", ONLY_AFTER_START).copy());
+		assertTrue(DropTargets.targets(List.of(merged), null, Map.of(), Set.of()).isEmpty());
+		assertEquals(1, DropTargets.targets(List.of(merged), null, Map.of(), Set.of("witch's potion")).size());
+	}
+
 	@Test
 	public void currentQuestScopeFiltersOtherQuests()
 	{
